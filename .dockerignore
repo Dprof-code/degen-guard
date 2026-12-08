@@ -1,0 +1,11 @@
+# Build context is the repo root. Secrets must never enter an image.
+**/.env
+**/.env.*
+!**/.env.example
+.git
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.log
