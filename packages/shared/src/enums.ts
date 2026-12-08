@@ -1,0 +1,105 @@
+// Names and values are verbatim from the docs. Each list doubles as the input to z.enum().
+
+// TDD §8; SCORING §5.1
+export const Severity = ['info', 'warning', 'high', 'critical'] as const;
+export type Severity = (typeof Severity)[number];
+
+// SCORING §9
+export const ScoreKind = ['entry', 'safety', 'exitability'] as const;
+export type ScoreKind = (typeof ScoreKind)[number];
+
+// SCORING §9
+export const ScoreStatus = ['OK', 'INSUFFICIENT_DATA'] as const;
+export type ScoreStatus = (typeof ScoreStatus)[number];
+
+// SCORING §7; PRD §6.4
+export const ThesisState = [
+  'ACTIVE',
+  'CONFIRMED',
+  'WEAKENING',
+  'INVALIDATED',
+  'EXPIRED',
+  'BLOCKED',
+  'NO_SETUP',
+] as const;
+export type ThesisState = (typeof ThesisState)[number];
+
+// TDD §8
+export const RiskEventState = ['clear', 'candidate', 'active', 'resolved'] as const;
+export type RiskEventState = (typeof RiskEventState)[number];
+
+// MONITORING §8
+export const AlertType = [
+  'PRICE_ABOVE',
+  'PRICE_BELOW',
+  'PRICE_CHANGE',
+  'LIQUIDITY_BELOW',
+  'LIQUIDITY_CHANGE',
+  'VOLUME_ABOVE',
+  'ENTRY_ZONE',
+  'TARGET_HIT',
+  'STOP_HIT',
+  'SCORE_THRESHOLD',
+  'SAFETY_RISK',
+  'THESIS_STATE',
+] as const;
+export type AlertType = (typeof AlertType)[number];
+
+// TDD §8
+export const AlertStatus = ['ACTIVE', 'PAUSED', 'FIRED', 'DELETED'] as const;
+export type AlertStatus = (typeof AlertStatus)[number];
+
+// TDD §8
+export const AlertEventState = [
+  'OPEN',
+  'ACKNOWLEDGED',
+  'RESOLVED',
+  'SUPERSEDED',
+  'EXPIRED',
+] as const;
+export type AlertEventState = (typeof AlertEventState)[number];
+
+// TDD §8
+export const CandidateState = [
+  'DISCOVERED',
+  'REJECTED',
+  'QUALIFIED',
+  'ANALYZED',
+  'PUBLISHED',
+  'EXPIRED',
+] as const;
+export type CandidateState = (typeof CandidateState)[number];
+
+// TDD §8
+export const IdentityProvider = ['email', 'wallet', 'telegram'] as const;
+export type IdentityProvider = (typeof IdentityProvider)[number];
+
+// TDD §8
+export const TelegramStatus = ['ACTIVE', 'PAUSED', 'BLOCKED'] as const;
+export type TelegramStatus = (typeof TelegramStatus)[number];
+
+// TDD §8; SCORING §2.1
+export const DataStatus = ['observed', 'estimated', 'missing', 'stale', 'expired'] as const;
+export type DataStatus = (typeof DataStatus)[number];
+
+// SCORING §5.1
+export const FlagCode = [
+  'MINT_AUTHORITY_ACTIVE',
+  'FREEZE_AUTHORITY_ACTIVE',
+  'HONEYPOT',
+  'PERMANENT_DELEGATE',
+  'LIQUIDITY_CRITICAL_LOW',
+  'LIQUIDITY_COLLAPSE',
+  'DOMINANT_HOLDER',
+  'HIGH_TRANSFER_FEE',
+  'CONCENTRATED_HOLDERS',
+  'NEW_POOL',
+  'BONDING_CURVE',
+  'LIQUIDITY_DROP',
+  'ABNORMAL_SELLING',
+  'AUTHORITY_UNVERIFIED',
+  'ISSUER_CONTROLS',
+  'DATA_STALE',
+  'DATA_DISAGREEMENT',
+] as const;
+export type FlagCode = (typeof FlagCode)[number];

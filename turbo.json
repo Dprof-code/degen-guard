@@ -12,5 +12,12 @@
       "dependsOn": ["^build"]
     }
   },
-  "globalDependencies": [".env.example", "tsconfig.base.json", "vitest.config.js"]
+  "globalDependencies": [
+    ".env.example",
+    "tsconfig.base.json",
+    "vitest.config.js",
+    "docs/DegenGuard_TDD_v1_0.md",
+    "docs/SCORING_METHODOLOGY.md",
+    "docs/MONITORING_ENGINE.md"
+  ]
 }
