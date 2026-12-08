@@ -146,7 +146,7 @@ Design notes:
 | **S1 Authority & token security** | 25 | Mint authority | 0.35 | revoked → 100; active → 0; active + allowlisted issuer → 60; unknown → null |
 | | | Freeze authority | 0.35 | revoked → 100; active → 0; active + allowlisted → 60; unknown → null |
 | | | Honeypot | 0.10 | false → 100; true → 0; unknown → null |
-| | | Token-2022 extensions | 0.20 | SPL Token (no extensions) → 100; Token-2022 with only benign extensions (metadata) → 100; `transferFeeBps` ≤ 100 → 70, > 100 → 30, > 500 → 0; `transferHook` → 40; `permanentDelegate` → 0 |
+| | | Token-2022 extensions | 0.20 | SPL Token (no extensions) → 100; Token-2022 with only benign extensions (metadata) → 100; `transferFeeBps` ≤ 100 → 70, > 100 → 30, > 500 → 0; `transferHook` → 40; `permanentDelegate` → 0, allowlisted issuer → 60 |
 | **S2 Holder concentration** | 20 | Top-10 share (%), excluding pool/burn accounts when computed from `topHolders` | 0.5 | pw: (15,100) (30,85) (50,50) (70,20) (90,0) |
 | | | Largest single non-pool holder (%) | 0.3 | pw: (3,100) (8,60) (15,30) (30,0) |
 | | | `holderCount` | 0.2 | logRamp(50 → 10,000) |
@@ -163,7 +163,7 @@ Design notes:
 
 Authority resolution: RPC value wins. If RPC and CoinGecko disagree, use RPC, set flag `DATA_DISAGREEMENT` (info) and log it. If RPC is unavailable, use CoinGecko with status `observed`, note "not verified onchain".
 
-**Issuer allowlist** (`packages/risk-engine/config/allowlist.ts`, PROVISIONAL): mints of USDC, USDT, PYUSD, and other regulated stablecoins/wrapped assets. Each entry has a reason string shown to users: "This issuer can mint or freeze tokens. That is normal for regulated stablecoins."
+**Issuer allowlist** (`packages/risk-engine/config/allowlist.ts`, PROVISIONAL): mints of USDC, USDT, PYUSD, and other regulated stablecoins/wrapped assets. It covers active mint authority, active freeze authority and a Token-2022 permanent delegate. Each entry has a reason string shown to users: "This issuer can mint, freeze or move tokens. That is normal for regulated stablecoins."
 
 ### 4.3 Exitability Score — how easily a given USD size could be sold now
 
@@ -203,7 +203,7 @@ Flags are produced by `packages/risk-engine` from the same observation set. Seve
 | `MINT_AUTHORITY_ACTIVE` | mint authority active, not allowlisted | critical |
 | `FREEZE_AUTHORITY_ACTIVE` | freeze authority active, not allowlisted | critical |
 | `HONEYPOT` | `isHoneypot = true` | critical |
-| `PERMANENT_DELEGATE` | Token-2022 permanent delegate present | critical |
+| `PERMANENT_DELEGATE` | Token-2022 permanent delegate present, not allowlisted | critical |
 | `LIQUIDITY_CRITICAL_LOW` | `liquidityUsd < 5,000` | critical |
 | `LIQUIDITY_COLLAPSE` | liquidity −50 % or more within 1 h, confirmed by 2 snapshots | critical |
 | `DOMINANT_HOLDER` | single non-pool holder ≥ 50 % | critical |
@@ -214,7 +214,7 @@ Flags are produced by `packages/risk-engine` from the same observation set. Seve
 | `LIQUIDITY_DROP` | liquidity −25 % or more within 15 min | warning (MONITORING_ENGINE escalates) |
 | `ABNORMAL_SELLING` | S4 factor < 30 | warning |
 | `AUTHORITY_UNVERIFIED` | mint or freeze authority unknown from both sources | warning |
-| `ISSUER_CONTROLS` | authority active but allowlisted | info |
+| `ISSUER_CONTROLS` | authority active or permanent delegate present, but allowlisted | info |
 | `DATA_STALE` | any factor ≥ 50 % stale inputs | info |
 | `DATA_DISAGREEMENT` | RPC vs CoinGecko mismatch | info |
 
@@ -334,7 +334,7 @@ type ScoreResult = {
 - Monotonicity properties (property-based tests): more liquidity never lowers E3.1/S3.1; higher lossPct never raises X1; higher top-10 share never raises S2.1.
 - Missing input → sub-score `null`, never 0; coverage drops accordingly; coverage < 0.5 → `INSUFFICIENT_DATA`.
 - Each override OV-1…OV-5 in isolation and combined; Entry 95 + critical flag → Entry 44.
-- Allowlisted issuer with active authorities → no critical flag, `ISSUER_CONTROLS` info.
+- Allowlisted issuer with active authorities or a permanent delegate → no critical flag, `ISSUER_CONTROLS` info.
 - Exitability: larger position on the same pool → lower or equal score; method multipliers applied.
 
 **Golden fixtures (recorded real data, `fixtures/coingecko/…`):** at least 6 tokens across profiles — blue-chip (e.g. JUP), established memecoin, mid-cap, fresh pump.fun pre-graduation, recently graduated, and one known-collapsed token if a recorded sample exists. Expected outputs committed; diffs reviewed on every methodology change.
