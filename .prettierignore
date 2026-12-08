@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist
+.next
+.turbo
+coverage
+fixtures
+# specs are hand-formatted
+docs
+*.md
