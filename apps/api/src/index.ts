@@ -1,7 +1,8 @@
-import { createPrismaClient } from '@degenguard/database';
+import { createPrismaClient, readNumberSetting } from '@degenguard/database';
 import { loadEnv } from '@degenguard/shared/env';
 import { Redis } from 'ioredis';
 
+import { createAnalyzeQueue } from './analyze-queue.js';
 import { buildApp, loggerOptions } from './app.js';
 import { TIER_INTERVAL_KEYS, tierIntervals } from './tier-intervals.js';
 
@@ -14,10 +15,18 @@ const prisma = createPrismaClient(env.DATABASE_URL);
 // Fail fast rather than queueing commands while Redis is away.
 const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, commandTimeout: 2_000 });
 
+const analyze = createAnalyzeQueue(redis);
+
 const app = await buildApp({
   logger: loggerOptions(env.LOG_LEVEL),
   isProduction,
   rateLimitRedis: redis,
+  tokens: {
+    readRedis: (key) => redis.get(key),
+    markPending: (key) => redis.set(key, '1', 'EX', 60),
+    enqueue: analyze.enqueue,
+    guestLimit: () => readNumberSetting(prisma, 'guest.analyze_per_10min_per_ip'),
+  },
   system: {
     dataMode: env.DATA_MODE,
     pingDb: () => prisma.$queryRaw`SELECT 1`,
@@ -40,6 +49,7 @@ redis.on('error', (error) => {
 async function shutdown(signal: string) {
   app.log.info({ signal }, 'shutting down');
   await app.close();
+  await analyze.queue.close();
   await prisma.$disconnect();
   redis.disconnect();
 }

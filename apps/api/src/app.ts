@@ -17,11 +17,13 @@ import type { Redis } from 'ioredis';
 
 import { registerErrorHandling } from './errors.js';
 import { systemRoutes, type SystemDeps } from './routes/system.js';
+import { tokenRoutes, type TokenDeps } from './routes/tokens.js';
 
 export type AppOptions = {
   logger: FastifyServerOptions['logger'];
   isProduction: boolean;
   system: SystemDeps;
+  tokens?: TokenDeps;
   // Without Redis the limiter counts in memory (tests only).
   rateLimitRedis?: Redis;
   routes?: (app: FastifyInstance) => void;
@@ -73,6 +75,9 @@ export async function buildApp(options: AppOptions) {
   }
 
   await app.register(systemRoutes(options.system), { prefix: '/api/v1' });
+  if (options.tokens) {
+    await app.register(tokenRoutes(options.tokens), { prefix: '/api/v1' });
+  }
   options.routes?.(app);
 
   await app.ready();

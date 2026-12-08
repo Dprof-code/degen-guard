@@ -1,0 +1,145 @@
+import { analysisKeys } from '@degenguard/shared';
+import type { AnalysisOutcome, AnalysisResponse } from '@degenguard/validation';
+import { describe, expect, it, vi } from 'vitest';
+
+import { buildApp } from '../app.js';
+import { fakeSystem } from '../test-support.js';
+import type { TokenDeps } from './tokens.js';
+
+const MINT = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
+
+const analysis: AnalysisResponse = {
+  token: { mint: MINT, symbol: 'S', name: 'S', decimals: 6, program: 'spl', isSimulated: false },
+  primaryPool: { address: 'p', dex: 'orca', dexType: 'clmm', quote: 'SOL', createdAt: null },
+  market: {
+    priceUsd: '0.2',
+    liquidityUsd: null,
+    volume24hUsd: null,
+    priceChange: { m15: null, h1: 1, h6: null, h24: null },
+    fdvUsd: null,
+    poolAgeHours: null,
+  },
+  exit: null,
+  flags: [],
+  references: { gtScore: null, gtScoreDetails: null },
+  freshness: { oldestInputAgeSeconds: 1, staleInputs: [], updatedEvery: 'on demand' },
+  missing: [{ key: 'liquidityUsd', reason: 'Not reported by provider' }],
+  sources: [],
+  asOf: '2026-12-09T00:00:00.000Z',
+  isSimulated: false,
+};
+
+/** A worker stand-in: the job writes `outcome` as soon as it is queued. */
+async function setup(outcome: AnalysisOutcome | null, overrides: Partial<TokenDeps> = {}) {
+  const redis = new Map<string, string>();
+  const enqueue = vi.fn(({ mint, positionSizeUsd }: Parameters<TokenDeps['enqueue']>[0]) => {
+    if (outcome) {
+      redis.set(analysisKeys.result(mint, positionSizeUsd), JSON.stringify(outcome));
+      if (outcome.outcome === 'ok') {
+        redis.set(analysisKeys.latest(mint), JSON.stringify(outcome));
+      }
+    }
+    return Promise.resolve();
+  });
+  const app = await buildApp({
+    logger: false,
+    isProduction: true,
+    system: fakeSystem(),
+    tokens: {
+      readRedis: (key) => Promise.resolve(redis.get(key) ?? null),
+      markPending: (key) => Promise.resolve(redis.set(key, '1')),
+      enqueue,
+      guestLimit: () => Promise.resolve(100),
+      waitMs: 50,
+      pollMs: 5,
+      ...overrides,
+    },
+  });
+  const analyze = (payload: object) =>
+    app.inject({ method: 'POST', url: '/api/v1/tokens/analyze', payload });
+  const read = (mint: string) => app.inject({ method: 'GET', url: `/api/v1/tokens/${mint}` });
+  return { app, analyze, read, enqueue };
+}
+
+describe('POST /api/v1/tokens/analyze', () => {
+  it('returns the analysis and serves it again without a new job', async () => {
+    const { analyze, read, enqueue } = await setup({ outcome: 'ok', analysis });
+
+    const first = await analyze({ mint: MINT });
+    const second = await analyze({ mint: ` ${MINT} `, positionSizeUsd: '500.00' });
+
+    expect(first.statusCode).toBe(200);
+    expect(first.json()).toEqual(analysis);
+    expect(second.json()).toEqual(analysis);
+    expect(enqueue.mock.calls).toEqual([[{ mint: MINT, positionSizeUsd: '500' }]]);
+    expect((await read(MINT)).json()).toEqual(analysis);
+  });
+
+  it.each(['not-a-mint', '0x6B175474E89094C44Da98b954EedeAC495271d0F'])(
+    'rejects "%s" as an invalid mint before queueing',
+    async (mint) => {
+      const { analyze, enqueue } = await setup(null);
+
+      const response = await analyze({ mint });
+
+      expect(response.statusCode).toBe(422);
+      expect(response.json()).toMatchObject({ error: { code: 'ERR_INVALID_MINT' } });
+      expect(enqueue).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['not_supported', 404, 'ERR_TOKEN_NOT_SUPPORTED'],
+    ['unavailable', 503, 'ERR_PROVIDER_UNAVAILABLE'],
+    ['budget_exhausted', 503, 'ERR_DATA_BUDGET_EXHAUSTED'],
+  ] as const)('maps %s to %d %s', async (outcome, status, code) => {
+    const { analyze } = await setup({ outcome });
+
+    const response = await analyze({ mint: MINT });
+
+    expect(response.statusCode).toBe(status);
+    expect(response.json()).toMatchObject({ error: { code } });
+  });
+
+  it('answers PENDING when the job is slow, and so does the poll URL', async () => {
+    const { analyze, read } = await setup(null);
+
+    const response = await analyze({ mint: MINT });
+
+    expect(response.statusCode).toBe(202);
+    expect(response.json()).toEqual({ status: 'PENDING', pollUrl: `/api/v1/tokens/${MINT}` });
+    expect((await read(MINT)).statusCode).toBe(202);
+  });
+
+  it('validates the position size', async () => {
+    const { analyze } = await setup(null);
+
+    expect((await analyze({ mint: MINT, positionSizeUsd: '5' })).statusCode).toBe(422);
+    expect((await analyze({ mint: MINT, positionSizeUsd: '-100' })).statusCode).toBe(422);
+  });
+
+  it('limits guests', async () => {
+    const { analyze } = await setup(
+      { outcome: 'ok', analysis },
+      {
+        guestLimit: () => Promise.resolve(2),
+      },
+    );
+
+    await analyze({ mint: MINT });
+    await analyze({ mint: MINT });
+    const third = await analyze({ mint: MINT });
+
+    expect(third.statusCode).toBe(429);
+    expect(third.json()).toMatchObject({ error: { code: 'ERR_RATE_LIMITED' } });
+    expect(third.headers['retry-after']).toBeDefined();
+  });
+});
+
+describe('GET /api/v1/tokens/{mint}', () => {
+  it('is 404 for a token never analyzed', async () => {
+    const { read } = await setup(null);
+
+    expect((await read(MINT)).json()).toMatchObject({ error: { code: 'ERR_NOT_FOUND' } });
+  });
+});
