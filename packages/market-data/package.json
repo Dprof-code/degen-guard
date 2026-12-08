@@ -25,6 +25,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --config ../../vitest.config.js --root .",
-    "test:redis": "vitest run --config vitest.redis.config.js"
+    "test:redis": "vitest run --config vitest.redis.config.js",
+    "test:db": "vitest run --config vitest.db.config.js"
   }
 }
