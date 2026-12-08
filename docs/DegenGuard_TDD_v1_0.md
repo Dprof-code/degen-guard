@@ -240,7 +240,7 @@ CREATE TABLE system_settings (
 
 ## 4.4 Environment variables (`.env.example`)
 
-`DATA_MODE` (live│replay) · `DATABASE_URL` · `REDIS_URL` · `COINGECKO_API_KEY` · `COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3` · `SOLANA_RPC_URL` · `JUPITER_API_KEY` · `JUPITER_BASE_URL=https://api.jup.ag` · `TELEGRAM_BOT_TOKEN` · `TELEGRAM_BOT_USERNAME` · `TELEGRAM_WEBHOOK_SECRET` · `TELEGRAM_WEBHOOK_PATH_SECRET` · `TELEGRAM_MODE` (webhook│polling) · `ANTHROPIC_API_KEY` · `AI_MODEL_FAST=claude-haiku-5-5` · `AI_MODEL_ANALYST=claude-sonnet-5-5` · `RESEND_API_KEY` · `EMAIL_FROM` · `SESSION_SECRET` · `APP_URL` · `API_HOST` · `ADMIN_EMAILS` (comma list; users signing in with these become ADMIN) · `LOG_LEVEL`. Web app only (§3.5): `NEXT_PUBLIC_APP_URL` · `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` · `NEXT_PUBLIC_SOLANA_CLUSTER`.
+`DATA_MODE` (live│replay) · `DATABASE_URL` · `REDIS_URL` · `COINGECKO_API_KEY` · `COINGECKO_BASE_URL=https://pro-api.coingecko.com/api/v3` · `SOLANA_RPC_URL` · `JUPITER_API_KEY` · `JUPITER_BASE_URL=https://api.jup.ag` · `TELEGRAM_BOT_TOKEN` · `TELEGRAM_BOT_USERNAME` · `TELEGRAM_WEBHOOK_SECRET` · `TELEGRAM_WEBHOOK_PATH_SECRET` · `TELEGRAM_MODE` (webhook│polling) · `ANTHROPIC_API_KEY` · `AI_MODEL_FAST=claude-haiku-5-5` · `AI_MODEL_ANALYST=claude-sonnet-5-5` · `RESEND_API_KEY` · `EMAIL_FROM` · `SESSION_SECRET` · `APP_URL` · `API_HOST` · `ADMIN_EMAILS` (comma list; users signing in with these become ADMIN) · `LOG_LEVEL`. Web app only (§3.5): `NEXT_PUBLIC_APP_URL` · `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` · `NEXT_PUBLIC_SOLANA_CLUSTER`. Production compose only: `POSTGRES_PASSWORD`.
 
 ---
 

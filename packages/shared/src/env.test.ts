@@ -79,7 +79,10 @@ describe('parseEnv', () => {
 
 describe('.env.example', () => {
   it('lists every server variable', () => {
-    const names = Object.keys(example).filter((name) => !name.startsWith('NEXT_PUBLIC_'));
+    // Read by Docker Compose and Next.js, not by server processes.
+    const names = Object.keys(example).filter(
+      (name) => name !== 'POSTGRES_PASSWORD' && !name.startsWith('NEXT_PUBLIC_'),
+    );
 
     expect(names.sort()).toEqual([...ENV_KEYS].sort());
   });
