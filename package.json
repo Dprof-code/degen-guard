@@ -18,7 +18,8 @@
     "db:migrate": "pnpm --filter @degenguard/database db:migrate",
     "db:seed": "pnpm --filter @degenguard/database db:seed",
     "test:redis": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/market-data test:redis",
-    "test:db": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/database test:db"
+    "test:db": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/database test:db",
+    "verify:providers": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts verify:providers"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
