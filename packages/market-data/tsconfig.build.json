@@ -6,5 +6,10 @@
     "outDir": "dist"
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/test-clock.ts", "src/memory-usage-store.ts"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/test-clock.ts",
+    "src/memory-usage-store.ts",
+    "src/**/*.test-support.ts"
+  ]
 }
