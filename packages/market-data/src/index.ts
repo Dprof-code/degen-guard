@@ -13,3 +13,4 @@ export * from './chain-live.js';
 export * from './observe/observed.js';
 export * from './observe/primary-pool.js';
 export * from './observe/build.js';
+export * from './observe/collect.js';
