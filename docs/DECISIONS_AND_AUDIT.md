@@ -177,6 +177,15 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-31 | Request ids are server-generated UUIDs. Other unreadable requests (bad JSON, too large) answer `ERR_VALIDATION`. Rate limits are opt-in per route. |
 | D-32 | The API trusts one proxy hop (Caddy) in production. **Open:** behind the Vercel rewrite the address seen is Vercel's, so per-IP limits need the real client address before launch. |
 
+### 5.6 Decided during Task 1.5 **[PROVISIONAL]**
+
+| # | Decision |
+|---|---|
+| D-33 | The rate limiter allows a burst of 10 % of the rate and refills at the remaining 90 %, so no 60-second window exceeds the limit. A request waits at most 30 s for a token. |
+| D-34 | CoinGecko schemas come from the published OpenAPI spec and are unconfirmed until Task 1.6. An unreadable field becomes missing and is logged; a list row that cannot be identified is dropped. A 404 is not logged as a provider error. |
+| D-35 | Every HTTP 200 counts as 1 credit, including `/key` (confirm in Task 1.6). 70 % and 85 % start the next ladder step; above 95 % pauses Tier 2, Tier 3 and discovery. The client does not stop at 100 %; callers decide when to answer `ERR_DATA_BUDGET_EXHAUSTED`. |
+| D-36 | The worker copies usage counters to `api_usage_daily` at start, hourly and at shutdown, with a plain timer rather than a queue job. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -240,6 +249,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-08 | Task 1.5: added D-33 to D-36. |
 | 2026-12-08 | Task 1.4: added D-29 to D-32. |
 | 2026-12-08 | Task 1.3: added D-26 to D-28 and DATABASE_SCHEMA.md. |
 | 2026-12-08 | Task 1.2: added D-23 to D-25. |
