@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - scripts
 
 # Dependency install scripts allowed to run. pnpm blocks all others.
 allowBuilds:
