@@ -17,6 +17,7 @@
     "postinstall": "pnpm --filter @degenguard/database generate",
     "db:migrate": "pnpm --filter @degenguard/database db:migrate",
     "db:seed": "pnpm --filter @degenguard/database db:seed",
+    "test:redis": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/market-data test:redis",
     "test:db": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/database test:db"
   },
   "devDependencies": {
