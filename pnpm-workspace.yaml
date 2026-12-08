@@ -1,3 +1,9 @@
 packages:
   - apps/*
   - packages/*
+
+# Dependency install scripts allowed to run. pnpm blocks all others.
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
