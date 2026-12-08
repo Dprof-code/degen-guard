@@ -1,0 +1,21 @@
+{
+  "lamports": 74282537543,
+  "data": {
+    "program": "spl-token",
+    "parsed": {
+      "info": {
+        "decimals": 6,
+        "freezeAuthority": null,
+        "isInitialized": true,
+        "mintAuthority": null,
+        "supply": "6861485377345128"
+      },
+      "type": "mint"
+    },
+    "space": 82
+  },
+  "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "executable": false,
+  "rentEpoch": 18446744073709552000,
+  "space": 82
+}

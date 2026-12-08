@@ -5,7 +5,7 @@ import { createSolanaRpc, type RpcFailure } from './mint-security.js';
 const MINT = 'So11111111111111111111111111111111111111112';
 const URL_WITH_KEY = 'https://rpc.example.test/?api-key=fake';
 
-// Hand-written in the jsonParsed shape; real recordings are checked in market-data.
+// Hand-written in the jsonParsed shape; real recordings are checked in contract.test.ts.
 const account = (info: object, program = 'spl-token') => ({
   data: {
     program,
