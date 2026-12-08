@@ -1,0 +1,109 @@
+import type {
+  AuthorityStatus,
+  DataSource,
+  DataStatus,
+  DexType,
+  ExitMethod,
+  TokenProgram,
+} from './enums.js';
+
+/** SCORING §2.1. `value: null` means the input must not be used. */
+export type Observed<T> = {
+  value: T | null;
+  status: DataStatus;
+  source: DataSource;
+  /** Provider timestamp if given, else fetch time. */
+  observedAt: string | null;
+  ingestedAt: string;
+  note?: string;
+};
+
+export type KnownAuthority = Exclude<AuthorityStatus, 'unknown'>;
+export type TxnCounts = {
+  buys: number | null;
+  sells: number | null;
+  buyers: number | null;
+  sellers: number | null;
+};
+/** Prices and USD amounts are decimal strings. */
+export type Candle = {
+  ts: string;
+  open: string;
+  high: string;
+  low: string;
+  close: string;
+  volumeUsd: string | null;
+};
+export type Trade = {
+  at: string;
+  kind: 'buy' | 'sell';
+  volumeUsd: string | null;
+  wallet: string | null;
+};
+export type TopHolder = { address: string; percentage: string | null; label: string | null };
+export type Token2022Controls = {
+  permanentDelegate: boolean;
+  transferHook: boolean;
+  transferFeeBps: number | null;
+};
+export type Launchpad = {
+  isLaunchpad: boolean;
+  completed: boolean | null;
+  graduationPct: number | null;
+};
+export type ExitQuoteObservation = {
+  sizeUsd: string;
+  outUsd: string;
+  lossPct: number;
+  method: ExitMethod;
+};
+
+/** The inputs of SCORING §2.2, plus what identifies the token and its primary pool. */
+export type TokenObservationSet = {
+  mint: string;
+  asOf: string;
+  isSimulated: boolean;
+  token: {
+    symbol: string | null;
+    name: string | null;
+    decimals: number | null;
+    program: TokenProgram | null;
+  };
+  primaryPool: {
+    address: string;
+    dexId: string | null;
+    quoteMint: string;
+    quoteSymbol: string;
+    createdAt: string | null;
+  };
+  priceUsd: Observed<string>;
+  priceChange: Record<'m15' | 'h1' | 'h6' | 'h24', Observed<number>>;
+  volumeUsd: Record<'h1' | 'h6' | 'h24', Observed<string>>;
+  buyVolumeUsd: { h1: Observed<string> };
+  sellVolumeUsd: Record<'h1' | 'h24', Observed<string>>;
+  txns: Record<'h1' | 'h6' | 'h24', Observed<TxnCounts>>;
+  liquidityUsd: Observed<string>;
+  primaryPoolQuoteLiquidityUsd: Observed<string>;
+  liquiditySeries: Observed<{ at: string; liquidityUsd: string }[]>;
+  lockedLiquidityPct: Observed<string>;
+  fdvUsd: Observed<string>;
+  poolCreatedAt: Observed<string>;
+  poolCount: Observed<number>;
+  candles5m: Observed<Candle[]>;
+  trades: Observed<Trade[]>;
+  mintAuthority: Observed<KnownAuthority>;
+  freezeAuthority: Observed<KnownAuthority>;
+  isHoneypot: Observed<boolean>;
+  token2022Extensions: Observed<Token2022Controls>;
+  holderCount: Observed<number>;
+  holderDistribution: Observed<Record<string, string>>;
+  topHolders: Observed<TopHolder[]>;
+  holderCountSeries: Observed<{ at: string; count: number }[]>;
+  launchpad: Observed<Launchpad>;
+  gtScore: Observed<number>;
+  gtScoreDetails: Observed<Record<string, number | null>>;
+  exitQuote: Observed<ExitQuoteObservation>;
+  primaryPoolDexType: Observed<DexType>;
+  /** Authorities where the RPC and CoinGecko differ (DATA_DISAGREEMENT). */
+  disagreements: ('mintAuthority' | 'freezeAuthority')[];
+};
