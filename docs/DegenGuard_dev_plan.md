@@ -109,7 +109,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.3 — [Backend] Prisma schema v1 (market data + system tables)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done (8 Dec)
 - **Dependencies:** Task 1.2
 
 **What to do:** Prisma models for: tokens, pools, pool_snapshots, token_snapshots, token_security_snapshots, ohlcv_candles, holder_snapshots, exit_quotes, provider_errors, api_usage_daily, system_settings, audit_events (PRD §14, TDD §8). UUIDv7 IDs, Decimal precision, `is_simulated`, indexes from PRD §14.2. Seed `system_settings` defaults (TDD §4.2). Write `docs/DATABASE_SCHEMA.md` from the schema (models, enums, indexes, retention).
