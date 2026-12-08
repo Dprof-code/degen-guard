@@ -120,7 +120,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.4 — [Backend] API + worker skeletons
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (8 Dec)
 - **Dependencies:** Task 1.3
 
 **What to do:** Fastify app: zod type provider, request IDs, pino, global error handler emitting the TDD §6.2 envelope, `GET /api/v1/health` (db, redis, worker heartbeat), `GET /api/v1/system/status`, `@fastify/swagger` at `/api/docs` (non-production only), Redis-backed rate-limit plugin. Worker: BullMQ connection, queue registry with names from MONITORING §6, heartbeat key every 15 s, graceful shutdown.
