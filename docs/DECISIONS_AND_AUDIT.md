@@ -65,18 +65,18 @@ All values must be re-confirmed with the real key on Day 1 (`GET /api/v3/key` re
 
 | Endpoint | What we use it for | Notes | Tag |
 |---|---|---|---|
-| `GET /onchain/networks/solana/tokens/{address}/info` | Mint authority, freeze authority, `is_honeypot`, holder count + distribution buckets, `gt_score` + `gt_score_details`, launchpad details, socials | `is_honeypot` is often `"unknown"`; mint/freeze values are a string or `null`; docs examples show only `"no"`, so `"yes"` is **[VERIFY-D1]**. Holder data is **Beta**. Distribution bucket keys differ by chain (Solana: `top_10`, `11_20`, `21_40`, `rest`) — parse dynamically. | VERIFIED |
-| `GET /onchain/networks/solana/tokens/{address}?include=top_pools` and `/tokens/{address}/pools` | Price, FDV, market cap, token's pools | | VERIFIED (docs) |
-| `GET /onchain/networks/solana/pools/{address}` | `reserve_in_usd`, `price_change_percentage` (m5…h24), buy/sell volume per window, transactions (buys/sells, buyers/sellers), `pool_created_at`, `locked_liquidity_percentage` | `locked_liquidity_percentage` is **updated daily** and is frequently `null`. `include_composition=true` returns base/quote token liquidity split. `buy_volume_usd` / `sell_volume_usd` / `net_buy_volume_usd` per window need `include_volume_breakdown=true` (docs-checked, [VERIFY-D1]). The response has no data timestamp. | VERIFIED |
-| `GET /onchain/networks/solana/pools/multi/{addresses}` | Batch refresh of monitored pools | Max **50** addresses per call on Analyst and above (docs-checked, [VERIFY-D1]). Takes the same `include_volume_breakdown` and `include_composition` params as the single pool endpoint. | VERIFIED exists |
-| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | 5-minute candles for structure/volatility | Intervals with no swaps are skipped unless `include_empty_intervals=true`. | VERIFIED |
-| `GET /onchain/networks/solana/pools/{pool}/trades` | Last 300 trades (large-sell detection) | Past 24 h. Trades flagged anomalous are excluded unless `include_anomalous=true`; whether to include them is decided at verification [VERIFY-D1]. | VERIFIED |
-| `GET /onchain/networks/solana/tokens/{address}/top_holders` | Top holders with balances and % | Analyst+. **Solana max 40 holders.** Known entities are named in `label` (docs-checked, [VERIFY-D1]). | VERIFIED |
+| `GET /onchain/networks/solana/tokens/{address}/info` | Mint authority, freeze authority, `is_honeypot`, holder count + distribution buckets, `gt_score` + `gt_score_details`, launchpad details, socials | Authorities are the strings `"yes"` (active) or `"no"` (revoked). `is_honeypot` was `"unknown"` for all four tokens tried; other values not yet seen **[VERIFY: honeypot]**. Holder data is **Beta**. Buckets on Solana: `top_10`, `11_20`, `21_40`, `rest` (parse dynamically). `gt_score_details`: pool, transaction, creation, info, holders. `launchpad_details` is absent for a token that never used a launchpad. | VERIFIED (live, 8 Dec) |
+| `GET /onchain/networks/solana/tokens/{address}?include=top_pools` and `/tokens/{address}/pools` | Price, FDV, market cap, token's pools | `last_trade_timestamp` (Unix seconds, as a string) is returned only with `include_inactive_source=true`, which we do not send yet. | VERIFIED (live, 8 Dec) |
+| `GET /onchain/networks/solana/pools/{address}` | `reserve_in_usd`, `price_change_percentage` (m5…h24), buy/sell volume per window, transactions (buys/sells, buyers/sellers), `pool_created_at`, `locked_liquidity_percentage` | `buy_volume_usd` / `sell_volume_usd` / `net_buy_volume_usd` per window need `include_volume_breakdown=true`. `include_composition=true` returns the base/quote liquidity split. `transactions` has buys, sells, buyers, sellers, unique_traders. `locked_liquidity_percentage` is updated daily and was `null` on the sampled pool. The response has no data timestamp. | VERIFIED (live, 8 Dec) |
+| `GET /onchain/networks/solana/pools/multi/{addresses}` | Batch refresh of monitored pools | Max **50** addresses per call; 51 answers HTTP 400. Takes the same `include_volume_breakdown` and `include_composition` params as the single pool endpoint. | VERIFIED (live, 8 Dec) |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | 5-minute candles for structure/volatility | Rows are `[time, o, h, l, c, v]`, newest first. With `include_empty_intervals=true` the 5-minute series has no gaps. | VERIFIED (live, 8 Dec) |
+| `GET /onchain/networks/solana/pools/{pool}/trades` | Last 300 trades (large-sell detection) | Returns 300 trades with `kind` (buy/sell), `volume_in_usd`, `block_timestamp`. Anomalous trades are excluded by default and we keep it so; none were flagged on the sampled pool. | VERIFIED (live, 8 Dec) |
+| `GET /onchain/networks/solana/tokens/{address}/top_holders` | Top holders with balances and % | Analyst+. Solana max 40 holders. **Liquidity pools appear as holders, labelled `LP`** (the address is the pool address), so concentration must exclude them. | VERIFIED (live, 8 Dec) |
 | `GET /onchain/networks/solana/tokens/{address}/holders_chart?days=7` | Holder-count trend | Analyst+. `days` = 7, 30, max. | VERIFIED |
-| `GET /onchain/pools/megafilter` | Discovery feed + screener | Analyst+. Filters by network, volume, liquidity, age, DEX, quote token, etc. Params include `networks=solana`, `reserve_in_usd_min`, `h24_volume_usd_min`, `pool_created_hour_min`/`max`, `sort`, `page` (20 per page). `checks=no_honeypot` is **not supported for Solana**. (docs-checked, [VERIFY-D1]) | VERIFIED |
+| `GET /onchain/pools/megafilter` | Discovery feed + screener | Analyst+. `networks=solana`, `reserve_in_usd_min`, `h24_volume_usd_min`, `pool_created_hour_max` and `sort=h24_volume_usd_desc` work as named; 20 per page. `pool_created_hour_min` not exercised. `checks=no_honeypot` is not supported for Solana (docs). | VERIFIED (live, 8 Dec) |
 | `GET /onchain/networks/solana/new_pools`, `/trending_pools` | Discovery candidates | `new_pools` covers the past 48 h; 20 per page. | VERIFIED |
 | WebSocket `wss://stream.coingecko.com/v1` | Optional live price/trades for top tier | **Beta, no SLA.** Max 100 subscriptions per channel per socket. **0.1 credit per message received.** Channels include `OnchainSimpleTokenPrice` and `OnchainTrade`. | VERIFIED |
-| Plan limits | Analyst list price: 500 calls/min, 500k credits/month; 1 call = 1 credit. All requests count toward rate limit, including 4xx/5xx, but only successful (200) requests use credits. | Hackathon key may differ **[VERIFY-D1]** | VERIFIED (pricing page) |
+| Plan limits | Analyst list price: 500 calls/min, 500k credits/month; 1 call = 1 credit. All requests count toward rate limit, including 4xx/5xx, but only successful (200) requests use credits. | This key: **500 calls/min, 500,000 credits/month** (plan reported as `Other`). 1 credit per HTTP 200, including `/key`; a 400 cost nothing. All requests count toward the rate limit (docs). | VERIFIED (live, 8 Dec) |
 
 ### 3.2 Jupiter (exit quotes)
 
@@ -186,6 +186,12 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-35 | Every HTTP 200 counts as 1 credit, including `/key` (confirm in Task 1.6). 70 % and 85 % start the next ladder step; above 95 % pauses Tier 2, Tier 3 and discovery. The client does not stop at 100 %; callers decide when to answer `ERR_DATA_BUDGET_EXHAUSTED`. |
 | D-36 | The worker copies usage counters to `api_usage_daily` at start, hourly and at shutdown, with a plain timer rather than a queue job. |
 
+### 5.7 Decided during Task 1.6 **[PROVISIONAL]**
+
+| # | Decision |
+|---|---|
+| D-37 | Scripts live in `scripts/` (the TDD layout said `infrastructure/scripts/`). Saved provider samples are trimmed, and token names, descriptions and links are replaced: new tokens can carry spam or name real people. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -208,6 +214,8 @@ Run a `scripts/verify-providers.ts` that prints PASS/FAIL per line and saves sam
 14. Measure freshness: pool responses carry no data timestamp, so over 10 polls compare `last_trade_timestamp` (token endpoint with `include=top_pools`) and the latest trade `block_timestamp` with wall clock → documented source latency.
 
 Any FAIL updates this file and the affected spec before dependent code is written.
+
+**Run on 8 Dec (`pnpm verify:providers`):** items 1–9 and 14 pass; results are in §3.1 and sample responses in `fixtures/coingecko/verify/`. Item 14: on the busiest pool the newest trade was 2–10 s old (median 3–5 s); responses are cacheable for 10 s at the edge (`s-maxage=10`) and 30 s in clients. Still open: `is_honeypot` values other than `"unknown"`, and items 10–13.
 
 ---
 
@@ -249,6 +257,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-08 | Task 1.6: verified CoinGecko with the hackathon key; updated §3.1 and §6; added D-37. |
 | 2026-12-08 | Task 1.5: added D-33 to D-36. |
 | 2026-12-08 | Task 1.4: added D-29 to D-32. |
 | 2026-12-08 | Task 1.3: added D-26 to D-28 and DATABASE_SCHEMA.md. |
