@@ -58,3 +58,20 @@ describe('shared enums match the docs', () => {
     for (const state of enums.ThesisState) expect(scoring).toContain(state);
   });
 });
+
+describe('market data enums match SCORING', () => {
+  // TypeScript union style: 'a' | 'b'
+  const union = (values: readonly string[]) => values.map((value) => `'${value}'`).join(' | ');
+  // Markdown table style: `a` / `b`
+  const slashed = (values: readonly string[]) => values.map((value) => `\`${value}\``).join(' / ');
+
+  it('DataSource and ExitMethod', () => {
+    expect(scoring).toContain(union(enums.DataSource));
+    expect(scoring).toContain(union(enums.ExitMethod));
+  });
+
+  it('AuthorityStatus and DexType', () => {
+    expect(scoring).toContain(slashed(enums.AuthorityStatus));
+    expect(scoring).toContain(slashed(enums.DexType));
+  });
+});

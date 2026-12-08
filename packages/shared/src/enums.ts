@@ -103,3 +103,32 @@ export const FlagCode = [
   'DATA_DISAGREEMENT',
 ] as const;
 export type FlagCode = (typeof FlagCode)[number];
+
+// SCORING §2.1
+export const DataSource = ['coingecko', 'solana_rpc', 'jupiter', 'derived', 'replay'] as const;
+export type DataSource = (typeof DataSource)[number];
+
+// External market and chain providers (TDD §3.3)
+export const Provider = ['coingecko', 'solana_rpc', 'jupiter'] as const;
+export type Provider = (typeof Provider)[number];
+
+// SCORING §2.2
+export const AuthorityStatus = ['active', 'revoked', 'unknown'] as const;
+export type AuthorityStatus = (typeof AuthorityStatus)[number];
+
+// SCORING §2.2
+export const DexType = ['cpmm', 'clmm', 'dlmm', 'bonding_curve', 'unknown'] as const;
+export type DexType = (typeof DexType)[number];
+
+// PRD §14.1
+export const TokenProgram = ['spl', 'token2022'] as const;
+export type TokenProgram = (typeof TokenProgram)[number];
+
+// SCORING §9
+export const ExitMethod = [
+  'jupiter_quote',
+  'jupiter_quote_via_sol',
+  'amm_estimate',
+  'bonding_curve',
+] as const;
+export type ExitMethod = (typeof ExitMethod)[number];
