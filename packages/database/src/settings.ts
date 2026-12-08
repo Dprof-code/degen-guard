@@ -64,3 +64,11 @@ export async function seedSettings(prisma: PrismaClient): Promise<number> {
   });
   return count;
 }
+
+/** The stored value, or the default for a key that was never seeded. */
+export async function readNumberSetting(prisma: PrismaClient, key: string): Promise<number> {
+  const row = await prisma.systemSetting.findUnique({ where: { key } });
+  const value = Number(row?.value ?? DEFAULT_SETTINGS.find((s) => s.key === key)?.value);
+  if (!Number.isFinite(value)) throw new Error(`setting ${key} is not a number`);
+  return value;
+}
