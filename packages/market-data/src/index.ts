@@ -7,3 +7,4 @@ export * from './persistence.js';
 export * from './coingecko/client.js';
 export * from './coingecko/live.js';
 export * from './authority.js';
+export * from './jupiter/client.js';
