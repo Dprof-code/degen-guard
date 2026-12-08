@@ -17,6 +17,7 @@
     "@degenguard/shared": "workspace:*",
     "@degenguard/solana": "workspace:*",
     "@degenguard/validation": "workspace:*",
+    "decimal.js": "^10.6.0",
     "ioredis": "^6.1.1",
     "zod": "^4.6.7"
   },
