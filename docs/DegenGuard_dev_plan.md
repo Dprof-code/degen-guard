@@ -131,7 +131,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.5 — [Data] CoinGecko client + rate limiter + credit governor (FR-DATA-01, 03, 04)
 
-- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☑ Done (8 Dec)
 - **Dependencies:** Task 1.4
 
 **What to do:** Typed client for every endpoint in DECISIONS §3.1 (`x-cg-pro-api-key` header, base URL from env). Zod response schemas (lenient on extra fields, strict on the fields we use). Redis token bucket per provider; capacity from `GET /key` × `cg.rate_limit_fraction` (fallback 400/min). 429 handling per MONITORING §3.1. Credit governor with daily counter and degradation ladder (MONITORING §3.2); usage persisted hourly to `api_usage_daily`. Validation failures → `provider_errors` row, never throw past the client.
