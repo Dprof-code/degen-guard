@@ -1,0 +1,117 @@
+# Production (VPS). Run from the repo root so the root .env supplies the variables:
+#   docker compose --env-file .env -f infrastructure/docker/compose.yml up -d
+# Only Caddy publishes ports; Postgres and Redis sit on a network with no outside access.
+name: degenguard
+
+x-app: &app
+  restart: unless-stopped
+  env_file:
+    - path: ../../.env
+      required: false
+  environment: &app-env
+    DATABASE_URL: postgresql://degenguard:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/degenguard
+    REDIS_URL: redis://redis:6379
+    TZ: UTC
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks:
+    - edge
+    - backend
+
+services:
+  api:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/api/v1/health').then((r)=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    healthcheck:
+      # Fails when the Redis heartbeat is older than 60 s (TDD §3.4).
+      test: ['CMD', 'node', 'dist/healthcheck.js']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: degenguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: degenguard
+      TZ: UTC
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U degenguard -d degenguard']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      API_HOST: ${API_HOST:?set API_HOST}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:2019/config/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - edge
+
+networks:
+  edge:
+  backend:
+    internal: true
+
+volumes:
+  postgres-data:
+  redis-data:
+  caddy-data:
+  caddy-config:
