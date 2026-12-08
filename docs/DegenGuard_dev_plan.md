@@ -153,7 +153,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.7 — [Data] Solana RPC mint security + Jupiter quote client (FR-DATA-01, 07)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (8 Dec)
 - **Dependencies:** Task 1.5
 
 **What to do:** `packages/solana`: `getMintSecurity(mint)` via `getAccountInfo` jsonParsed → mint/freeze authority (`active`/`revoked`), supply, decimals, program (spl/token2022), Token-2022 extensions (transferFee, transferHook, permanentDelegate). `packages/quotes` (or inside market-data): Jupiter `GET /swap/v1/quote` with `x-api-key`, timeout 4 s, returns `{ outAmount, priceImpactPct, routePlan summary }`. Both rate-limited. Extend verify script with DECISIONS §6 items 11–12.
