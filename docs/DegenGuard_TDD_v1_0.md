@@ -845,7 +845,7 @@ Narrative: (1) Guest or user submits a mint. (2) API validates and rate-limits. 
 
 ```
 [Worker] scheduler (T1 every 30 s)
-   │ (1) refresh-pools (pools/multi, ≤30 addresses)
+   │ (1) refresh-pools (pools/multi, ≤50 addresses)
    ▼
 [CG] ──► normalize ──► [PG] pool_snapshots ──(2) SnapshotsPersisted
                                                    │

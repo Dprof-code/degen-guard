@@ -345,6 +345,6 @@ Structured JSON logs (pino) with `jobId`, `tokenId`, `userId` (never secrets, ne
 | Item | Tag |
 |---|---|
 | WebSocket message rate per token (decides whether WS replaces 30 s polling for T1 price) | VERIFY-D1 |
-| `pools/multi` max addresses | VERIFY-D1 |
+| `pools/multi` max addresses (docs say 50; confirm with the key) | VERIFY-D1 |
 | CoinGecko pool data source latency (affects honest "updated every" copy) | VERIFY-D1 |
 | Actual credits on the hackathon key (sets `cg.daily_credit_budget`) | VERIFY-D1 |
