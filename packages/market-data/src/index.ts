@@ -5,3 +5,4 @@ export * from './governor.js';
 export * from './redis-usage-store.js';
 export * from './persistence.js';
 export * from './coingecko/client.js';
+export * from './coingecko/live.js';
