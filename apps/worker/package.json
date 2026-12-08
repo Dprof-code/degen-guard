@@ -10,6 +10,7 @@
     "@degenguard/database": "workspace:*",
     "@degenguard/market-data": "workspace:*",
     "@degenguard/shared": "workspace:*",
+    "@degenguard/validation": "workspace:*",
     "bullmq": "^6.7.13",
     "ioredis": "^6.1.1",
     "pino": "^10.4.0"
