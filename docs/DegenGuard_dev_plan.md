@@ -164,7 +164,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.8 — [Data] Normalizers, primary pool, snapshot persistence, analyze job (FR-DATA-02, 05, 06, 08)
 
-- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 1.6, Task 1.7
 
 **What to do:** `Observed<T>` type and normalizers to the `TokenObservationSet` (SCORING §2). Primary pool selection (SCORING §2.2). Dynamic parsing of holder distribution buckets. RPC-over-CoinGecko authority merge with `DATA_DISAGREEMENT`. `analyze-token` job: fetch all sources in parallel through limiters, persist snapshots in one transaction, return the observation set. `POST /api/v1/tokens/analyze` (guest-allowed, rate limits TDD §6.12) returning normalized market data + sources + missing list (scores come in R2). 60 s result cache.
