@@ -1,11 +1,17 @@
 import { randomUUID } from 'node:crypto';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
 import Fastify, {
   type FastifyInstance,
   type FastifyRequest,
   type FastifyServerOptions,
   LogController,
 } from 'fastify';
-import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+} from 'fastify-type-provider-zod';
 
 import { registerErrorHandling } from './errors.js';
 import { systemRoutes, type SystemDeps } from './routes/system.js';
@@ -46,6 +52,15 @@ export async function buildApp(options: AppOptions) {
     reply.header('X-Request-Id', request.id);
   });
   registerErrorHandling(app);
+  // Registered before the routes so it can see them.
+  if (!options.isProduction) {
+    await app.register(swagger, {
+      openapi: { info: { title: 'DegenGuard API', version: '1' } },
+      transform: jsonSchemaTransform,
+    });
+    await app.register(swaggerUi, { routePrefix: '/api/docs' });
+  }
+
   await app.register(systemRoutes(options.system), { prefix: '/api/v1' });
   options.routes?.(app);
 

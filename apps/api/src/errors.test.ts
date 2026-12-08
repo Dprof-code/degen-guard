@@ -6,16 +6,7 @@ import { z } from 'zod';
 
 import { buildApp } from './app.js';
 import { AppError, registerErrorHandling } from './errors.js';
-import type { SystemDeps } from './routes/system.js';
-
-const system: SystemDeps = {
-  dataMode: 'replay',
-  pingDb: () => Promise.resolve(),
-  pingRedis: () => Promise.resolve(),
-  readRedis: () => Promise.resolve(null),
-  readTierIntervals: () => Promise.resolve({ t1: 30, t2: 120, t3: 600 }),
-  now: () => new Date(),
-};
+import { fakeSystem } from './test-support.js';
 
 function appWithFailingRoutes() {
   const app = Fastify();
@@ -34,7 +25,7 @@ function appWithFailingRoutes() {
 
 describe('error envelope', () => {
   it('answers an unknown route with ERR_NOT_FOUND and a request id', async () => {
-    const app = await buildApp({ logger: false, isProduction: false, system });
+    const app = await buildApp({ logger: false, isProduction: false, system: fakeSystem() });
     const response = await app.inject('/api/v1/nope');
     const body = errorEnvelopeSchema.parse(response.json());
 
@@ -95,7 +86,7 @@ describe('client address', () => {
     const app = await buildApp({
       logger: false,
       isProduction: scenario.isProduction,
-      system,
+      system: fakeSystem(),
       routes: (instance) => {
         instance.get('/ip', (request) => ({ ip: request.ip }));
       },

@@ -5,20 +5,16 @@ import { describe, expect, it } from 'vitest';
 import { buildApp } from '../app.js';
 import { tierIntervals } from '../tier-intervals.js';
 import type { SystemDeps } from './system.js';
+import { fakeSystem } from '../test-support.js';
 
-const now = new Date('2026-12-08T12:00:30Z');
 const down = () => Promise.reject(new Error('down'));
 
 function appWith(overrides: Partial<SystemDeps> = {}, stored: Record<string, string> = {}) {
-  const system: SystemDeps = {
-    dataMode: 'replay',
-    pingDb: () => Promise.resolve(),
-    pingRedis: () => Promise.resolve(),
+  const system = fakeSystem({
     readRedis: (key) => Promise.resolve(stored[key] ?? null),
     readTierIntervals: () => Promise.resolve(tierIntervals([])),
-    now: () => now,
     ...overrides,
-  };
+  });
   return buildApp({ logger: false, isProduction: false, system });
 }
 
