@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import Fastify, {
@@ -12,6 +13,7 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod';
+import type { Redis } from 'ioredis';
 
 import { registerErrorHandling } from './errors.js';
 import { systemRoutes, type SystemDeps } from './routes/system.js';
@@ -20,6 +22,8 @@ export type AppOptions = {
   logger: FastifyServerOptions['logger'];
   isProduction: boolean;
   system: SystemDeps;
+  // Without Redis the limiter counts in memory (tests only).
+  rateLimitRedis?: Redis;
   routes?: (app: FastifyInstance) => void;
 };
 
@@ -52,6 +56,13 @@ export async function buildApp(options: AppOptions) {
     reply.header('X-Request-Id', request.id);
   });
   registerErrorHandling(app);
+  // Opt-in per route; the limits are listed in TDD §6.12.
+  await app.register(rateLimit, {
+    global: false,
+    nameSpace: 'degenguard:ratelimit:',
+    ...(options.rateLimitRedis ? { redis: options.rateLimitRedis } : {}),
+  });
+
   // Registered before the routes so it can see them.
   if (!options.isProduction) {
     await app.register(swagger, {

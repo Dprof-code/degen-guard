@@ -17,6 +17,7 @@ const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, commandTimeout
 const app = await buildApp({
   logger: loggerOptions(env.LOG_LEVEL),
   isProduction,
+  rateLimitRedis: redis,
   system: {
     dataMode: env.DATA_MODE,
     pingDb: () => prisma.$queryRaw`SELECT 1`,
