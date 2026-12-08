@@ -87,7 +87,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.1 — [Project Setup] Monorepo, tooling, env validation
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (8 Dec; packages per DECISIONS D-16)
 - **Dependencies:** Task 0.2
 
 **What to do:** pnpm workspaces + Turborepo; `apps/{web,api,worker}`, `packages/{database,shared,validation,market-data,solana}` (others created when needed). TypeScript `strict`, ESLint, Prettier, Vitest. Husky pre-commit with gitleaks. `.env.example` per TDD §4.4. `packages/shared/env.ts` validates env with Zod at process start (fail fast, never logs values). Enums from TDD §8 in `packages/shared`.
