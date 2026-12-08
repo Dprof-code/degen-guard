@@ -8,10 +8,12 @@ import Fastify, {
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 
 import { registerErrorHandling } from './errors.js';
+import { systemRoutes, type SystemDeps } from './routes/system.js';
 
 export type AppOptions = {
   logger: FastifyServerOptions['logger'];
   isProduction: boolean;
+  system: SystemDeps;
   routes?: (app: FastifyInstance) => void;
 };
 
@@ -44,6 +46,7 @@ export async function buildApp(options: AppOptions) {
     reply.header('X-Request-Id', request.id);
   });
   registerErrorHandling(app);
+  await app.register(systemRoutes(options.system), { prefix: '/api/v1' });
   options.routes?.(app);
 
   await app.ready();
