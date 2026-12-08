@@ -1,5 +1,5 @@
-// Hand-written to match the documented response shapes. These are NOT recordings and
-// the values are made up; recorded responses replace them after live verification.
+// Hand-written to match the response shapes. These are NOT recordings and the values
+// are made up; recorded responses are checked in contract.test.ts.
 
 const windows = <T>(value: T) => ({
   m5: value,

@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
-// CoinGecko Pro response shapes, taken from the published OpenAPI spec and not yet
-// confirmed against live responses (Task 1.6). Only the fields we use are listed;
-// extra fields are dropped. A field we use must be present: `null` means missing data.
+// CoinGecko Pro response shapes, confirmed against live responses recorded in
+// fixtures/coingecko/verify. Only the fields we use are listed; extra fields are dropped. A field we use must be present: `null` means missing data.
 // Prices and USD amounts stay as decimal strings.
 
 const text = z.string().nullable();
