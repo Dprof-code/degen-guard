@@ -1,0 +1,56 @@
+{
+  "data": {
+    "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+    "type": "token",
+    "attributes": {
+      "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "name": "SAMPLE",
+      "symbol": "SAMPLE",
+      "decimals": 6,
+      "image_url": "removed",
+      "image": {},
+      "banner_image_url": null,
+      "coingecko_coin_id": "SAMPLE",
+      "websites": [],
+      "discord_url": null,
+      "farcaster_url": null,
+      "zora_url": null,
+      "telegram_handle": null,
+      "twitter_handle": "removed",
+      "description": "removed",
+      "gt_score": 93.24675324675324,
+      "gt_score_details": {
+        "pool": 88.571,
+        "transaction": 100,
+        "creation": 100,
+        "info": 100,
+        "holders": 93.75
+      },
+      "gt_verified": true,
+      "categories": [],
+      "gt_category_ids": [],
+      "holders": {
+        "count": 19072,
+        "distribution_percentage": {
+          "top_10": "20.2821",
+          "11_20": "9.8493",
+          "21_40": "12.9105",
+          "rest": "56.9581"
+        },
+        "last_updated": "2026-12-08T21:06:10Z"
+      },
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "is_nsfw": false,
+      "developer_address": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+      "developer_holding_percentage": "0.0",
+      "launchpad_details": {
+        "graduation_percentage": 100,
+        "completed": true,
+        "completed_at": "2026-10-07T01:44:30.000Z",
+        "migrated_destination_pool_address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr"
+      }
+    }
+  }
+}

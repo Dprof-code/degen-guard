@@ -1,0 +1,5 @@
+{
+  "plan": "Other",
+  "rate_limit_request_per_minute": 500,
+  "monthly_call_credit": 500000
+}
