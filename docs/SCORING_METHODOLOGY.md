@@ -45,7 +45,7 @@ type Observed<T> = {
 | `priceUsd` | Token price (primary pool) | CG pool / token | 2 min |
 | `priceChange.{m15,h1,h6,h24}` | % change, primary pool | CG pool `price_change_percentage` | 2 min |
 | `volumeUsd.{h1,h6,h24}` | Volume, summed over top ≤5 pools | CG pool `volume_usd` | 2 min |
-| `buyVolumeUsd.h1`, `sellVolumeUsd.{h1,h24}` | Directional volume, primary pool | CG pool (field names [VERIFY-D1]) | 2 min |
+| `buyVolumeUsd.h1`, `sellVolumeUsd.{h1,h24}` | Directional volume, primary pool | CG pool `buy_volume_usd`, `sell_volume_usd`; request `include_volume_breakdown=true` [VERIFY-D1] | 2 min |
 | `txns.{h1,h6,h24}.{buys,sells,buyers,sellers}` | Counts, primary pool | CG pool `transactions` | 2 min |
 | `liquidityUsd` | Sum of `reserve_in_usd` over top ≤5 pools | CG pools | 2 min |
 | `primaryPoolQuoteLiquidityUsd` | Quote-side liquidity of primary pool | CG pool `include_composition`; fallback `reserve/2` (estimated) | 2 min |
@@ -53,14 +53,14 @@ type Observed<T> = {
 | `lockedLiquidityPct` | Locked liquidity % | CG pool (updated daily) | 36 h |
 | `fdvUsd` | Fully diluted valuation | CG token | 10 min |
 | `poolCreatedAt` (primary), `poolCount` | Pool age, number of pools | CG | 24 h |
-| `candles5m[36]` | Last 3 h of 5-minute OHLCV, primary pool | CG OHLCV | 10 min |
+| `candles5m[36]` | Last 3 h of 5-minute OHLCV, primary pool | CG OHLCV, `include_empty_intervals=true` | 10 min |
 | `trades[≤300]` | Recent trades, primary pool | CG trades | 10 min |
 | `mintAuthority`, `freezeAuthority` | `active` / `revoked` / `unknown` | Solana RPC (authoritative) → CG token info (fallback) | 6 h |
 | `isHoneypot` | `true` / `false` / `unknown` | CG token info | 6 h |
 | `token2022Extensions` | e.g. `permanentDelegate`, `transferFeeBps`, `transferHook` | Solana RPC | 6 h |
 | `holderCount` | Number of holders | CG token info (Beta) | 6 h |
 | `holderDistribution` | Buckets, e.g. `top_10` | CG token info (Beta) | 6 h |
-| `topHolders[≤40]` | Address, %, `wallet_tag` | CG top_holders | 6 h |
+| `topHolders[≤40]` | Address, %, `label` | CG top_holders | 6 h |
 | `holderCountSeries` | Holder counts, 7 days | CG holders_chart | 24 h |
 | `launchpad` | `{ isLaunchpad, completed, graduationPct }` | CG token info `launchpad_details` | 1 h |
 | `gtScore`, `gtScoreDetails` | GeckoTerminal Score | CG token info | 6 h |
@@ -349,7 +349,7 @@ type ScoreResult = {
 
 | Item | Tag |
 |---|---|
-| Exact CoinGecko field names for directional volume and buyer/seller counts | VERIFY-D1 |
-| Whether `top_holders` includes pool vault addresses for Solana and how `wallet_tag` labels them | VERIFY-D1 |
+| Confirm with a live key the documented fields for directional volume and buyer/seller counts | VERIFY-D1 |
+| Whether `top_holders` includes pool vault addresses for Solana and how `label` names them | VERIFY-D1 |
 | OV-4 (cap Safety at 64 when authority unverified) | OWNER may revisit |
 | Breakpoint calibration | After first 48 h of recorded data |
