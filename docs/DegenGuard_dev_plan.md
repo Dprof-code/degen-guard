@@ -142,7 +142,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.6 — [Data] Provider verification script (FR-DATA-11)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (8 Dec)
 - **Dependencies:** Task 1.5
 
 **What to do:** `scripts/verify-providers.ts` implementing DECISIONS §6 items 1–9, 14 (CoinGecko). Prints PASS/FAIL with the observed field names, plan limits and credits. Saves sanitized sample responses to `fixtures/coingecko/verify/`. Run it; update DECISIONS §3 and §6 with findings (field names for buy/sell volume, buyers/sellers, pools/multi max, megafilter params).
