@@ -1,11 +1,23 @@
-import { createPrismaClient } from '@degenguard/database';
-import { createRedisUsageStore, persistUsage, saveCoinGeckoUsage } from '@degenguard/market-data';
+import { createPrismaClient, readNumberSetting } from '@degenguard/database';
+import {
+  createRedisUsageStore,
+  persistObservations,
+  persistUsage,
+  readLiquidityHistory,
+  saveCoinGeckoUsage,
+  utcDay,
+} from '@degenguard/market-data';
+import { ANALYZE_JOB } from '@degenguard/shared';
 import { loadEnv } from '@degenguard/shared/env';
+import { analyzeJobSchema } from '@degenguard/validation';
+import { Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
 
+import { analyzeToken, publishOutcome, type AnalyzeDeps } from './analyze-token.js';
 import { runEvery } from './every.js';
 import { startHeartbeat } from './heartbeat.js';
+import { createProviders } from './providers.js';
 import { createQueues } from './queues.js';
 
 const env = loadEnv();
@@ -33,12 +45,48 @@ const onFlushError = (error: unknown) => {
 };
 const stopUsageFlush = runEvery(3_600_000, flushUsage, onFlushError);
 
+const analyzeDeps: AnalyzeDeps = {
+  providers: await createProviders(env, { redis, prisma, log }),
+  budgetExhausted: async () => {
+    const { credits } = await usageStore.read(utcDay(Date.now()));
+    return credits >= (await readNumberSetting(prisma, 'cg.daily_credit_budget'));
+  },
+  readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
+  persist: (set, sources) => persistObservations(prisma, set, sources),
+  store: (key, value, ttlSeconds) => redis.set(key, value, 'EX', ttlSeconds),
+  remove: (key) => redis.del(key),
+};
+
+// MONITORING §6: four analyses at a time.
+const analysisWorker = new Worker(
+  'token-analysis',
+  async (job) => {
+    if (job.name !== ANALYZE_JOB) throw new Error(`unknown job ${job.name}`);
+    const { outcome } = await analyzeToken(analyzeDeps, job.data);
+    log.info({ jobId: job.id, outcome }, 'analysis finished');
+  },
+  { connection: redis, concurrency: 4 },
+);
+analysisWorker.on('failed', (job, error) => {
+  log.error({ jobId: job?.id, err: error }, 'analysis failed');
+  if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
+  // The waiting request gets an answer even when the job could not finish.
+  const data = analyzeJobSchema.safeParse(job.data);
+  if (!data.success) return;
+  void publishOutcome(analyzeDeps, data.data, { outcome: 'unavailable' }).catch(onFlushError);
+});
+analysisWorker.on('error', (error) => {
+  log.warn({ reason: error.message }, 'analysis worker error');
+});
+
 log.info({ queues: queues.map((queue) => queue.name), dataMode: env.DATA_MODE }, 'worker started');
 
 async function shutdown(signal: string) {
   log.info({ signal }, 'shutting down');
   stopHeartbeat();
   stopUsageFlush();
+  // Lets analyses already running finish.
+  await analysisWorker.close();
   // A last copy, without letting a dead dependency block the shutdown.
   await Promise.race([
     flushUsage().catch(onFlushError),
