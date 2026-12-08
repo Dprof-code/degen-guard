@@ -142,9 +142,20 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 
 | # | Question | Why it matters | Assumed until answered |
 |---|---|---|---|
-| O-1 | Will **any** code, schema or UI be reused from work started before 1 Dec 2026 (e.g. the earlier memecoin alert system)? | Rule: existing projects may only enter with a new, clearly separate feature built from 1 Dec, described in the README. Reuse without disclosure risks disqualification. | Fresh repository, first commit on or after 9 Dec; nothing reused. |
+| O-1 | Will **any** code, schema or UI be reused from work started before 1 Dec 2026 (e.g. the earlier memecoin alert system)? | Rule: existing projects may only enter with a new, clearly separate feature built from 1 Dec, described in the README. Reuse without disclosure risks disqualification. | Fresh repository, first commit 8 Dec 2026; nothing reused. |
 | O-2 | Do you have (or will you buy) a **domain**? | Telegram Login Widget needs a domain registered with BotFather; the VPS needs a hostname for TLS (Telegram webhooks require HTTPS). | Web on `*.vercel.app`; API on a free DNS name for the VPS (e.g. a DuckDNS/sslip.io hostname) with Caddy auto-TLS. |
 | O-3 | Which hackathon **track** are you entering? | Affects demo emphasis only. | A consumer-facing track whose lens is "usable by someone new to crypto". |
+
+### 5.3 Decided during Task 1.1 **[PROVISIONAL]**
+
+| # | Decision |
+|---|---|
+| D-16 | A workspace package is created only when it has code. Task 1.1 creates `packages/shared` only, not the other packages and apps its task block lists. |
+| D-17 | `RiskEventState` follows TDD §8 (`clear, candidate, active, resolved`). MONITORING §7 returns a resolved rule to `clear`; reconcile before the `risk_events` model is written. |
+| D-18 | The daily credit budget is only the runtime setting `cg.daily_credit_budget` (TDD §4.2). There is no `CG_DAILY_CREDIT_BUDGET` environment variable. |
+| D-20 | `.env.example` carries localhost defaults for `DATABASE_URL` and `REDIS_URL` so replay mode runs as copied. `compose.local.yml` must match them. It also lists the `NEXT_PUBLIC_*` names from TDD §3.5. |
+| D-21 | Env validation requires `COINGECKO_API_KEY` when `DATA_MODE=live`, and both webhook secrets when a bot token is set with `TELEGRAM_MODE=webhook` (default `polling`). `SESSION_SECRET` stays optional until sign-in is built. |
+| D-22 | gitleaks uses its default rules plus rules for CoinGecko keys and API keys in URL query strings. |
 
 ---
 
@@ -208,4 +219,5 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | Date | Change |
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
+| 2026-12-08 | Task 1.1: added D-16 to D-18 and D-20 to D-22; O-1 assumption updated to the actual first-commit date. |
 | 2026-12-08 | PRD v1.0 and TDD v1.0 added. New provisional decisions recorded there: guest analysis allowed (TDD C10), Fastify API framework, opaque session cookies, scoring parameters not runtime-editable (TDD C12). |

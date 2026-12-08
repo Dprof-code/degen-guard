@@ -56,7 +56,7 @@ Every normalized object carries `Observed<T>` metadata (SCORING_METHODOLOGY §2.
 ### 3.2 Credit governor
 CoinGecko monthly credits are finite and shared by dev and prod (audit A-16). The governor keeps a Redis counter per UTC day.
 
-- `CG_DAILY_CREDIT_BUDGET` (default **15,000**). Remaining Analyst credits through 31 Dec (~500k list) ≈ 21k/day; 15k leaves headroom for development and the demo.
+- `cg.daily_credit_budget` setting (default **15,000**). Remaining Analyst credits through 31 Dec (~500k list) ≈ 21k/day; 15k leaves headroom for development and the demo.
 - WebSocket messages count 0.1 credit each.
 - Degradation ladder when daily usage crosses thresholds:
 
@@ -347,4 +347,4 @@ Structured JSON logs (pino) with `jobId`, `tokenId`, `userId` (never secrets, ne
 | WebSocket message rate per token (decides whether WS replaces 30 s polling for T1 price) | VERIFY-D1 |
 | `pools/multi` max addresses | VERIFY-D1 |
 | CoinGecko pool data source latency (affects honest "updated every" copy) | VERIFY-D1 |
-| Actual credits on the hackathon key (sets `CG_DAILY_CREDIT_BUDGET`) | VERIFY-D1 |
+| Actual credits on the hackathon key (sets `cg.daily_credit_budget`) | VERIFY-D1 |
