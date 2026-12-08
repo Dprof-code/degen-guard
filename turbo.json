@@ -15,6 +15,12 @@
     },
     "test": {
       "dependsOn": ["^build"]
+    },
+    "@degenguard/database#typecheck": {
+      "dependsOn": ["^build", "build"]
+    },
+    "@degenguard/database#test": {
+      "dependsOn": ["^build", "build"]
     }
   },
   "globalDependencies": [
