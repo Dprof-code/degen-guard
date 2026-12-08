@@ -1,0 +1,39 @@
+# Local development services only. Credentials and ports match .env.example.
+# Non-default host ports avoid clashes with other local Postgres/Redis instances.
+name: degenguard-local
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: degenguard
+      POSTGRES_PASSWORD: degenguard
+      POSTGRES_DB: degenguard
+      TZ: UTC
+    ports:
+      - '127.0.0.1:5440:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U degenguard -d degenguard']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    # noeviction: BullMQ keys must never be dropped.
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '127.0.0.1:6390:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:
