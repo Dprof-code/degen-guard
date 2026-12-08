@@ -8,3 +8,5 @@ export * from './coingecko/client.js';
 export * from './coingecko/live.js';
 export * from './authority.js';
 export * from './jupiter/client.js';
+export * from './jupiter/quote-cache.js';
+export * from './chain-live.js';
