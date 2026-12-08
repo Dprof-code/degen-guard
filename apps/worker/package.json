@@ -7,6 +7,8 @@
     "dist"
   ],
   "dependencies": {
+    "@degenguard/database": "workspace:*",
+    "@degenguard/market-data": "workspace:*",
     "@degenguard/shared": "workspace:*",
     "bullmq": "^6.7.13",
     "ioredis": "^6.1.1",

@@ -81,6 +81,12 @@ importers:
 
   apps/worker:
     dependencies:
+      '@degenguard/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      '@degenguard/market-data':
+        specifier: workspace:*
+        version: link:../../packages/market-data
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../../packages/shared
