@@ -83,13 +83,15 @@ All values must be re-confirmed with the real key on Day 1 (`GET /api/v3/key` re
 | Fact | Tag |
 |---|---|
 | `api.jup.ag` requires an `x-api-key`; free keys at portal.jup.ag. `lite-api.jup.ag` is being deprecated. | VERIFIED |
-| `GET /swap/v1/quote` (Metis) works but Jupiter marks Metis as superseded by Swap V2. We only need quotes, never transactions. Use v1 `/quote`; evaluate a V2 quote-only path if v1 fails. | VERIFIED / [VERIFY-D1] |
-| Free-tier rate limit | [VERIFY-D1] |
+| `GET /swap/v1/quote` (Metis) works but Jupiter marks Metis as superseded by Swap V2. We only need quotes, never transactions. Use v1 `/quote`; evaluate a V2 quote-only path if v1 fails. | VERIFIED (live, 8 Dec): v1 answers with our key |
+| Free-tier rate limit: documented as 1 request/s (60/min). Our key allowed 10 requests per 10 s, then HTTP 429 with `x-ratelimit-reset` (Unix seconds) and no `retry-after`. | VERIFIED (live, 8 Dec) |
+| $100 and $2,000 sells of an SPL and a Token-2022 mint returned `outAmount`, `priceImpactPct` and `routePlan` in 170–490 ms. An untradable token returns HTTP 400 with `errorCode: TOKEN_NOT_TRADABLE`. The unit of `priceImpactPct` is not documented; scoring computes loss from `outAmount` and does not use it. | VERIFIED (live, 8 Dec) |
 
 ### 3.3 Solana RPC
 
 Used for: `getAccountInfo` (jsonParsed) on the mint → authoritative mint/freeze authority, supply, decimals, owning program (SPL Token vs Token-2022) and Token-2022 extensions; wallet holdings (`getTokenAccountsByOwner`); SIWS signature verification is local (ed25519), no RPC needed.
 Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet RPC is too rate-limited for production.
+**VERIFIED (live, 8 Dec):** `getAccountInfo` jsonParsed returns `data.program` (`spl-token` / `spl-token-2022`), authorities as an address or `null`, and `extensions[]` of `{extension, state}`; an unset transfer hook has `programId: null`. Free-plan limit is 10 requests/s (Helius docs).
 
 ---
 
@@ -145,6 +147,7 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | O-1 | Will **any** code, schema or UI be reused from work started before 1 Dec 2026 (e.g. the earlier memecoin alert system)? | Rule: existing projects may only enter with a new, clearly separate feature built from 1 Dec, described in the README. Reuse without disclosure risks disqualification. | Fresh repository, first commit 8 Dec 2026; nothing reused. |
 | O-2 | Do you have (or will you buy) a **domain**? | Telegram Login Widget needs a domain registered with BotFather; the VPS needs a hostname for TLS (Telegram webhooks require HTTPS). | Web on `*.vercel.app`; API on a free DNS name for the VPS (e.g. a DuckDNS/sslip.io hostname) with Caddy auto-TLS. |
 | O-3 | Which hackathon **track** are you entering? | Affects demo emphasis only. | A consumer-facing track whose lens is "usable by someone new to crypto". |
+| O-4 | Should the issuer allowlist also cover **permanent delegate**? PYUSD is allowlisted but has one onchain, so SCORING raises `PERMANENT_DELEGATE` (critical) and OV-2 sets its Exitability to 0. | A well-known regulated stablecoin would show as impossible to sell, which looks wrong in a demo. | Follow SCORING as written: the allowlist covers mint and freeze authority only. |
 
 ### 5.3 Decided during Task 1.1 **[PROVISIONAL]**
 
@@ -192,6 +195,14 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 |---|---|
 | D-37 | Scripts live in `scripts/` (the TDD layout said `infrastructure/scripts/`). Saved provider samples are trimmed, and token names, descriptions and links are replaced: new tokens can carry spam or name real people. |
 
+### 5.8 Decided during Task 1.7 **[PROVISIONAL]**
+
+| # | Decision |
+|---|---|
+| D-38 | App limits are 80 % of the free tiers with bursts of 2: Jupiter 48/min, Solana RPC 480/min, shared through Redis. |
+| D-39 | The Jupiter client and the 60 s quote cache live in `packages/market-data`. The cache is per process; a missing quote is not cached; sizes above $25,000 are cached under their own size. |
+| D-40 | Token-2022: `transferFeeBps` is the higher of the current and scheduled fee. A transfer hook with no program, or a permanent delegate with no address, counts as absent. An extension we cannot read makes the whole mint check unavailable, never "absent". |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -216,6 +227,8 @@ Run a `scripts/verify-providers.ts` that prints PASS/FAIL per line and saves sam
 Any FAIL updates this file and the affected spec before dependent code is written.
 
 **Run on 8 Dec (`pnpm verify:providers`):** items 1–9 and 14 pass; results are in §3.1 and sample responses in `fixtures/coingecko/verify/`. Item 14: on the busiest pool the newest trade was 2–10 s old (median 3–5 s); responses are cacheable for 10 s at the edge (`s-maxage=10`) and 30 s in clients. Still open: `is_honeypot` values other than `"unknown"`, and items 10–13.
+
+**Run on 8 Dec (Task 1.7):** items 11 and 12 pass; results are in §3.2 and §3.3, samples in `fixtures/jupiter/verify/` and `fixtures/solana/verify/`. Still open: items 10 and 13.
 
 ---
 
@@ -257,6 +270,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-08 | Task 1.7: verified Jupiter and Solana RPC; updated §3.2, §3.3 and §6; added D-38 to D-40 and O-4. |
 | 2026-12-08 | Task 1.6: verified CoinGecko with the hackathon key; updated §3.1 and §6; added D-37. |
 | 2026-12-08 | Task 1.5: added D-33 to D-36. |
 | 2026-12-08 | Task 1.4: added D-29 to D-32. |
