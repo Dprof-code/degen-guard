@@ -126,8 +126,8 @@ degenguard/
 │   ├── recordings/     # recorder output
 │   └── scenarios/      # replay YAML
 ├── infrastructure/
-│   ├── docker/         # Dockerfiles, compose.yml, compose.local.yml, Caddyfile
-│   └── scripts/        # verify-providers.ts, record.ts, budget.ts, set-webhook.ts
+│   └── docker/         # Dockerfiles, compose.yml, compose.local.yml, Caddyfile
+├── scripts/            # verify-providers.ts, record.ts, budget.ts, set-webhook.ts
 ├── docs/               # PRD, TDD, SCORING, MONITORING, DECISIONS, DATABASE_SCHEMA, CLAUDE.md
 ├── .env.example
 ├── package.json · pnpm-workspace.yaml · turbo.json
