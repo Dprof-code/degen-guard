@@ -1,5 +1,6 @@
 // Checks our CoinGecko assumptions against the live API (DECISIONS §6, items 1-9 and 14).
 // Run with `pnpm verify:providers`. It uses real credits (about 50).
+// Items 11 and 12 are in verify-chain.ts.
 // Saved samples are trimmed response bodies only: never URLs or headers.
 import { mkdir, writeFile } from 'node:fs/promises';
 
