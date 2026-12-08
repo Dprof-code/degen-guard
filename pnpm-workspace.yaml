@@ -6,4 +6,6 @@ packages:
 allowBuilds:
   '@prisma/engines': true
   esbuild: true
+  # Optional native speed-up; BullMQ falls back to plain JavaScript.
+  msgpackr-extract: false
   prisma: true
