@@ -131,6 +131,9 @@ importers:
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../shared
+      '@degenguard/solana':
+        specifier: workspace:*
+        version: link:../solana
       '@degenguard/validation':
         specifier: workspace:*
         version: link:../validation
