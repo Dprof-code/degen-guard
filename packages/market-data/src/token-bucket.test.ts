@@ -69,6 +69,23 @@ describe('rate limiter', () => {
     expect(result).toMatchObject({ ok: false });
   });
 
+  it('keeps short windows small with a custom burst', async () => {
+    // Jupiter allows 10 requests in any 10 s.
+    const clock = createTestClock();
+    const limiter = createRateLimiter(createMemoryTokenBucket(2), () => 48, clock);
+    const granted: number[] = [];
+
+    for (let i = 0; i < 100; i++) {
+      if ((await limiter.acquire(60_000)).ok) granted.push(clock.now());
+    }
+    const busiest10s = Math.max(
+      ...granted.map((from) => granted.filter((t) => t >= from && t - from < 10_000).length),
+    );
+
+    expect(busiest10s).toBeLessThanOrEqual(10);
+    expect(busiestMinute(granted)).toBeLessThanOrEqual(48);
+  });
+
   it('grants nothing while paused, and no burst afterwards', async () => {
     const { clock, limiter } = limiterWith();
     await limiter.pause(30_000);

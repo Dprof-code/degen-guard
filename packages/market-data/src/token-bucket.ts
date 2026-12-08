@@ -20,8 +20,8 @@ export function bucketStep(
   state: BucketState | undefined,
   ratePerMinute: number,
   now: number,
+  burst: number = burstSize(ratePerMinute),
 ): { state: BucketState; waitMs: number } {
-  const burst = burstSize(ratePerMinute);
   const perMs = (ratePerMinute - burst) / 60_000;
   const previous = state ?? { tokens: burst, at: now, pausedUntil: 0 };
 
@@ -40,12 +40,13 @@ export function bucketStep(
   };
 }
 
-export function createMemoryTokenBucket(): TokenBucket {
+/** `burst` suits providers that also limit short windows; it defaults to 10 % of the rate. */
+export function createMemoryTokenBucket(burst?: number): TokenBucket {
   let state: BucketState | undefined;
 
   return {
     take(ratePerMinute, now) {
-      const next = bucketStep(state, ratePerMinute, now);
+      const next = bucketStep(state, ratePerMinute, now, burst);
       state = next.state;
       return Promise.resolve(next.waitMs);
     },

@@ -7,7 +7,8 @@ const IDLE_EXPIRY_MS = 120_000;
 // Same rule as bucketStep(), run inside Redis so every process shares one bucket.
 const TAKE = `
 local rate, now = tonumber(ARGV[1]), tonumber(ARGV[2])
-local burst = math.max(1, math.floor(rate / 10))
+local burst = tonumber(ARGV[4])
+if burst == 0 then burst = math.max(1, math.floor(rate / 10)) end
 local per_ms = (rate - burst) / 60000
 local stored = redis.call('HMGET', KEYS[1], 'tokens', 'at', 'paused')
 local tokens = tonumber(stored[1]) or burst
@@ -33,11 +34,12 @@ return 1
 export function createRedisTokenBucket(
   redis: Redis,
   key: string,
-  now: () => number = Date.now,
+  options: { now?: () => number; burst?: number } = {},
 ): TokenBucket {
+  const { now = Date.now, burst = 0 } = options;
   return {
     async take(ratePerMinute, at) {
-      return Number(await redis.eval(TAKE, 1, key, ratePerMinute, at, IDLE_EXPIRY_MS));
+      return Number(await redis.eval(TAKE, 1, key, ratePerMinute, at, IDLE_EXPIRY_MS, burst));
     },
     async pause(untilMs) {
       await redis.eval(PAUSE, 1, key, untilMs, now(), IDLE_EXPIRY_MS);

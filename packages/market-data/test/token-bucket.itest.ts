@@ -35,6 +35,14 @@ describe('Redis token bucket', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('honours a custom burst the same way', async () => {
+    const start = Date.now();
+    const expected = await exercise(createMemoryTokenBucket(2), start);
+    const bucket = createRedisTokenBucket(redis, `${prefix}:burst`, { burst: 2 });
+
+    expect(await exercise(bucket, start)).toEqual(expected);
+  });
+
   it('is shared by every client using the same key', async () => {
     const key = `${prefix}:shared`;
     const now = Date.now();
