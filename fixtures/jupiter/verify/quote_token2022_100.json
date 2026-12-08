@@ -1,0 +1,41 @@
+{
+  "inputMint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+  "inAmount": "99729569",
+  "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outAmount": "99739117",
+  "otherAmountThreshold": "49869559",
+  "swapMode": "ExactIn",
+  "slippageBps": 5000,
+  "platformFee": null,
+  "priceImpactPct": "0.0000312962394109284605669924",
+  "routePlan": [
+    {
+      "swapInfo": {
+        "ammKey": "9tXiuRRw7kbejLhZXtxDxYs2REe43uH2e7k1kocgdM9B",
+        "label": "Whirlpool",
+        "inputMint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "inAmount": "99729569",
+        "outAmount": "99739117",
+        "updateContextSlot": "479153064"
+      },
+      "percent": 100,
+      "bps": null
+    }
+  ],
+  "contextSlot": 479153196,
+  "timeTaken": 0.000829092,
+  "swapUsdValue": "99.713923881074951257102",
+  "mostReliableAmmsQuoteReport": {
+    "info": {
+      "GVJfHJsvrsWZmVj2JVQ3KyY1n7azyi8Z2FdBPxucUe58": "Not found",
+      "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "99728466"
+    }
+  },
+  "longtailMarketQuoteReport": null,
+  "useIncurredSlippageForQuoting": null,
+  "useRewards": null,
+  "loadedLongtailToken": false,
+  "instructionVersion": null,
+  "transactionVersion": 0
+}

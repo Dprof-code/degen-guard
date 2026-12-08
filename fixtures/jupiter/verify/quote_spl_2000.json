@@ -1,0 +1,81 @@
+{
+  "inputMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+  "inAmount": "10019113804",
+  "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outAmount": "1997727205",
+  "otherAmountThreshold": "998863603",
+  "swapMode": "ExactIn",
+  "slippageBps": 5000,
+  "platformFee": null,
+  "priceImpactPct": "0.0025238061575754516052932505",
+  "routePlan": [
+    {
+      "swapInfo": {
+        "ammKey": "9mzt81moHM2tCkFzWxETM4ztTnhjzWt4e1iMrZBf29NP",
+        "label": "Scorch",
+        "inputMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "inAmount": "6812997388",
+        "outAmount": "1358368200",
+        "updateContextSlot": "479153191"
+      },
+      "percent": 68,
+      "bps": null
+    },
+    {
+      "swapInfo": {
+        "ammKey": "EZVkeboWeXygtq8LMyENHyXdF5wpYrtExRNH9UwB1qYw",
+        "label": "Raydium CLMM",
+        "inputMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "outputMint": "So11111111111111111111111111111111111111112",
+        "inAmount": "200382276",
+        "outAmount": "668655512",
+        "updateContextSlot": "479153170"
+      },
+      "percent": 2,
+      "bps": null
+    },
+    {
+      "swapInfo": {
+        "ammKey": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+        "label": "Whirlpool",
+        "inputMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "outputMint": "So11111111111111111111111111111111111111112",
+        "inAmount": "3005734140",
+        "outAmount": "10030158752",
+        "updateContextSlot": "479153171"
+      },
+      "percent": 30,
+      "bps": null
+    },
+    {
+      "swapInfo": {
+        "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+        "label": "BisonFi",
+        "inputMint": "So11111111111111111111111111111111111111112",
+        "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "inAmount": "10698814264",
+        "outAmount": "639359005",
+        "updateContextSlot": "479153191"
+      },
+      "percent": 100,
+      "bps": null
+    }
+  ],
+  "contextSlot": 479153191,
+  "timeTaken": 0.024129027,
+  "swapUsdValue": "1997.160093220986840799245",
+  "mostReliableAmmsQuoteReport": {
+    "info": {
+      "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "1997408410",
+      "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg": "33320977043",
+      "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "1223073289"
+    }
+  },
+  "longtailMarketQuoteReport": null,
+  "useIncurredSlippageForQuoting": null,
+  "useRewards": null,
+  "loadedLongtailToken": false,
+  "instructionVersion": null,
+  "transactionVersion": 0
+}
