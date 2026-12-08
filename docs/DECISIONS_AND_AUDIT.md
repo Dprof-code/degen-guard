@@ -168,6 +168,15 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-27 | Additions beyond PRD §14: `provider_errors` columns; `quote_liquidity_usd`; `holder_count_series_json`; `audit_events.payload_json`; provenance columns on `tokens`, `pools` and candles. `is_honeypot` is a nullable boolean (null = unknown). |
 | D-28 | `pnpm db:migrate` runs `prisma migrate deploy`. The seed only inserts missing settings. `pnpm test:db` needs local Postgres and is not part of `pnpm test`. |
 
+### 5.5 Decided during Task 1.4 **[PROVISIONAL]**
+
+| # | Decision |
+|---|---|
+| D-29 | Governor modes are named `normal`, `slow`, `restricted`, `reduced` (the four rows of MONITORING §3.2). `/system/status` reports `degraded` for any mode but `normal`, and `tierIntervals` as `{ t1, t2, t3 }` seconds. |
+| D-30 | `/health` returns 200 when database and Redis respond, else 503. A stale worker does not fail it; the worker has its own check on the `degenguard:worker:heartbeat` key. |
+| D-31 | Request ids are server-generated UUIDs. Other unreadable requests (bad JSON, too large) answer `ERR_VALIDATION`. Rate limits are opt-in per route. |
+| D-32 | The API trusts one proxy hop (Caddy) in production. **Open:** behind the Vercel rewrite the address seen is Vercel's, so per-IP limits need the real client address before launch. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -231,6 +240,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-08 | Task 1.4: added D-29 to D-32. |
 | 2026-12-08 | Task 1.3: added D-26 to D-28 and DATABASE_SCHEMA.md. |
 | 2026-12-08 | Task 1.2: added D-23 to D-25. |
 | 2026-12-08 | Task 1.1: added D-16 to D-18 and D-20 to D-22; O-1 assumption updated to the actual first-commit date. |
