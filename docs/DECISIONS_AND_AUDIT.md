@@ -1,0 +1,211 @@
+# DegenGuard — Handoff Audit & Decision Register
+
+**Status:** Living document. Supersedes nothing in `DEGENGUARD_HANDOFF.md`; it resolves, clarifies and records.
+**Last updated:** 2026-12-08
+**Owner:** Adedamola (product owner)
+
+Legend used in all DegenGuard docs:
+
+| Tag | Meaning |
+|---|---|
+| **[CONFIRMED]** | Agreed by the product owner. Do not change without approval. |
+| **[VERIFIED]** | Checked against current external documentation on 2026-12-08 (source listed). Still re-check on Day 1 with the real API key. |
+| **[PROVISIONAL]** | Design proposal or default chosen to keep work moving. May be changed by the implementer with a note in this file. |
+| **[OWNER]** | Needs product-owner input. Work around it, do not invent an answer. |
+| **[VERIFY-D1]** | Must be confirmed by a live call during Day 1 before code depends on it. |
+
+---
+
+## 1. Hackathon facts (drive every priority)
+
+| Fact | Value | Tag |
+|---|---|---|
+| Event | CoinGecko API × Superteam Solana Hackathon, 1–15 Dec 2026 | VERIFIED (CoinGecko access form) |
+| Submission deadline | **15 Dec 2026, 23:59 UTC** (= 16 Dec 00:59 Lagos) via Superteam Earn | VERIFIED |
+| Internal target | Submit by **15 Dec 18:00 UTC**; feature freeze 14 Dec 20:00 UTC | PROVISIONAL |
+| API access | Complimentary Analyst plan through 31 Dec 2026; REST + WebSocket, **no webhooks** | VERIFIED |
+| Eligibility | Nigeria is not on CoinGecko's excluded-countries list (list can change without notice) | VERIFIED |
+| Must use CoinGecko as a core part of the product | Yes | CONFIRMED (rules) |
+| Must use Solana meaningfully | Onchain data, wallet connect, signing, payments, programs, Actions/Blinks | CONFIRMED (rules) |
+| Existing projects | Only a new, clearly separate feature built from 1 Dec, described in README | CONFIRMED (rules) |
+| Never commit API keys; leaked keys or fabricated results disqualify | Yes | CONFIRMED (rules) |
+
+### Judging criteria → what each means for DegenGuard
+
+| Criterion | Design consequence |
+|---|---|
+| Usefulness (would someone use it next week?) | Ship the core loop: analyze → watch → get a Telegram warning. Breadth is secondary. |
+| CoinGecko data at work | Scores visibly built from CoinGecko onchain data; every number shows its CoinGecko source + timestamp. Use Analyst-exclusive endpoints (Megafilter, top holders, holders chart) where they add real value. Show GeckoTerminal Score as a reference beside our own scores. |
+| Execution (works end to end; judge can run from README) | Hosted demo **and** `docker compose up` local run. A `DATA_MODE=replay` mode runs on recorded CoinGecko data so a judge without a key still sees the full loop. |
+| Solana integration | Wallet sign-in (Sign-In With Solana), read-only wallet holdings, **onchain mint verification via Solana RPC** (mint/freeze authority, Token-2022 extensions), Jupiter quotes for exitability. |
+| Design and demo | Clear 3-minute replayed-deterioration story (handoff §15). |
+| **Track lens: could someone new to crypto use it without help?** | **New requirement, not in the handoff.** Plain-language labels, a one-line "what this means" under every score, tooltips for jargon (liquidity, slippage, mint authority), safe defaults (feed hides critical-risk tokens), position-size presets instead of raw token amounts, alerts written for beginners. See §5, D-19. |
+
+---
+
+## 2. Confirmed product decisions
+
+All decisions in handoff §2 remain **[CONFIRMED]**. Added on 2026-12-08:
+
+| # | Area | Decision |
+|---|---|---|
+| C-1 | Sign-in | Users can sign in with **email, Solana wallet signature, or Telegram**. One account can link all three. Wallet sign-in remains optional — email or Telegram users get full monitoring. |
+| C-2 | LLM | **Claude (Anthropic API)** is the LLM provider. |
+| C-3 | Hosting | **Web frontend on Vercel; backend (API, worker, Postgres, Redis) on a VPS.** |
+| C-4 | Coding | Claude Code implements. These docs are its specification. |
+| C-5 | Doc format | All plans/specs/handoffs stay in `.md`. |
+
+---
+
+## 3. Verified provider facts (2026-12-08)
+
+All values must be re-confirmed with the real key on Day 1 (`GET /api/v3/key` returns the key's plan, rate limit and monthly credits).
+
+### 3.1 CoinGecko (Pro base URL `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`)
+
+| Endpoint | What we use it for | Notes | Tag |
+|---|---|---|---|
+| `GET /onchain/networks/solana/tokens/{address}/info` | Mint authority, freeze authority, `is_honeypot`, holder count + distribution buckets, `gt_score` + `gt_score_details`, launchpad details, socials | `is_honeypot` is often `"unknown"`; mint/freeze values seen as `"yes"`, `"no"` or `null`. Holder data is **Beta**. Distribution bucket keys differ by token (`top_10`, `11_20`, `21_40`… or `11_30`, `31_50`…) — parse dynamically. | VERIFIED |
+| `GET /onchain/networks/solana/tokens/{address}?include=top_pools` and `/tokens/{address}/pools` | Price, FDV, market cap, token's pools | | VERIFIED (docs) |
+| `GET /onchain/networks/solana/pools/{address}` | `reserve_in_usd`, `price_change_percentage` (m5…h24), buy/sell volume per window, transactions (buys/sells, buyers/sellers), `pool_created_at`, `locked_liquidity_percentage` | `locked_liquidity_percentage` is **updated daily** and is frequently `null`. `include_composition=true` returns base/quote token liquidity split. | VERIFIED |
+| `GET /onchain/networks/solana/pools/multi/{addresses}` | Batch refresh of monitored pools | Max addresses per call **[VERIFY-D1]** (assumed 30). | VERIFIED exists |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | 5-minute candles for structure/volatility | | VERIFIED |
+| `GET /onchain/networks/solana/pools/{pool}/trades` | Last 300 trades (large-sell detection) | | VERIFIED |
+| `GET /onchain/networks/solana/tokens/{address}/top_holders` | Top holders with balances and % | Analyst+. **Solana max 40 holders.** Has `wallet_tag` for known entities. | VERIFIED |
+| `GET /onchain/networks/solana/tokens/{address}/holders_chart?days=7` | Holder-count trend | Analyst+. `days` = 7, 30, max. | VERIFIED |
+| `GET /onchain/pools/megafilter` | Discovery feed + screener | Analyst+. Filters by network, volume, liquidity, age, DEX, quote token, etc. Exact Solana param names **[VERIFY-D1]**. | VERIFIED |
+| `GET /onchain/networks/solana/new_pools`, `/trending_pools` | Discovery candidates | | VERIFIED |
+| WebSocket `wss://stream.coingecko.com/v1` | Optional live price/trades for top tier | **Beta, no SLA.** Max 100 subscriptions per channel per socket. **0.1 credit per message received.** Channels include `OnchainSimpleTokenPrice` and `OnchainTrade`. | VERIFIED |
+| Plan limits | Analyst list price: 500 calls/min, 500k credits/month; 1 call = 1 credit. All requests count toward rate limit, including 4xx/5xx. | Hackathon key may differ **[VERIFY-D1]** | VERIFIED (pricing page) |
+
+### 3.2 Jupiter (exit quotes)
+
+| Fact | Tag |
+|---|---|
+| `api.jup.ag` requires an `x-api-key`; free keys at portal.jup.ag. `lite-api.jup.ag` is being deprecated. | VERIFIED |
+| `GET /swap/v1/quote` (Metis) works but Jupiter marks Metis as superseded by Swap V2. We only need quotes, never transactions. Use v1 `/quote`; evaluate a V2 quote-only path if v1 fails. | VERIFIED / [VERIFY-D1] |
+| Free-tier rate limit | [VERIFY-D1] |
+
+### 3.3 Solana RPC
+
+Used for: `getAccountInfo` (jsonParsed) on the mint → authoritative mint/freeze authority, supply, decimals, owning program (SPL Token vs Token-2022) and Token-2022 extensions; wallet holdings (`getTokenAccountsByOwner`); SIWS signature verification is local (ed25519), no RPC needed.
+Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet RPC is too rate-limited for production.
+
+---
+
+## 4. Contradictions found in the handoff and their resolution
+
+| # | Contradiction / gap | Resolution | Tag |
+|---|---|---|---|
+| A-1 | Exitability is **must-ship** and position-size-aware, but manual positions are "stage carefully". | Exitability takes a **hypothetical position size** on the token page (presets $100 / $500 / $2,000 + custom; default $500). When a manual position exists, its size is used. Positions are not required for exitability. | PROVISIONAL |
+| A-2 | Severe-priority list says "2. Manual token monitoring" while "Manual position tracking" is staged. | They are different things. *Manual token monitoring* = watchlist a pasted address (must ship). *Position tracking* = entry price + quantity (staged, but cheap; build on Day 3 if stable). | PROVISIONAL |
+| A-3 | §4 says all three discovery experiences are required; §13 says at least one. | Product direction keeps all three. MVP ships the **curated feed and the screener as the same Megafilter-backed query** (screener = feed with filters exposed; nearly free). Token-specific AI insights ship; market-wide AI report is stretch. | PROVISIONAL |
+| A-4 | Five-day plan vs. actual calendar (7 days left, today is docs day). | Re-dated plan in §7. | PROVISIONAL |
+| A-5 | "Use streaming where supported." CoinGecko WebSocket is beta, no SLA, and billed per message. | **Polling is the primary path.** WebSocket is an optional enhancement for Tier-1 price only, behind a feature flag with a credit cap. Monitoring must work with WS off. | PROVISIONAL |
+| A-6 | Exitability must use "pool depth", but CoinGecko provides reserves, not depth curves. | Primary method: **Jupiter sell quote** for the exact size. Fallback: constant-product estimate from quote-side reserve, labelled *Estimated*, lower confidence, further reduced for concentrated-liquidity pools. | PROVISIONAL |
+| A-7 | Liquidity-change indicators need liquidity history; CoinGecko pool endpoints return current reserve only. | We build liquidity history from **our own snapshots**. Newly analyzed tokens show "trend data builds over the next 15 min" and have lower confidence. | PROVISIONAL |
+| A-8 | Entry "holder behavior" and Safety "holder concentration" (and Entry momentum vs Safety trading behavior) could double-count. | Explicit split: Entry uses **flows and growth** (holder growth, buyer/seller balance, momentum); Safety uses **structure and anomalies** (concentration, abnormal selling, large sells). The same raw input may feed both scores only with a different role; scores are never summed. See SCORING_METHODOLOGY §3. | PROVISIONAL |
+| A-9 | Mint/freeze authority = critical risk, but legitimate stablecoins (USDC, USDT, PYUSD) keep both. | Curated **issuer allowlist** downgrades those to an informational note with an explanation. | PROVISIONAL |
+| A-10 | Top-holder concentration is distorted by pool vaults, burn addresses, CEX wallets. | Exclude known pool addresses (we know the token's pools) and burn addresses; show `wallet_tag` labels. If only bucket percentages are available, use them as-is and label "includes pool accounts". | PROVISIONAL |
+| A-11 | "Do not invent or hardcode live market data" vs. a replayed deterioration demo; hackathon disqualifies **fabricated results**. | Replay uses **recorded real CoinGecko responses**. Any synthetic deterioration is a clearly labelled **SIMULATION** (`is_simulated` flag on every row; UI watermark; Telegram prefix `[SIMULATION]`); simulated data never enters live feeds or the outcome ledger. Say so in the demo voice-over and README. | PROVISIONAL (strongly recommended) |
+| A-12 | Monorepo lists a separate `apps/telegram-bot`. Webhooks need a public HTTPS endpoint that already exists on the API. | Telegram webhook handler lives in `apps/api`; sending happens in `apps/worker`. No separate bot process for the MVP. | PROVISIONAL |
+| A-13 | Telegram as a sign-in method means some users have no email. | Account model uses an **auth identities** table (provider = email / wallet / telegram). Users table has no required email. (DATABASE_SCHEMA.md.) | PROVISIONAL |
+| A-14 | Vercel (web) + VPS (API) = cross-site cookies and CORS. | Next.js **rewrites `/api/*` to the VPS** so the browser sees one origin; session cookie is first-party, `HttpOnly`, `Secure`, `SameSite=Lax`. In-app alerts use short polling (15 s) in the MVP, not SSE through the proxy. | PROVISIONAL |
+| A-15 | Handoff never mentions disclaimers; scores could read as advice. | Persistent "Not financial advice. DegenGuard does not trade for you." footer; terminology uses **"Setup"** never "Buy signal". | PROVISIONAL |
+| A-16 | Credits are shared between development and production use of one key. | Develop against recorded fixtures (`DATA_MODE=replay`) wherever possible; a **credit governor** enforces a daily budget (MONITORING_ENGINE §3). | PROVISIONAL |
+
+---
+
+## 5. Missing decisions
+
+### 5.1 Resolved with provisional defaults (implementer may proceed)
+
+| # | Decision | Default |
+|---|---|---|
+| D-1 | Email sign-in style | Passwordless magic link / 6-digit code via **Resend**. |
+| D-2 | Wallet sign-in protocol | Sign-In With Solana message (domain, nonce, issued-at, expiry 10 min), verified server-side with ed25519. Nonce single-use, stored in Redis. |
+| D-3 | Telegram sign-in | Telegram Login Widget, hash verified with bot token per Telegram spec; also deep-link linking for existing accounts. |
+| D-4 | Claude models | `claude-haiku-5-5` for alert explanations and short token insights; `claude-sonnet-5-5` for the interactive "Ask about this token" analyst. Model ID stored with every AI output. |
+| D-5 | Solana RPC | Helius free tier. |
+| D-6 | Default exitability size | $500; presets $100 / $500 / $2,000. |
+| D-7 | Quote currency for exit quotes | Sell token → USDC. If no route, try token → SOL and convert. |
+| D-8 | Scoring version | `2026.12-v1` (SCORING_METHODOLOGY §9). |
+| D-9 | Telegram delivery defaults | Critical + High alerts on by default; Warning opt-in; Info web-only. |
+| D-10 | Monitored-token caps (credit-driven) | Tier 1 ≤ 10 tokens, Tier 2 ≤ 40, Tier 3 ≤ 30 (MONITORING_ENGINE §4). |
+| D-11 | Snapshot retention | Raw snapshots 14 days; 5-min rollups 90 days; scores and alert events kept. |
+| D-12 | Deployment of backend | Docker Compose on the VPS: `api`, `worker`, `postgres`, `redis`, `caddy` (TLS). |
+| D-13 | Telegram transport | Webhook with `secret_token`; long-polling fallback for local dev. |
+| D-14 | Beginner UX | Plain-language score labels and per-score one-liners (SCORING_METHODOLOGY §8); glossary tooltips; feed defaults to "Hide critical risks". |
+| D-15 | Analytics language | All times shown in the user's local time with UTC on hover; stored in UTC. |
+
+### 5.2 Needs product-owner input **[OWNER]**
+
+| # | Question | Why it matters | Assumed until answered |
+|---|---|---|---|
+| O-1 | Will **any** code, schema or UI be reused from work started before 1 Dec 2026 (e.g. the earlier memecoin alert system)? | Rule: existing projects may only enter with a new, clearly separate feature built from 1 Dec, described in the README. Reuse without disclosure risks disqualification. | Fresh repository, first commit on or after 9 Dec; nothing reused. |
+| O-2 | Do you have (or will you buy) a **domain**? | Telegram Login Widget needs a domain registered with BotFather; the VPS needs a hostname for TLS (Telegram webhooks require HTTPS). | Web on `*.vercel.app`; API on a free DNS name for the VPS (e.g. a DuckDNS/sslip.io hostname) with Caddy auto-TLS. |
+| O-3 | Which hackathon **track** are you entering? | Affects demo emphasis only. | A consumer-facing track whose lens is "usable by someone new to crypto". |
+
+---
+
+## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
+
+Run a `scripts/verify-providers.ts` that prints PASS/FAIL per line and saves sample responses as fixtures (keys stripped):
+
+1. `GET /key` → record plan, rate limit, monthly credits, remaining.
+2. Token info for 3 sample Solana tokens (one blue-chip, one mid-cap, one pump.fun token) → confirm fields `mint_authority`, `freeze_authority`, `is_honeypot`, `holders`, `gt_score_details`, `launchpad_details`.
+3. Pool by address → confirm `reserve_in_usd`, `volume_usd`, `buy_volume_usd`/`sell_volume_usd` (exact names), `transactions.{window}.{buys,sells,buyers,sellers}`, `locked_liquidity_percentage`, `include_composition`.
+4. `pools/multi` with 30 addresses → max accepted.
+5. OHLCV `minute?aggregate=5&limit=36` → shape and lag of last candle.
+6. Trades → count, fields (`kind`, `volume_in_usd`, `block_timestamp`).
+7. `top_holders?holders=40` and `holders_chart?days=7` for Solana.
+8. Megafilter with Solana filters (liquidity, volume, age, sort) → param names and page size.
+9. `new_pools` and `trending_pools` for Solana.
+10. WebSocket connect + subscribe one token on `OnchainSimpleTokenPrice` for 2 minutes → message rate (to estimate credit cost).
+11. Jupiter `GET /swap/v1/quote` with API key for $100 and $2,000 sells → `priceImpactPct`, `outAmount`, latency, rate-limit headers.
+12. Solana RPC `getAccountInfo` jsonParsed on one SPL and one Token-2022 mint → authorities and extensions.
+13. Telegram `setWebhook` with `secret_token` against the VPS URL.
+14. Measure freshness: compare CoinGecko pool `price` timestamp vs wall clock over 10 polls → documented source latency.
+
+Any FAIL updates this file and the affected spec before dependent code is written.
+
+---
+
+## 7. Re-dated execution plan (7 days)
+
+| Date (2026) | Focus | Exit criteria |
+|---|---|---|
+| **Tue 8 Dec** | Specs (this set) | Docs committed to `docs/`. |
+| **Wed 9 Dec** | Foundation: monorepo, Docker Compose, Prisma, Redis/BullMQ, provider clients + rate limiter + credit governor, provider verification script, normalization, snapshot persistence, `POST /tokens/analyze` (raw data). Fixture recorder. | A Solana address is analyzed; normalized snapshots with source timestamps persist; verification checklist complete. |
+| **Thu 10 Dec** | Scoring engine v1 (all three scores, overrides, confidence), RPC mint verification, Jupiter quotes, thesis generator, token analysis UI. | User inspects a token, sees scores, factors, risks, freshness, and can change position size. |
+| **Fri 11 Dec** | Auth (email, wallet, Telegram login), watchlists, monitoring tiers + scheduler, risk rules, user alerts, dedup/cooldown, alert events + history UI. Megafilter-backed feed/screener. | A watched token triggers a deterministic alert from changing data. |
+| **Sat 12 Dec** | Telegram linking + delivery + retries + logs; replay provider + scenario runner + simulation labelling; manual positions if stable. | A replayed deterioration reaches Telegram within the measured latency. |
+| **Sun 13 Dec** | Claude explanations (alert + token), "Ask about this token"; beginner UX pass (labels, tooltips, onboarding); wallet holdings (read-only). | Risk event explained in plain language; flows usable by a newcomer. |
+| **Mon 14 Dec** | Hardening: tests, stale/missing data states, failure drills, deploy to Vercel + VPS, README (live + replay + docker), demo recording. **Feature freeze 20:00 UTC.** | Judge can run from README; backup demo video recorded. |
+| **Tue 15 Dec** | Buffer, fixes only, submit by 18:00 UTC. | Submitted. |
+
+---
+
+## 8. Documentation sequence and status
+
+| Order | File | Status |
+|---|---|---|
+| 0 | `DECISIONS_AND_AUDIT.md` | **This file** |
+| 1 | `SCORING_METHODOLOGY.md` | Draft v1 delivered |
+| 2 | `MONITORING_ENGINE.md` | Draft v1 delivered |
+| 3 | `DegenGuard_PRD_v1_0.md` (product, personas, journeys, data model, NFRs, release plan) | Draft v1 delivered |
+| 4 | `DegenGuard_TDD_v1_0.md` (architecture, FRS, API contracts, routes, DFDs, traceability — replaces separate ARCHITECTURE.md and API_SPEC.md) | Draft v1 delivered |
+| 5 | `DATABASE_SCHEMA.md` (full Prisma schema from PRD §14 + TDD §8) | Next |
+| 6 | `IMPLEMENTATION_PLAN.md` (task breakdown of TDD Appendix C) | Next |
+| 7 | `CLAUDE.md` (coding rules for Claude Code) | Last |
+
+Consistency rule: names of scores, factors, risk flags, alert types, queues, severities and lifecycle states are defined **once** — scoring terms in `SCORING_METHODOLOGY.md`, monitoring/alert terms in `MONITORING_ENGINE.md` — and referenced verbatim elsewhere.
+
+---
+
+## 9. Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
+| 2026-12-08 | PRD v1.0 and TDD v1.0 added. New provisional decisions recorded there: guest analysis allowed (TDD C10), Fastify API framework, opaque session cookies, scoring parameters not runtime-editable (TDD C12). |
