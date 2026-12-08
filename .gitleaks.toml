@@ -24,3 +24,11 @@ condition = "AND"
 paths = ['''coingecko[\/]''']
 regexTarget = "line"
 regexes = ['''"(from|to)_token_address": "[1-9A-HJ-NP-Za-km-z]{32,44}"''']
+
+[[allowlists]]
+description = "Public pool addresses in recorded Jupiter quotes"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''jupiter[\/]''']
+regexTarget = "line"
+regexes = ['''"ammKey": "[1-9A-HJ-NP-Za-km-z]{32,44}"''']
