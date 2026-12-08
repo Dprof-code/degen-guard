@@ -98,7 +98,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.2 — [DevOps] Docker Compose (local + production skeleton)
 
-- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☑ Done (8 Dec; image builds depend on Task 1.4, DECISIONS D-25)
 - **Dependencies:** Task 1.1
 
 **What to do:** `compose.local.yml` (postgres 17, redis 7, named volumes, health checks). `compose.yml` for production (api, worker, postgres, redis, caddy) with internal network, restart policies, health checks. `Caddyfile` routing `/api/*` to api:4000. Dockerfiles for api and worker (multi-stage, non-root).
