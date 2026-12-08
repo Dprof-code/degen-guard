@@ -203,6 +203,17 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-39 | The Jupiter client and the 60 s quote cache live in `packages/market-data`. The cache is per process; a missing quote is not cached; sizes above $25,000 are cached under their own size. |
 | D-40 | Token-2022: `transferFeeBps` is the higher of the current and scheduled fee. A transfer hook with no program, or a permanent delegate with no address, counts as absent. An extension we cannot read makes the whole mint check unavailable, never "absent". |
 
+### 5.9 Decided during Task 1.8 **[PROVISIONAL]**
+
+| # | Decision |
+|---|---|
+| D-41 | The primary pool must have the analyzed token as its base side (otherwise price changes and buy/sell counts are inverted). No eligible pool → `ERR_TOKEN_NOT_SUPPORTED`. |
+| D-42 | DEX type from `dex_id`: `raydium`, `pumpswap` → cpmm; `raydium-clmm`, `orca` → clmm; `meteora` → dlmm; `pump-fun`, `meteora-dbc` → bonding_curve; anything else unknown. Not verified against the DEXes. |
+| D-43 | Trades are not persisted (no table). Pool rows are written only for pools where the token is the base side. Values too large for their column are stored as null. A top-5 total with a pool missing is marked `estimated`. An answered token info with no `launchpad_details` means not a launchpad token. |
+| D-44 | Until scoring exists the analysis omits scores, thesis, summary, confidence and `scoringVersion`, and adds `asOf`. The worker leaves each outcome in Redis (60 s per mint and size); the last good one is kept 24 h for `GET /tokens/{mint}`. |
+| D-45 | The exit estimate is one Jupiter quote to USDC for the exact size; a slightly negative loss is possible. SOL and AMM fallbacks arrive with Exitability. |
+| D-46 | A user analysis is refused (`ERR_DATA_BUDGET_EXHAUSTED`) only once the whole daily budget is used. In replay mode it answers `ERR_PROVIDER_UNAVAILABLE` until the replay provider exists. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -270,6 +281,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 1.8: added D-41 to D-46. |
 | 2026-12-09 | Owner answered O-4: the allowlist covers permanent delegate. |
 | 2026-12-08 | Task 1.7: verified Jupiter and Solana RPC; updated §3.2, §3.3 and §6; added D-38 to D-40 and O-4. |
 | 2026-12-08 | Task 1.6: verified CoinGecko with the hackathon key; updated §3.1 and §6; added D-37. |

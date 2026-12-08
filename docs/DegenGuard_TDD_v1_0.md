@@ -513,7 +513,7 @@ Errors: 401 `ERR_TELEGRAM_HASH_INVALID`.
 | Optional | GUEST, USER | FR-DATA-01…08, FR-INTEL-01…10 |
 
 Request: `{ "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "positionSizeUsd": "500" }`
-Behaviour: returns cached analysis if `asOf` < 60 s; otherwise enqueues `analyze-token` (priority 1) and waits ≤ 12 s. If not complete → `202 { "status": "PENDING", "pollUrl": "/api/v1/tokens/{mint}" }`.
+Behaviour: returns cached analysis if `asOf` < 60 s; otherwise enqueues `analyze-token` (priority 1) and waits ≤ 12 s. If not complete → `202 { "status": "PENDING", "pollUrl": "/api/v1/tokens/{mint}" }`. The response also carries a top-level `asOf`.
 
 Response `200`:
 ```json
