@@ -143,3 +143,26 @@ describe('GET /api/v1/tokens/{mint}', () => {
     expect((await read(MINT)).json()).toMatchObject({ error: { code: 'ERR_NOT_FOUND' } });
   });
 });
+
+describe('API documentation', () => {
+  it('describes the token routes', async () => {
+    const app = await buildApp({
+      logger: false,
+      isProduction: false,
+      system: fakeSystem(),
+      tokens: {
+        readRedis: () => Promise.resolve(null),
+        markPending: () => Promise.resolve(),
+        enqueue: () => Promise.resolve(),
+        guestLimit: () => Promise.resolve(5),
+      },
+    });
+
+    const response = await app.inject({ method: 'GET', url: '/api/docs/json' });
+
+    expect(response.statusCode).toBe(200);
+    expect(Object.keys(response.json<{ paths: object }>().paths)).toEqual(
+      expect.arrayContaining(['/api/v1/tokens/analyze', '/api/v1/tokens/{mint}']),
+    );
+  });
+});
