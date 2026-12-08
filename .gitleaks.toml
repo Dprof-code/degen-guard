@@ -14,3 +14,13 @@ description = "API key in a URL query string (e.g. an RPC URL)"
 regex = '''(?i)[?&]api[-_]?key=([A-Za-z0-9-]{16,})'''
 secretGroup = 1
 keywords = ["api-key=", "api_key=", "apikey="]
+
+# Recorded provider responses are full of public onchain addresses, and a field
+# named "..._token_address" looks like a credential to the generic rule.
+[[allowlists]]
+description = "Public token addresses in recorded CoinGecko responses"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''coingecko[\/]''']
+regexTarget = "line"
+regexes = ['''"(from|to)_token_address": "[1-9A-HJ-NP-Za-km-z]{32,44}"''']
