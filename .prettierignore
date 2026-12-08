@@ -7,3 +7,5 @@ fixtures
 # specs are hand-formatted
 docs
 *.md
+packages/database/src/generated
+packages/database/prisma/migrations

@@ -12,7 +12,11 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "eslint . && prettier --check ."
+    "lint": "eslint . && prettier --check .",
+    "postinstall": "pnpm --filter @degenguard/database generate",
+    "db:migrate": "pnpm --filter @degenguard/database db:migrate",
+    "db:seed": "pnpm --filter @degenguard/database db:seed",
+    "test:db": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/database test:db"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

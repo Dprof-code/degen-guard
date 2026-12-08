@@ -1,0 +1,292 @@
+// Market data and system tables (PRD §14, TDD §8). Documented in docs/DATABASE_SCHEMA.md.
+// Missing data is never zero: every provider-supplied value is nullable.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Enum values mirror packages/shared (checked by tests).
+
+enum DataSource {
+  coingecko
+  solana_rpc
+  jupiter
+  derived
+  replay
+
+  @@map("data_source")
+}
+
+enum Provider {
+  coingecko
+  solana_rpc
+  jupiter
+
+  @@map("provider")
+}
+
+enum AuthorityStatus {
+  active
+  revoked
+  unknown
+
+  @@map("authority_status")
+}
+
+enum DexType {
+  cpmm
+  clmm
+  dlmm
+  bonding_curve
+  unknown
+
+  @@map("dex_type")
+}
+
+enum TokenProgram {
+  spl
+  token2022
+
+  @@map("token_program")
+}
+
+enum ExitMethod {
+  jupiter_quote
+  jupiter_quote_via_sol
+  amm_estimate
+  bonding_curve
+
+  @@map("exit_method")
+}
+
+model Token {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  mint        String        @unique
+  symbol      String?
+  name        String?
+  decimals    Int?
+  program     TokenProgram?
+  source      DataSource
+  observedAt  DateTime      @map("observed_at") @db.Timestamptz(3)
+  firstSeenAt DateTime      @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  isSimulated Boolean       @default(false) @map("is_simulated")
+
+  pools             Pool[]
+  snapshots         TokenSnapshot[]
+  securitySnapshots TokenSecuritySnapshot[]
+  holderSnapshots   HolderSnapshot[]
+  exitQuotes        ExitQuote[]
+
+  @@map("tokens")
+}
+
+model Pool {
+  id               String     @id @default(uuid(7)) @db.Uuid
+  address          String     @unique
+  tokenId          String     @map("token_id") @db.Uuid
+  dexId            String?    @map("dex_id")
+  dexType          DexType    @default(unknown) @map("dex_type")
+  quoteMint        String?    @map("quote_mint")
+  createdAtOnchain DateTime?  @map("created_at_onchain") @db.Timestamptz(3)
+  source           DataSource
+  observedAt       DateTime   @map("observed_at") @db.Timestamptz(3)
+  isSimulated      Boolean    @default(false) @map("is_simulated")
+
+  token     Token          @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  snapshots PoolSnapshot[]
+  candles   OhlcvCandle[]
+
+  @@index([tokenId])
+  @@map("pools")
+}
+
+model PoolSnapshot {
+  id                 String     @id @default(uuid(7)) @db.Uuid
+  poolId             String     @map("pool_id") @db.Uuid
+  observedAt         DateTime   @map("observed_at") @db.Timestamptz(3)
+  ingestedAt         DateTime   @default(now()) @map("ingested_at") @db.Timestamptz(3)
+  priceUsd           Decimal?   @map("price_usd") @db.Decimal(38, 18)
+  reserveUsd         Decimal?   @map("reserve_usd") @db.Decimal(20, 2)
+  quoteLiquidityUsd  Decimal?   @map("quote_liquidity_usd") @db.Decimal(20, 2)
+  volumeJson         Json?      @map("volume_json")
+  txnsJson           Json?      @map("txns_json")
+  priceChangeJson    Json?      @map("price_change_json")
+  lockedLiquidityPct Decimal?   @map("locked_liquidity_pct") @db.Decimal(7, 4)
+  source             DataSource
+  isSimulated        Boolean    @default(false) @map("is_simulated")
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+
+  @@index([poolId, observedAt(sort: Desc)])
+  @@index([observedAt], type: Brin)
+  @@map("pool_snapshots")
+}
+
+model TokenSnapshot {
+  id                String     @id @default(uuid(7)) @db.Uuid
+  tokenId           String     @map("token_id") @db.Uuid
+  observedAt        DateTime   @map("observed_at") @db.Timestamptz(3)
+  ingestedAt        DateTime   @default(now()) @map("ingested_at") @db.Timestamptz(3)
+  liquidityUsdTotal Decimal?   @map("liquidity_usd_total") @db.Decimal(20, 2)
+  fdvUsd            Decimal?   @map("fdv_usd") @db.Decimal(20, 2)
+  marketCapUsd      Decimal?   @map("market_cap_usd") @db.Decimal(20, 2)
+  holderCount       Int?       @map("holder_count")
+  distributionJson  Json?      @map("distribution_json")
+  gtScore           Decimal?   @map("gt_score") @db.Decimal(7, 4)
+  gtDetailsJson     Json?      @map("gt_details_json")
+  launchpadJson     Json?      @map("launchpad_json")
+  source            DataSource
+  isSimulated       Boolean    @default(false) @map("is_simulated")
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, observedAt(sort: Desc)])
+  @@index([observedAt], type: Brin)
+  @@map("token_snapshots")
+}
+
+// One row per source per observation, so RPC and CoinGecko values are both kept.
+model TokenSecuritySnapshot {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  tokenId         String          @map("token_id") @db.Uuid
+  observedAt      DateTime        @map("observed_at") @db.Timestamptz(3)
+  ingestedAt      DateTime        @default(now()) @map("ingested_at") @db.Timestamptz(3)
+  mintAuthority   AuthorityStatus @default(unknown) @map("mint_authority")
+  freezeAuthority AuthorityStatus @default(unknown) @map("freeze_authority")
+  // null = unknown
+  isHoneypot      Boolean?        @map("is_honeypot")
+  extensionsJson  Json?           @map("extensions_json")
+  source          DataSource
+  isSimulated     Boolean         @default(false) @map("is_simulated")
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, observedAt(sort: Desc)])
+  @@index([observedAt], type: Brin)
+  @@map("token_security_snapshots")
+}
+
+model OhlcvCandle {
+  poolId      String     @map("pool_id") @db.Uuid
+  timeframe   String
+  // Candle open time.
+  ts          DateTime   @db.Timestamptz(3)
+  open        Decimal    @map("o") @db.Decimal(38, 18)
+  high        Decimal    @map("h") @db.Decimal(38, 18)
+  low         Decimal    @map("l") @db.Decimal(38, 18)
+  close       Decimal    @map("c") @db.Decimal(38, 18)
+  volumeUsd   Decimal?   @map("v") @db.Decimal(20, 2)
+  observedAt  DateTime   @map("observed_at") @db.Timestamptz(3)
+  ingestedAt  DateTime   @default(now()) @map("ingested_at") @db.Timestamptz(3)
+  source      DataSource
+  isSimulated Boolean    @default(false) @map("is_simulated")
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, timeframe, ts])
+  @@map("ohlcv_candles")
+}
+
+model HolderSnapshot {
+  id                    String     @id @default(uuid(7)) @db.Uuid
+  tokenId               String     @map("token_id") @db.Uuid
+  observedAt            DateTime   @map("observed_at") @db.Timestamptz(3)
+  ingestedAt            DateTime   @default(now()) @map("ingested_at") @db.Timestamptz(3)
+  holdersJson           Json?      @map("holders_json")
+  holderCountSeriesJson Json?      @map("holder_count_series_json")
+  source                DataSource
+  isSimulated           Boolean    @default(false) @map("is_simulated")
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, observedAt(sort: Desc)])
+  @@index([observedAt], type: Brin)
+  @@map("holder_snapshots")
+}
+
+model ExitQuote {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  tokenId     String     @map("token_id") @db.Uuid
+  sizeUsd     Decimal    @map("size_usd") @db.Decimal(20, 2)
+  method      ExitMethod
+  lossPct     Decimal?   @map("loss_pct") @db.Decimal(7, 4)
+  outUsd      Decimal?   @map("out_usd") @db.Decimal(20, 2)
+  rawRef      String?    @map("raw_ref")
+  observedAt  DateTime   @map("observed_at") @db.Timestamptz(3)
+  ingestedAt  DateTime   @default(now()) @map("ingested_at") @db.Timestamptz(3)
+  source      DataSource
+  isSimulated Boolean    @default(false) @map("is_simulated")
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, observedAt(sort: Desc)])
+  @@index([observedAt], type: Brin)
+  @@map("exit_quotes")
+}
+
+model ProviderError {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  provider   Provider
+  // Path template only, never a full URL (URLs can carry keys).
+  endpoint   String
+  kind       String
+  httpStatus Int?     @map("http_status")
+  message    String?
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([provider, occurredAt(sort: Desc)])
+  @@map("provider_errors")
+}
+
+model ApiUsageDaily {
+  date        DateTime @db.Date
+  provider    Provider
+  calls       Int      @default(0)
+  // WebSocket messages cost 0.1 credit each.
+  credits     Decimal  @default(0) @db.Decimal(12, 1)
+  errors      Int      @default(0)
+  rateLimited Int      @default(0) @map("rate_limited")
+
+  @@id([date, provider])
+  @@map("api_usage_daily")
+}
+
+// TDD §4.3. value_type is constrained by a CHECK in the migration.
+model SystemSetting {
+  key           String   @id
+  valueType     String   @map("value_type")
+  value         String
+  allowedValues String[] @map("allowed_values")
+  minValue      Decimal? @map("min_value") @db.Decimal
+  maxValue      Decimal? @map("max_value") @db.Decimal
+  description   String
+  // Foreign key to users is added with the auth models (Task 3.1).
+  updatedBy     String?  @map("updated_by") @db.Uuid
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("system_settings")
+}
+
+// Append-only: application code never updates or deletes these rows.
+model AuditEvent {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  action      String
+  targetType  String?  @map("target_type")
+  targetId    String?  @map("target_id")
+  payloadHash String?  @map("payload_hash")
+  payloadJson Json?    @map("payload_json")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([targetType, targetId])
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_events")
+}
