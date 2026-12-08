@@ -8,6 +8,7 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "prepare": "husky",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

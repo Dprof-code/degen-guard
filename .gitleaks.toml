@@ -1,0 +1,16 @@
+# Default gitleaks rules, plus key formats this project uses that they can miss.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "coingecko-api-key"
+description = "CoinGecko API key"
+regex = '''\bCG-[A-Za-z0-9]{24}\b'''
+keywords = ["cg-"]
+
+[[rules]]
+id = "url-query-api-key"
+description = "API key in a URL query string (e.g. an RPC URL)"
+regex = '''(?i)[?&]api[-_]?key=([A-Za-z0-9-]{16,})'''
+secretGroup = 1
+keywords = ["api-key=", "api_key=", "apikey="]
