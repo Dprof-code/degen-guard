@@ -156,6 +156,9 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-20 | `.env.example` carries localhost defaults for `DATABASE_URL` and `REDIS_URL` so replay mode runs as copied. `compose.local.yml` must match them. It also lists the `NEXT_PUBLIC_*` names from TDD §3.5. |
 | D-21 | Env validation requires `COINGECKO_API_KEY` when `DATA_MODE=live`, and both webhook secrets when a bot token is set with `TELEGRAM_MODE=webhook` (default `polling`). `SESSION_SECRET` stays optional until sign-in is built. |
 | D-22 | gitleaks uses its default rules plus rules for CoinGecko keys and API keys in URL query strings. |
+| D-23 | Local compose publishes Postgres on host port **5440** and Redis on **6390**, to avoid clashing with other local instances. `.env.example` matches. |
+| D-24 | Production compose reads the root `.env` (`docker compose --env-file .env -f infrastructure/docker/compose.yml …`) and needs `POSTGRES_PASSWORD` (hex, because it goes into a URL) and `API_HOST`. |
+| D-25 | The Dockerfiles expect packages `@degenguard/api` and `@degenguard/worker` with `dist/index.js`, a worker `dist/healthcheck.js`, and `"files": ["dist"]` in every deployed package. The images cannot be built from the repo until Task 1.4 adds those apps. |
 
 ---
 
@@ -220,5 +223,6 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-08 | Task 1.2: added D-23 to D-25. |
 | 2026-12-08 | Task 1.1: added D-16 to D-18 and D-20 to D-22; O-1 assumption updated to the actual first-commit date. |
 | 2026-12-08 | PRD v1.0 and TDD v1.0 added. New provisional decisions recorded there: guest analysis allowed (TDD C10), Fastify API framework, opaque session cookies, scoring parameters not runtime-editable (TDD C12). |
