@@ -18,6 +18,7 @@ import type { Redis } from 'ioredis';
 
 import { requireSameOrigin } from './auth/origin.js';
 import { authenticate } from './auth/session.js';
+import { watchlistRoutes, type WatchDeps } from './routes/watchlists.js';
 import { walletRoutes } from './routes/wallet.js';
 import { authRoutes, sessionDeps, type AuthDeps } from './routes/auth.js';
 import { registerErrorHandling } from './errors.js';
@@ -30,6 +31,8 @@ export type AppOptions = {
   system: SystemDeps;
   tokens?: TokenDeps;
   auth?: AuthDeps;
+  /** Needs `auth`: every watchlist route requires a signed-in user. */
+  watch?: WatchDeps;
   // Without Redis the limiter counts in memory (tests only).
   rateLimitRedis?: Redis;
   routes?: (app: FastifyInstance) => void;
@@ -97,6 +100,7 @@ export async function buildApp(options: AppOptions) {
         );
         await scope.register(authRoutes(auth));
         await scope.register(walletRoutes(auth));
+        if (options.watch) await scope.register(watchlistRoutes(options.watch));
       },
       { prefix: '/api/v1' },
     );
