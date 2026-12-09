@@ -165,7 +165,7 @@ export type AlertMessage = { title: string; plainSummary: string; suggestedActio
 const minSeverityOf = (params: unknown): Severity => {
   const value =
     typeof params === 'object' && params !== null && 'minSeverity' in params
-      ? (params as { minSeverity: unknown }).minSeverity
+      ? params.minSeverity
       : null;
   return value === 'info' || value === 'warning' || value === 'high' || value === 'critical'
     ? value
@@ -257,4 +257,21 @@ export async function resolveAlertEvents(prisma: PrismaClient, riskEventId: stri
     data: { state: 'RESOLVED' },
   });
   return count;
+}
+
+/** What the fan-out needs to write the message: the event and the token's symbol. */
+export async function readRiskEvent(prisma: PrismaClient, riskEventId: string) {
+  const event = await prisma.riskEvent.findUnique({
+    where: { id: riskEventId },
+    include: { token: { select: { symbol: true } } },
+  });
+  if (!event) return null;
+  return {
+    ruleCode: event.ruleCode,
+    severity: event.severity,
+    state: event.state,
+    evidence: (event.evidenceJson ?? {}) as Record<string, unknown>,
+    symbol: event.token.symbol,
+    isSimulated: event.isSimulated,
+  };
 }
