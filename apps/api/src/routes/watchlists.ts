@@ -1,13 +1,7 @@
-import {
-  analysisKeys,
-  DEFAULT_POSITION_SIZE_USD,
-  isSolanaAddress,
-  USER_LIMITS,
-} from '@degenguard/shared';
+import { isSolanaAddress, USER_LIMITS } from '@degenguard/shared';
 import {
   addWatchedTokenResponseSchema,
   addWatchedTokenSchema,
-  analysisOutcomeSchema,
   watchlistNameSchema,
   watchlistSchema,
   watchlistsResponseSchema,
@@ -18,6 +12,7 @@ import { z } from 'zod';
 import { requireUser } from '../auth/session.js';
 import { AppError } from '../errors.js';
 import type { WatchStore } from '../watch/store.js';
+import { tokenFor } from './token-for.js';
 
 export type WatchDeps = {
   store: WatchStore;
@@ -37,33 +32,8 @@ export const watchlistRoutes =
   (app, _options, done) => {
     const { store } = deps;
 
-    /** The stored token, analyzing it first when this is the first time anyone looked (FR-WATCH-03). */
-    async function tokenFor(mint: string) {
-      const known = await store.tokenByMint(mint);
-      if (known) return known;
-
-      await deps.enqueueAnalysis({ mint, positionSizeUsd: DEFAULT_POSITION_SIZE_USD });
-      const until = Date.now() + (deps.waitMs ?? 15_000);
-      while (Date.now() < until) {
-        await new Promise((resolve) => setTimeout(resolve, deps.pollMs ?? 300));
-        const found = await store.tokenByMint(mint);
-        if (found) return found;
-      }
-      const stored = await deps.readRedis(
-        analysisKeys.result(mint, String(Number(DEFAULT_POSITION_SIZE_USD))),
-      );
-      const outcome = analysisOutcomeSchema.safeParse(stored === null ? null : JSON.parse(stored));
-      if (outcome.success && outcome.data.outcome === 'not_supported') {
-        throw new AppError(
-          'ERR_TOKEN_NOT_SUPPORTED',
-          'We found no Solana trading pool for this token that we can analyze.',
-        );
-      }
-      throw new AppError(
-        'ERR_PROVIDER_UNAVAILABLE',
-        'We could not analyze this token yet. Please try again shortly.',
-      );
-    }
+    const tokenForMint = (mint: string) =>
+      tokenFor({ ...deps, tokenByMint: store.tokenByMint }, mint);
 
     app.get(
       '/watchlists',
@@ -134,7 +104,7 @@ export const watchlistRoutes =
           throw limitReached(`${String(USER_LIMITS.tokensPerWatchlist)} tokens in a watchlist`);
         }
 
-        const token = await tokenFor(mint);
+        const token = await tokenForMint(mint);
         const { added, addedAt } = await store.addToken(request.params.id, token.id);
 
         // One default alert per token and user, however many lists hold the token.
