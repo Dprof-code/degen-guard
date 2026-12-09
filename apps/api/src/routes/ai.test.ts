@@ -1,5 +1,6 @@
 import { DEFAULT_LIMITS, memoryBudget, type ClaudeClient } from '@degenguard/ai';
 import type { AlertEventSource, TokenSource } from '@degenguard/database';
+import type { InsightBody } from '@degenguard/validation';
 import { describe, expect, it } from 'vitest';
 
 import type { InsightStore, NewInsight, StoredInsight } from '../ai/store.js';
@@ -111,7 +112,7 @@ async function setup(
       return Promise.resolve(
         hit
           ? ({
-              body: hit.body,
+              body: hit.body as InsightBody,
               origin: hit.origin,
               model: hit.model,
               promptVersion: hit.promptVersion,
@@ -321,5 +322,102 @@ describe('POST /ai/explain', () => {
     const over = await request('/ai/explain', { subject: 'token', id: MINTS[1] }, alice.cookie);
     expect(code(over)).toBe('ERR_AI_QUOTA');
     await app.close();
+  });
+});
+
+const answer = JSON.stringify({
+  answer:
+    'The pool holds about $245K of liquidity. The sell estimate we have is for $500 and would lose about 1.2%. A $2,000 sale has not been checked.',
+  evidenceRefs: ['market.liquidityUsd', 'exit.sizeUsd', 'exit.lossPct'],
+  uncertainty: 'The sell estimate is for $500 only.',
+});
+
+type Ask = { answer: string; evidenceRefs: string[]; uncertainty: string; model: string };
+
+describe('POST /ai/ask', () => {
+  it('needs a session', async () => {
+    const { app, request } = await setup({ replies: [answer] });
+    expect(
+      (await request('/ai/ask', { mint: MINTS[0], question: 'How much liquidity?' })).statusCode,
+    ).toBe(401);
+    await app.close();
+  });
+
+  it('answers with the analyst model and cites the exit quote keys', async () => {
+    const { app, request, signIn, saved, asked } = await setup({ replies: [answer] });
+    const alice = await signIn('a@example.com');
+    const response = await request(
+      '/ai/ask',
+      { mint: MINTS[0], question: 'Can liquidity support a $2,000 position?' },
+      alice.cookie,
+    );
+    expect(response.statusCode).toBe(200);
+    const body = response.json<Ask>();
+    expect(body.model).toBe('claude-sonnet-5-5');
+    expect(body.evidenceRefs).toEqual(expect.arrayContaining(['exit.sizeUsd', 'exit.lossPct']));
+    expect(asked).toHaveLength(1);
+    expect(saved[0]).toMatchObject({
+      subjectId: `${MINTS[0]}#ask`,
+      promptVersion: 'ask-v1',
+      origin: 'model',
+    });
+    await app.close();
+  });
+
+  it('refuses advice and off-topic questions without asking the model', async () => {
+    const { app, request, signIn, asked, saved } = await setup({ replies: [answer] });
+    const alice = await signIn('a@example.com');
+    const advice = await request(
+      '/ai/ask',
+      { mint: MINTS[0], question: 'Should I buy this?' },
+      alice.cookie,
+    );
+    expect(advice.json<Ask>()).toMatchObject({ model: 'template' });
+    expect(advice.json<Ask>().answer).toContain('does not give trading advice');
+    const off = await request(
+      '/ai/ask',
+      { mint: MINTS[0], question: 'What is the capital of France?' },
+      alice.cookie,
+    );
+    expect(off.json<Ask>().answer).toContain('only answers questions about this token');
+    expect(asked).toHaveLength(0);
+    expect(saved.map((s) => s.origin)).toEqual(['fallback', 'fallback']);
+    await app.close();
+  });
+
+  it('refuses a question over 300 characters, an empty one, a bad mint and an unknown token', async () => {
+    const { app, request, signIn, code } = await setup({ replies: [answer] });
+    const alice = await signIn('a@example.com');
+    expect(
+      (await request('/ai/ask', { mint: MINTS[0], question: 'x'.repeat(301) }, alice.cookie))
+        .statusCode,
+    ).toBe(422);
+    expect(
+      (await request('/ai/ask', { mint: MINTS[0], question: '  ' }, alice.cookie)).statusCode,
+    ).toBe(422);
+    expect(
+      code(await request('/ai/ask', { mint: 'nope', question: 'liquidity?' }, alice.cookie)),
+    ).toBe('ERR_INVALID_MINT');
+    expect(
+      (await request('/ai/ask', { mint: UNKNOWN, question: 'liquidity?' }, alice.cookie))
+        .statusCode,
+    ).toBe(404);
+    await app.close();
+  });
+
+  it('answers ERR_AI_UNAVAILABLE with AI off and ERR_AI_QUOTA over the hourly limit', async () => {
+    const off = await setup({ replies: [answer], limits: { enabled: false } });
+    const a = await off.signIn('a@example.com');
+    expect(
+      off.code(await off.request('/ai/ask', { mint: MINTS[0], question: 'liquidity?' }, a.cookie)),
+    ).toBe('ERR_AI_UNAVAILABLE');
+    await off.app.close();
+
+    const limited = await setup({ replies: [answer], limits: { userRequestsPerHour: 1 } });
+    const b = await limited.signIn('b@example.com');
+    await limited.request('/ai/ask', { mint: MINTS[0], question: 'liquidity?' }, b.cookie);
+    const over = await limited.request('/ai/ask', { mint: MINTS[0], question: 'price?' }, b.cookie);
+    expect(limited.code(over)).toBe('ERR_AI_QUOTA');
+    await limited.app.close();
   });
 });
