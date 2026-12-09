@@ -116,9 +116,12 @@ describe('risk events', () => {
 
   it('two watchers get two alert events from one risk event, and a repeat adds none', async () => {
     const first = await fanOutRiskEvent(prisma, riskEventId, message, T0);
-    expect(first).toEqual({ created: 2, superseded: 0 });
+    expect(first).toMatchObject({ created: 2, superseded: 0 });
+    expect(first.eventIds).toHaveLength(2);
     const again = await fanOutRiskEvent(prisma, riskEventId, message, T0);
     expect(again.created).toBe(0);
+    // The same events come back, so a repeated job queues the same deliveries.
+    expect([...again.eventIds].sort()).toEqual([...first.eventIds].sort());
     const events = await prisma.alertEvent.findMany({ where: { riskEventId } });
     expect(events.map((e) => e.userId).sort()).toEqual([users['alice'], users['bob']].sort());
     expect(events.every((e) => e.state === 'OPEN' && e.severity === 'high')).toBe(true);
@@ -137,7 +140,7 @@ describe('risk events', () => {
     );
     expect(escalated?.kind).toBe('escalated');
     const result = await fanOutRiskEvent(prisma, riskEventId, message, T0);
-    expect(result).toEqual({ created: 3, superseded: 2 });
+    expect(result).toMatchObject({ created: 3, superseded: 2 });
     const open = await prisma.alertEvent.findMany({ where: { riskEventId, state: 'OPEN' } });
     expect(open.map((e) => e.severity)).toEqual(['critical', 'critical', 'critical']);
     expect(await prisma.alertEvent.count({ where: { riskEventId, state: 'SUPERSEDED' } })).toBe(2);
@@ -172,7 +175,9 @@ describe('risk events', () => {
       }),
     );
     expect(result).toEqual({ riskEventId, kind: 'resolved' });
-    expect(await resolveAlertEvents(prisma, riskEventId)).toBe(3);
+    const closed = await resolveAlertEvents(prisma, riskEventId);
+    expect(closed.count).toBe(3);
+    expect(closed.ids).toHaveLength(3);
     const event = await prisma.riskEvent.findUniqueOrThrow({ where: { id: riskEventId } });
     expect(event.state).toBe('resolved');
     expect(event.resolvedAt).not.toBeNull();
@@ -183,6 +188,7 @@ describe('risk events', () => {
     expect(await fanOutRiskEvent(prisma, riskEventId, message, T0)).toEqual({
       created: 0,
       superseded: 0,
+      eventIds: [],
     });
   });
 });

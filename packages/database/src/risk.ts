@@ -186,7 +186,7 @@ export function fanOutRiskEvent(
 ) {
   return prisma.$transaction(async (tx) => {
     const event = await tx.riskEvent.findUnique({ where: { id: riskEventId } });
-    if (event?.state !== 'active') return { created: 0, superseded: 0 };
+    if (event?.state !== 'active') return { created: 0, superseded: 0, eventIds: [] as string[] };
     const severity = event.severity;
 
     const [alerts, watchers] = await Promise.all([
@@ -207,7 +207,7 @@ export function fanOutRiskEvent(
       recipients.set(alert.userId, { alertId: alert.id, min: minSeverityOf(alert.params) });
     }
     const wanted = [...recipients].filter(([, r]) => rank(severity) >= rank(r.min));
-    if (wanted.length === 0) return { created: 0, superseded: 0 };
+    if (wanted.length === 0) return { created: 0, superseded: 0, eventIds: [] as string[] };
 
     const superseded = await tx.alertEvent.updateMany({
       where: {
@@ -264,17 +264,27 @@ export function fanOutRiskEvent(
       skipDuplicates: true,
       data: events.map((e) => ({ userId: e.userId, alertEventId: e.id })),
     });
-    return { created: created.count, superseded: superseded.count };
+    // Every event of this change, so delivery can be queued for each. A repeated job returns
+    // the same ids, and delivery ignores what it has already sent.
+    return {
+      created: created.count,
+      superseded: superseded.count,
+      eventIds: events.map((e) => e.id),
+    };
   });
 }
 
 /** A resolved risk event closes the alert events it created (MONITORING §10). */
 export async function resolveAlertEvents(prisma: PrismaClient, riskEventId: string) {
-  const { count } = await prisma.alertEvent.updateMany({
-    where: { riskEventId, state: { in: ['OPEN', 'ACKNOWLEDGED'] } },
-    data: { state: 'RESOLVED' },
+  return prisma.$transaction(async (tx) => {
+    const open = await tx.alertEvent.findMany({
+      where: { riskEventId, state: { in: ['OPEN', 'ACKNOWLEDGED'] } },
+      select: { id: true },
+    });
+    const ids = open.map((event) => event.id);
+    await tx.alertEvent.updateMany({ where: { id: { in: ids } }, data: { state: 'RESOLVED' } });
+    return { count: ids.length, ids };
   });
-  return count;
 }
 
 /** What the fan-out needs to write the message: the event and the token's symbol. */

@@ -156,6 +156,7 @@ describe('user alerts', () => {
       save({ fire: null, resolve: true, next: { armed: true, epoch: 2, clearStreak: 2 } }),
     );
     expect(result.resolved).toBe(2);
+    expect(result.resolvedIds).toHaveLength(2);
     expect(await prisma.alertEvent.count({ where: { alertId, state: 'RESOLVED' } })).toBe(2);
   });
 
