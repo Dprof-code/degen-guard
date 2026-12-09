@@ -21,6 +21,29 @@ export const solanaMintAccountSchema = z.object({
   }),
 });
 
+// getTokenAccountsByOwner with jsonParsed encoding (checked against a live RPC, 9 Dec 2026).
+export const solanaTokenAccountsResponse = z.object({
+  result: z.object({
+    value: z.array(
+      z.object({
+        account: z.object({
+          data: z.object({
+            parsed: z.object({
+              info: z.object({
+                mint: z.string(),
+                tokenAmount: z.object({
+                  amount: z.string().regex(/^\d+$/),
+                  decimals: z.number().int().min(0).max(255),
+                }),
+              }),
+            }),
+          }),
+        }),
+      }),
+    ),
+  }),
+});
+
 export const solanaAccountInfoResponse = z.object({
   result: z.object({ value: z.unknown() }),
 });
