@@ -35,7 +35,7 @@ describe('createRecordingWriter', () => {
       { headers: { 'x-cg-pro-api-key': KEY } },
     );
 
-    // The caller still gets an unread response.
+    // The caller still gets a readable response.
     await expect(response.json()).resolves.toEqual({ data: { id: 'x' } });
     const text = await read('coingecko', '00001-token_info.json');
     expect(text).not.toContain(KEY);

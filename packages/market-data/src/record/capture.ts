@@ -55,6 +55,9 @@ const parse = (text: string): unknown => {
   }
 };
 
+// These statuses may not carry a body.
+const NO_BODY = new Set([204, 205, 304]);
+
 export type RecordingWriter = ReturnType<typeof createRecordingWriter>;
 
 export function createRecordingWriter(options: {
@@ -72,7 +75,12 @@ export function createRecordingWriter(options: {
   let sequence = 0;
   let non200 = 0;
 
-  async function save(provider: RecordedProvider, response: Response, url: URL, sent: unknown) {
+  async function save(
+    provider: RecordedProvider,
+    answer: { status: number; text: string },
+    url: URL,
+    sent: unknown,
+  ) {
     const described = describeRequest(provider, url, sent);
     if (!described) return;
     const { kind, request } = described;
@@ -82,8 +90,8 @@ export function createRecordingWriter(options: {
       kind,
       request,
       fetchedAt: now().toISOString(),
-      status: response.status,
-      body: parse(await response.clone().text()),
+      status: answer.status,
+      body: parse(answer.text),
     };
     const json = JSON.stringify(entry, null, 2);
     if (secrets.some((secret) => json.includes(secret))) {
@@ -95,23 +103,29 @@ export function createRecordingWriter(options: {
     const file = `${String(entry.sequence).padStart(5, '0')}-${kind}.json`;
     await writeFile(join(folder, file), `${json}\n`);
     saved[kind] = (saved[kind] ?? 0) + 1;
-    if (response.status !== 200) non200 += 1;
+    if (answer.status !== 200) non200 += 1;
   }
 
   return {
-    /** A `fetch` that keeps a copy of every response it returns. */
+    /**
+     * A `fetch` that keeps a copy of every response. The body is read here and handed back
+     * in a new response: `clone()` can leave the original unreadable once the copy is
+     * garbage collected.
+     */
     fetchFor(provider: RecordedProvider): typeof fetch {
       return async (input, init) => {
         const response = await send(input, init);
         const url = new URL(input instanceof Request ? input.url : input);
+        const { status, statusText, headers } = response;
+        const text = await response.text();
         try {
-          await save(provider, response, url, init?.body);
+          await save(provider, { status, text }, url, init?.body);
         } catch (error) {
           // The error name only: a message can quote the request.
           const name = error instanceof Error ? error.name : 'unknown';
           problems.push(`${provider} response not saved: ${name}`);
         }
-        return response;
+        return new Response(NO_BODY.has(status) ? null : text, { status, statusText, headers });
       };
     },
     summary: () => ({ saved: { ...saved }, non200, problems: [...problems] }),
