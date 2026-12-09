@@ -330,6 +330,17 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-89 | `proxy.ts` redirects guests (no `dg_session` cookie) from `/settings`, `/watchlist`, `/alerts`, `/positions`, `/onboarding` and `/admin` to `/login?next=…`. It checks only that the cookie exists; the API decides. `next` must be a path on this site. |
 | D-90 | Signing out from `/settings` goes to the home page; only a guest arriving on `/settings` is sent to `/login`. |
 
+### 5.24 Decided during Task 3.5 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-91 | Caps are constants in `packages/shared` (`USER_LIMITS`): 5 watchlists per user, 50 tokens per list, 100 alerts per user. They are not runtime settings. A full alert allowance skips the default alert instead of failing the add. |
+| D-92 | A new user gets a default list called "My watchlist" when the account is created; accounts that predate this get one the first time they open `GET /watchlists`. |
+| D-93 | Adding a token nobody has analyzed starts the normal $500 analysis and waits up to 15 s for it to be stored. If it does not finish: `ERR_TOKEN_NOT_SUPPORTED` when the stored outcome says no pool exists, otherwise `ERR_PROVIDER_UNAVAILABLE`. |
+| D-94 | The default alert is one `SAFETY_RISK` alert (min severity `high`, channels web and Telegram, mode `repeat`, cooldown 30 min) per user and token, however many lists hold the token. Adding a token that is already on the list answers 200 and changes nothing. |
+| D-95 | When a token leaves the user's last list, its default `SAFETY_RISK` alert is set to `DELETED`, so an unwatched token stops alerting. Other alert types are never removed by this. |
+| D-96 | `GET /watchlists` returns `latestFlag: null` and `tier: null` until the risk engine (3.7) and tier assigner (3.6) exist, and an `isSimulated` flag on each token. Scores are the newest stored ones, `null` when none. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -397,6 +408,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 3.5: added D-91 to D-96. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |
