@@ -190,7 +190,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.1 — [Intel] Normalization helpers + indicator calculators
 
-- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 1.8
 
 **What to do:** `packages/indicators`: `pw`, `logRamp`, VWAP, swing low/high, realized volatility, liquidity change from series, buy share, acceleration ratios — all pure, null-safe (null in → null out, division by zero → null).
