@@ -348,7 +348,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.6 — [Worker] Tier assigner + schedulers + refresh jobs (FR-ALERT-01, 02, FR-WATCH-08)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ◐ Done except the full-caps budget line (109 %, owner question in DECISIONS 5.25)
 - **Dependencies:** Task 3.5, Task 2.5
 
 **What to do:** `assign-tiers` every minute (MONITORING §4, caps from settings, overflow rules). Repeatable jobs per tier/data kind with stable keys: `refresh-pools` via `pools/multi` batches, `refresh-candles`, `refresh-trades`, `refresh-token-info` (+RPC), `refresh-holders`. Each refresh triggers `score-token`. Domain events as BullMQ jobs carrying IDs (MONITORING §5). Run `pnpm budget` and record numbers in MONITORING §3.3.
