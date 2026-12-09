@@ -149,7 +149,7 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | O-3 | Which hackathon **track** are you entering? | Affects demo emphasis only. | A consumer-facing track whose lens is "usable by someone new to crypto". |
 | O-4 | **Answered 9 Dec [CONFIRMED]:** the issuer allowlist also covers a Token-2022 permanent delegate. | Without it PYUSD would score Exitability 0. | Listed issuers get `ISSUER_CONTROLS` (info); every other token keeps `PERMANENT_DELEGATE` (critical). Its S1 sub-score for listed issuers is 60, like the authorities **[PROVISIONAL]**. No scoring code exists yet, so the methodology stays `2026.12-v1`. |
 | O-5 | **Answered 9 Dec [CONFIRMED]:** Entry confidence is limited to `medium` until there is liquidity history. | The §6.2 formula alone gave a first analysis `high`, against the sentence beneath it. | Applied when the 1 h liquidity change is missing: confidence value at most 0.79 **[PROVISIONAL]**. No score has been stored, so the version stays `2026.12-v1`. |
-| O-6 | No score or flag looks at a large price fall over 24 h. A recorded token down 95 % in a day scores Safety 89 ("Few warning signs found") with no flag. Add a `high` flag for a large 24 h fall? | A beginner would be told a collapsed token shows few warning signs. | No change: the methodology is applied as written. Decide before the golden outputs (Task 2.6). |
+| O-6 | **Answered 9 Dec [CONFIRMED]:** a large 24 h price fall raises a `high` flag, `PRICE_COLLAPSE`, so OV-5 caps Safety at 54. | A recorded token down 95 % in a day scored Safety 89 with no flag. | The threshold, a fall of 70 % or more, is **[PROVISIONAL]**. No score has been stored, so the version stays `2026.12-v1`. |
 
 ### 5.3 Decided during Task 1.1 **[PROVISIONAL]**
 

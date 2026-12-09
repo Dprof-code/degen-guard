@@ -208,6 +208,7 @@ Flags are produced by `packages/risk-engine` from the same observation set. Seve
 | `LIQUIDITY_COLLAPSE` | liquidity −50 % or more within 1 h, confirmed by 2 snapshots | critical |
 | `DOMINANT_HOLDER` | single non-pool holder ≥ 50 % | critical |
 | `HIGH_TRANSFER_FEE` | transfer fee > 5 % | high |
+| `PRICE_COLLAPSE` | price down 70 % or more over 24 h (primary pool) | high |
 | `CONCENTRATED_HOLDERS` | top-10 (ex-pool) > 70 % | warning |
 | `NEW_POOL` | primary pool < 24 h old | warning |
 | `BONDING_CURVE` | launchpad curve not completed | warning |
