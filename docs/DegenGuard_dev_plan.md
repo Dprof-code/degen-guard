@@ -256,7 +256,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.7 — [Intel] Trading thesis + state machine (FR-INTEL-07)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 2.5
 
 **What to do:** `packages/signals` per SCORING §7: eligibility, entry zone, confirmations, invalidations, reference levels, expiry, states and transitions. Persist `trading_theses` (add model). `GET /tokens/{mint}/thesis`.
