@@ -488,7 +488,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 5.2 — [AI] Explain alerts + token insights (FR-AI-01, 02, 05)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done
 - **Dependencies:** Task 5.1
 
 **What to do:** `explain-alert` job after AlertEventCreated (priority 6, 20 s timeout); `POST /ai/explain`; AIInsightCard on token page (cached per inputsHash) and AIExplanation on alert event page.
