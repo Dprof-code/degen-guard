@@ -83,6 +83,16 @@ describe('applyOverrides', () => {
 });
 
 describe('assessToken', () => {
+  it('sets Exitability to 0 for a honeypot and caps it on thin liquidity', () => {
+    const trapped = assessToken(observations({ isHoneypot: observed(true) }));
+    expect(trapped.exitability).toMatchObject({ value: 0, label: 'May not be sellable' });
+    expect(trapped.exitability.overrides.map((o) => o.code)).toEqual(['OV-2']);
+
+    const thin = assessToken(observations({ liquidityUsd: observed('4000') }));
+    expect(thin.exitability.value).toBe(24);
+    expect(thin.exitability.overrides.map((o) => o.code)).toEqual(['OV-3']);
+  });
+
   it('does not call a token that fell 95 % in a day low in warning signs', () => {
     const set = observations();
     const { safety, flags } = assessToken({
