@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 
+import { InsightCard } from '@/components/ai/insight-card';
 import { AsOf } from '@/components/as-of';
 import { SeverityBadge } from '@/components/severity-badge';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,8 @@ export function EventDetail({ id }: { id: string }) {
         </p>
         <AsOf at={e.sourceObservedAt ?? e.detectedAt} />
       </header>
+
+      <InsightCard subject="alert_event" id={id} auto heading="What this means" />
 
       {shift && (
         <section aria-labelledby="shift">
