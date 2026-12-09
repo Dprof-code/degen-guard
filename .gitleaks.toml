@@ -23,7 +23,9 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''coingecko[\/]''']
 regexTarget = "line"
-regexes = ['''"(from|to)_token_address": "[1-9A-HJ-NP-Za-km-z]{32,44}"''']
+# Matched from "token_address": gitleaks reads large files in pieces, and a piece
+# can start partway through "from_token_address".
+regexes = ['''token_address": "[1-9A-HJ-NP-Za-km-z]{32,44}"''']
 
 [[allowlists]]
 description = "Public pool addresses in recorded Jupiter quotes"
