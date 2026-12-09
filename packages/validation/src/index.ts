@@ -4,3 +4,4 @@ export * from './solana.js';
 export * from './jupiter.js';
 export * from './analysis.js';
 export * from './score.js';
+export * from './thesis.js';

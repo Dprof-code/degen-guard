@@ -380,6 +380,16 @@ const caps = {
   high: { safety: 54 },
 };
 
+/** §7 */
+const thesis = {
+  eligible: { entry: 65, safety: 45 },
+  zone: { belowVwap: 0.98, aboveVwap: 1.02 },
+  confirm: { volumeAcceleration: 1.5, buyShare: 0.55, liquidityChangePct: -5, safety: 45 },
+  invalidate: { belowSwingLow: 0.97, liquidityDropPct: 25, safety: 45, entry: 45, entryStreak: 2 },
+  weakeningFall: 15,
+  expiryHours: 24,
+};
+
 type Labels = Record<ScoreKind, string>;
 
 export const v1 = {
@@ -423,6 +433,7 @@ export const v1 = {
   exit,
   flags,
   caps,
+  thesis,
 };
 
 export type ScoringConfig = typeof v1;
