@@ -130,6 +130,13 @@ importers:
         version: 4.23.15
 
   packages/indicators:
+    dependencies:
+      '@degenguard/shared':
+        specifier: workspace:*
+        version: link:../shared
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
     devDependencies:
       fast-check:
         specifier: ^4.11.0
