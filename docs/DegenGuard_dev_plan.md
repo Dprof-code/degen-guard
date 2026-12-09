@@ -212,7 +212,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.3 — [Intel] Safety Score, risk flags, allowlist, overrides (FR-INTEL-01, 03, 04)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 2.2
 
 **What to do:** Safety factors S1–S5 (SCORING §4.2). `packages/risk-engine`: flag catalogue (SCORING §5.1), issuer allowlist with reason strings, overrides OV-1…OV-5 applied in order with `{code, from, to, reason}`.
