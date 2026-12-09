@@ -6,6 +6,7 @@ import { useNotifications } from '@/components/alerts/notification-bell';
 import { PasteAddressBox } from '@/components/paste-address-box';
 import { Icon } from '@/components/ui/icon';
 import { Brand } from './brand';
+import { ConnectWalletPill } from './connect-wallet-pill';
 import { UnreadCount } from './nav-link';
 import { UserMenu } from './user-menu';
 
@@ -36,6 +37,7 @@ export function TopBar({ name }: { name: string }) {
           </span>
         )}
       </Link>
+      <ConnectWalletPill />
       <UserMenu name={name} />
     </header>
   );
