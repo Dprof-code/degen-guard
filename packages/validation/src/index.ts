@@ -15,3 +15,4 @@ export * from './discovery.js';
 export * from './positions.js';
 export * from './ai.js';
 export * from './wallet-holdings.js';
+export * from './admin.js';
