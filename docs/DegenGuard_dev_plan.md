@@ -304,7 +304,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.2 — [Backend] Sign-In With Solana (FR-AUTH-02, 04)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 3.1
 
 **What to do:** `POST /auth/wallet/nonce` (message per TDD §6.4, nonce in Redis 10 min) and `POST /auth/wallet/verify` (domain/expiry/nonce checks, ed25519 verify, single-use nonce). Link mode for signed-in users.
