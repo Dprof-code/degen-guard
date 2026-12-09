@@ -66,6 +66,7 @@ type Observed<T> = {
 | `gtScore`, `gtScoreDetails` | GeckoTerminal Score | CG token info | 6 h |
 | `exitQuote(size)` | Sell quote for a USD size | Jupiter `/swap/v1/quote` | 60 s |
 | `primaryPoolDexType` | `cpmm` / `clmm` / `dlmm` / `bonding_curve` / `unknown` | derived from CG `dex_id` | 24 h |
+| `primaryPoolFeePct` | Primary pool trading fee % (often not reported) | CG pool `pool_fee_percentage` | 24 h |
 
 **Primary pool** = the token's pool with the highest `reserve_in_usd` among pools whose quote token is SOL, USDC or USDT. Ties → oldest pool.
 
@@ -180,7 +181,7 @@ Input: `positionSizeUsd` (from the request, the user's position, or default $500
 1. `jupiter_quote` — sell `positionSizeUsd / priceUsd` tokens (in base units) to USDC; `slippageBps=5000` (quote only, never executed). Confidence multiplier 1.0.
 2. `jupiter_quote_via_sol` — no USDC route: quote to SOL, convert with SOL price. Multiplier 0.95.
 3. `amm_estimate` — no route or Jupiter unavailable. Constant-product approximation on the primary pool:
-   `lossPct ≈ 100 · S / (Rq + S) + feePct`, where `S = positionSizeUsd`, `Rq = primaryPoolQuoteLiquidityUsd`.
+   `lossPct ≈ 100 · S / (Rq + S) + feePct`, where `S = positionSizeUsd`, `Rq = primaryPoolQuoteLiquidityUsd`; `feePct` is the reported pool fee, or 1 % when it is not reported (D-60).
    Multiplier 0.6 for `cpmm`; 0.4 for `clmm`/`dlmm`/`unknown` (concentrated liquidity makes the approximation unreliable). Labelled **"Estimated — no live quote"**.
 4. `bonding_curve` — pre-graduation launchpad token: no estimate; score `null`, message "Sold on a launchpad curve; exit estimate unavailable".
 

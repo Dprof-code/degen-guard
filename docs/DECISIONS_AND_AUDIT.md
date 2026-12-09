@@ -249,6 +249,16 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-58 | Several Token-2022 extensions score as the worst one. A configured transfer fee of 0 counts as "≤ 100 bps". |
 | D-59 | An override is listed only when it changes a score, and only OV-2 sets a score that had no estimate. The first-analysis confidence limit (O-5) applies to Entry only. |
 
+### 5.14 Decided during Task 2.4 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-60 | `pool_fee_percentage` was null in all 8 recordings. When it is not reported, `amm_estimate` assumes a 1 % fee and says so, rather than leaving the fee out. |
+| D-61 | Exit quotes are asked for the size bucket and cached 60 s in Redis per mint and bucket; the loss is applied to the exact size, which can only overstate it. Replaces the exact-size quote of D-45. |
+| D-62 | The SOL fallback is converted with a 1 SOL → USDC quote. A pre-graduation launchpad token gets no estimate even if Jupiter would quote it. |
+| D-63 | `maxSizeForLossPct3` from Jupiter is the largest size bucket with at most 3 % loss (binary search, 4 quotes at most): `25000` means "at least", `0` means even $100 loses more. For `amm_estimate` it is `Rq·p/(1−p)` with `p = (3 % − fee)`. |
+| D-64 | `GET /tokens/{mint}/exitability` runs the same analysis job as `POST /tokens/analyze` for that size. `exit` carries a `note` for estimates. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -316,6 +326,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 2.4: added D-60 to D-64; O-6 answered. |
 | 2026-12-09 | Task 2.3: O-5 answered; added D-55 to D-59 and O-6. |
 | 2026-12-09 | Task 2.2: added D-53, D-54 and O-5. |
 | 2026-12-09 | Task 2.1: added D-49 to D-52. |
