@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSolanaAddress } from './solana-address.js';
+import { decodeBase58, isSolanaAddress } from './solana-address.js';
 
 describe('isSolanaAddress', () => {
   it.each([
@@ -22,5 +22,20 @@ describe('isSolanaAddress', () => {
     '0x6B175474E89094C44Da98b954EedeAC495271d0F',
   ])('rejects "%s"', (address) => {
     expect(isSolanaAddress(address)).toBe(false);
+  });
+});
+
+describe('decodeBase58', () => {
+  it('decodes leading ones as zero bytes', () => {
+    expect([...(decodeBase58('112') ?? [])]).toEqual([0, 0, 1]);
+  });
+
+  it('refuses text outside the alphabet and empty text', () => {
+    expect(decodeBase58('0OIl')).toBeNull();
+    expect(decodeBase58('')).toBeNull();
+  });
+
+  it('gives 32 bytes for an address', () => {
+    expect(decodeBase58('So11111111111111111111111111111111111111112')?.length).toBe(32);
   });
 });
