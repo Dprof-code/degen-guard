@@ -214,6 +214,13 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-45 | The exit estimate is one Jupiter quote to USDC for the exact size; a slightly negative loss is possible. SOL and AMM fallbacks arrive with Exitability. |
 | D-46 | A user analysis is refused (`ERR_DATA_BUDGET_EXHAUSTED`) only once the whole daily budget is used. In replay mode it answers `ERR_PROVIDER_UNAVAILABLE` until the replay provider exists. |
 
+### 5.10 Decided during Task 1.9 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-47 | A recording keeps one JSON file per response (provider, request without host or credentials, fetch time, status, body) under `coingecko/`, `jupiter/` and `solana/`, plus a `recording.json` manifest. Bodies are unmodified, token names and descriptions included. `GET /key` is never saved. The folder name is the start time in ISO 8601 basic format (`20261209T101500Z`). |
+| D-48 | MONITORING gives no exit-quote cadence: the recorder asks for all eight size buckets every 5 minutes, without delaying pool refreshes. Pools are refreshed with `pools/multi` for the primary and top-5 pools of that token. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -281,6 +288,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 1.9: added D-47 and D-48. |
 | 2026-12-09 | Task 1.8: added D-41 to D-46. |
 | 2026-12-09 | Owner answered O-4: the allowlist covers permanent delegate. |
 | 2026-12-08 | Task 1.7: verified Jupiter and Solana RPC; updated §3.2, §3.3 and §6; added D-38 to D-40 and O-4. |
