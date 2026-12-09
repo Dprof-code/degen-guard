@@ -54,7 +54,11 @@ export function observations(changes: Partial<TokenObservationSet> = {}): TokenO
     volumeUsd: { h1: observed('60000'), h6: observed('250000'), h24: observed('800000') },
     buyVolumeUsd: { h1: observed('33000'), h24: observed('410000') },
     sellVolumeUsd: { h1: observed('27000'), h24: observed('390000') },
-    txns: { h1: txns, h6: txns, h24: txns },
+    txns: {
+      h1: txns,
+      h6: txns,
+      h24: observed({ buys: 12_000, sells: 9_000, buyers: 6_000, sellers: 4_800 }),
+    },
     liquidityUsd: observed('1000000'),
     primaryPoolQuoteLiquidityUsd: observed('400000'),
     liquiditySeries: observed([
