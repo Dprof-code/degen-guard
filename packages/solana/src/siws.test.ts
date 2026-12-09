@@ -8,7 +8,7 @@ const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function base58(bytes: Uint8Array): string {
   let number = BigInt(`0x${Buffer.from(bytes).toString('hex') || '0'}`);
   let out = '';
-  for (; number > 0n; number /= 58n) out = ALPHABET[Number(number % 58n)] + out;
+  for (; number > 0n; number /= 58n) out = `${ALPHABET.charAt(Number(number % 58n))}${out}`;
   for (const byte of bytes) {
     if (byte !== 0) break;
     out = `1${out}`;
