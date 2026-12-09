@@ -27,7 +27,12 @@ export type TelegramClient = {
     timeoutSeconds: number,
     signal?: AbortSignal,
   ) => Promise<{ updates: TelegramUpdate[]; lastId: number | null }>;
-  sendMessage: (chatId: number | bigint, text: string) => Promise<void>;
+  /** Plain text, or HTML (already escaped) for alert messages. */
+  sendMessage: (
+    chatId: number | bigint,
+    text: string,
+    options?: { html?: boolean },
+  ) => Promise<void>;
   /** Long polling and a webhook cannot both be on; polling mode turns the webhook off. */
   deleteWebhook: () => Promise<void>;
 };
@@ -96,11 +101,12 @@ export function createTelegramClient(options: {
       }
       return { updates, lastId };
     },
-    async sendMessage(chatId, text) {
+    async sendMessage(chatId, text, sendOptions) {
       await call('sendMessage', {
         chat_id: String(chatId),
         text,
         disable_web_page_preview: true,
+        ...(sendOptions?.html ? { parse_mode: 'HTML' } : {}),
       });
     },
     async deleteWebhook() {
