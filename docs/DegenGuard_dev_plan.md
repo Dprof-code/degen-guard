@@ -407,7 +407,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.2 — [Worker] Telegram delivery, retries, throttle, logs (FR-COMM-04, 05, 07)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (tested against a mocked Bot API; live Telegram check pending a bot token)
 - **Dependencies:** Task 4.1
 
 **What to do:** Model notification_logs. `deliver-telegram` with message format MONITORING §11.3, retry schedule, 429/403/400 handling, global and per-chat limiters, per-user throttle + digest, severity preferences. Resolution messages for high/critical.
