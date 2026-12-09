@@ -41,7 +41,7 @@ export const startReplayJobSchema = z
     speed: z.number().positive().max(100).optional(),
   })
   .refine((job) => (job.scenario === undefined) !== (job.mint === undefined), {
-    message: 'Give either a scenario or a mint',
+    error: 'Give either a scenario or a mint',
   });
 
 export const stopReplayJobSchema = z.object({ simMint: z.string().startsWith('SIM-') });
