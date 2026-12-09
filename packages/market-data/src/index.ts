@@ -17,3 +17,4 @@ export * from './observe/collect.js';
 export * from './observe/snapshots.js';
 export * from './record/schedule.js';
 export * from './record/capture.js';
+export * from './record/recorder.js';
