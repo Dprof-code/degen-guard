@@ -62,7 +62,17 @@ export const alertRoutes =
             'DegenGuard has not analyzed this token yet. Open its page first.',
           );
         }
+        if (body.positionId !== undefined) {
+          if (body.type !== 'TARGET_HIT' && body.type !== 'STOP_HIT') {
+            throw new AppError(
+              'ERR_VALIDATION',
+              'Only target and stop alerts can be linked to a position.',
+            );
+          }
+          if (!(await store.ownsPosition(user.id, body.positionId, token.id))) throw notFound();
+        }
         const alert = await store.create(user.id, token.id, {
+          positionId: body.positionId,
           type: body.type,
           params,
           mode: body.mode,

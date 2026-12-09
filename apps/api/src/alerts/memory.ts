@@ -5,6 +5,7 @@ import type { AlertDefinition, AlertEventView, NotificationView } from '@degengu
 import type { AlertStore } from './store.js';
 
 type StoredAlert = AlertDefinition & { userId: string; tokenId: string; clearStreak: number };
+type OwnedPosition = { userId: string; tokenId: string };
 type StoredEvent = AlertEventView & { userId: string };
 type StoredNotification = {
   id: string;
@@ -20,6 +21,7 @@ const T = '2026-12-09T12:00:00.000Z';
 export function memoryAlertStore() {
   const tokens = new Map<string, { id: string; mint: string }>();
   const alerts: StoredAlert[] = [];
+  const positions = new Map<string, OwnedPosition>();
   const events: StoredEvent[] = [];
   const notifications: StoredNotification[] = [];
   let tick = 0;
@@ -30,6 +32,7 @@ export function memoryAlertStore() {
     id: alert.id,
     mint: alert.mint,
     symbol: alert.symbol,
+    positionId: alert.positionId,
     type: alert.type,
     params: alert.params,
     mode: alert.mode,
@@ -65,6 +68,10 @@ export function memoryAlertStore() {
 
   const store: AlertStore = {
     tokenByMint: (mint) => Promise.resolve(tokens.get(mint) ?? null),
+    ownsPosition(userId, positionId, tokenId) {
+      const position = positions.get(positionId);
+      return Promise.resolve(position?.userId === userId && position.tokenId === tokenId);
+    },
     alertCount: (userId) =>
       Promise.resolve(alerts.filter((a) => a.userId === userId && a.status !== 'DELETED').length),
     create(userId, tokenId, alert) {
@@ -76,6 +83,7 @@ export function memoryAlertStore() {
         clearStreak: 0,
         mint: token?.mint ?? '',
         symbol: null,
+        positionId: alert.positionId ?? null,
         type: alert.type,
         params: alert.params,
         mode: alert.mode,
@@ -181,6 +189,12 @@ export function memoryAlertStore() {
   return {
     store,
     alerts,
+    /** Lets alerts be linked to a position without a positions store. */
+    seedPosition(userId: string, tokenId: string) {
+      const id = randomUUID();
+      positions.set(id, { userId, tokenId });
+      return id;
+    },
     knowToken(mint: string) {
       const token = { id: randomUUID(), mint };
       tokens.set(mint, token);
