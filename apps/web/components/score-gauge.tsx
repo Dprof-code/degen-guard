@@ -16,6 +16,9 @@ const BANDS = [
 const ENTRY = ['bg-accent/35', 'bg-accent/50', 'bg-accent/65', 'bg-accent/80', 'bg-accent'];
 const RISK = ['bg-critical', 'bg-high', 'bg-caution', 'bg-fair', 'bg-good'];
 
+export const bandColors = (kind: 'entry' | 'safety' | 'exitability') =>
+  kind === 'entry' ? ENTRY : RISK;
+
 export const capOf = (overrides: ScoreResult['overrides']) =>
   overrides.length === 0 ? null : Math.min(...overrides.map((o) => o.to));
 
@@ -53,7 +56,7 @@ export function ScoreGauge({ score }: Props) {
               className={cn(
                 'rounded-sm',
                 current ? colors[index] : 'bg-line',
-                value === null && 'border-muted border border-dashed bg-transparent',
+                value === null && 'bg-line/60',
               )}
             />
           );
