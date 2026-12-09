@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 
 import { ConnectionsPanel } from './connections-panel';
 import { PreferencesForm } from './preferences-form';
+import { TelegramAlertsPanel } from './telegram-alerts-panel';
 import { useMe } from './use-me';
 
 export function SettingsView() {
@@ -31,6 +32,7 @@ export function SettingsView() {
   return (
     <div className="mt-6 space-y-10">
       <ConnectionsPanel identities={me.identities} />
+      <TelegramAlertsPanel telegram={me.telegram} />
       <PreferencesForm settings={me.settings} />
     </div>
   );

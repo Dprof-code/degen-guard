@@ -82,6 +82,14 @@ enum IdentityProvider {
   @@map("identity_provider")
 }
 
+enum TelegramStatus {
+  ACTIVE
+  PAUSED
+  BLOCKED
+
+  @@map("telegram_status")
+}
+
 enum Severity {
   info
   warning
@@ -167,6 +175,7 @@ model User {
   alerts          Alert[]
   alertEvents     AlertEvent[]
   notifications   Notification[]
+  telegram        TelegramConnection?
 
   @@map("users")
 }
@@ -215,6 +224,22 @@ model UserSettings {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_settings")
+}
+
+/// Where a user's Telegram alerts go. One chat per user, one user per chat.
+model TelegramConnection {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  userId    String         @unique @map("user_id") @db.Uuid
+  /// Telegram chat id. Large, so kept as a number the database holds exactly.
+  chatId    BigInt         @unique @map("chat_id")
+  username  String?
+  status    TelegramStatus @default(ACTIVE)
+  linkedAt  DateTime       @default(now()) @map("linked_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_connections")
 }
 
 model Watchlist {

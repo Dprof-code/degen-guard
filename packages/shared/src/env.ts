@@ -21,6 +21,8 @@ const envSchema = z
     TELEGRAM_WEBHOOK_SECRET: secret,
     TELEGRAM_WEBHOOK_PATH_SECRET: secret,
     TELEGRAM_MODE: z.enum(['webhook', 'polling']).default('polling'),
+    /** Only for tests against a stand-in server. Normally unset, which means api.telegram.org. */
+    TELEGRAM_API_BASE_URL: z.url().optional(),
 
     ANTHROPIC_API_KEY: secret,
     AI_MODEL_FAST: z.string().default('claude-haiku-5-5'),

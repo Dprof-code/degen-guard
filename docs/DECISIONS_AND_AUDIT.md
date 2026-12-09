@@ -386,6 +386,24 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-123 | The 24 h expiry runs every 10 minutes in the maintenance queue (`expire-alert-events`): an `OPEN` event not updated for 24 h, whose risk event (if any) has not updated for 24 h either, becomes `EXPIRED`. |
 | D-124 | Event detail returns the evidence only. Delivery log and AI explanation join it in Tasks 4.x and 5.x. A Telegram resolution message is part of the Telegram task. |
 
+### 5.28 Decided during Task 4.1 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-125 | In webhook mode the API queues each update on `notifications` as job `telegram-update` and returns 200. The job carries the update itself, since a Telegram update has no database id. The job id is the `update_id`, so Telegram's own retries do not repeat the work. Link tokens inside updates are never logged. |
+| D-126 | A wrong path secret and a wrong header secret both answer 401. Both are compared in constant time on every call, so the answer does not show which one was wrong. A caller with both secrets and a body we do not use gets 200, so Telegram does not retry. |
+| D-127 | The link token is stored as `degenguard:auth:tg-link:<sha256>` with the user id, for 600 s. The worker reads it with `GETDEL`, so it works once even if two updates race. The raw token only ever exists in the deep link. |
+| D-128 | `/start` with no token links the chat for a user who signed in with Telegram (in a private chat the chat id is the Telegram user id). For a chat already linked it turns `PAUSED` or `BLOCKED` back to `ACTIVE`. Otherwise it points to Settings. |
+| D-129 | `/stop` sets the connection to `PAUSED`. Web alerts are unaffected. Delivery to a paused connection is Task 4.2. |
+| D-130 | `/watch` and `/analyze` for a token DegenGuard has never analyzed start the first analysis and ask the user to send the command again in about a minute. The bot does not wait, unlike the web API which waits up to 15 s (D-93). |
+| D-131 | `/analyze` shows each score with its label, the stored confidence (0 to 1) as a percent, the data time and a link. It invents no confidence bands. Exitability is shown as "Exit". Simulated tokens start with `[SIMULATION]`. |
+| D-132 | `/analyze` is limited to 5 a minute for each user, counted in Redis (`degenguard:telegram:analyze:<userId>`, 60 s window). |
+| D-133 | Long polling keeps its next offset in Redis (`degenguard:telegram:offset`) so a restart does not replay messages. An update that fails is logged and skipped. A failed reply is logged by error class only and is not retried; retries, throttling and 403 handling for alert delivery are Task 4.2 (MONITORING §11.2). |
+| D-134 | Group chats, channels and bots are ignored. Only text messages in a private chat are handled. |
+| D-135 | `TELEGRAM_API_BASE_URL` is an optional variable for running the bot against a stand-in server in tests. Unset means api.telegram.org. |
+| D-136 | `packages/database/src/bot.ts` repeats the watch rules of the web route (default list, 50 tokens a list, one default risk alert, 100 alerts). Merge the two the next time watchlist logic changes. |
+| D-137 | The link step of `/onboarding` waits for the onboarding page itself (Task 5.x). Settings has the Telegram panel now. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -457,6 +475,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 3.6: added D-97 to D-104 and the budget question. |
 | 2026-12-09 | Task 3.7: added D-105 to D-113. |
 | 2026-12-09 | Task 3.8: added D-114 to D-124. |
+| 2026-12-09 | Task 4.1: added D-125 to D-137. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |

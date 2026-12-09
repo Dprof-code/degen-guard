@@ -1,6 +1,14 @@
 import {
   createPrismaClient,
   expireAlertEvents,
+  findUserByTelegramId,
+  hashLinkToken,
+  linkTelegram,
+  readOpenEvents,
+  readTelegramChat,
+  readTokenSummary,
+  setTelegramStatus,
+  watchTokenForUser,
   fanOutRiskEvent,
   persistScores,
   readEvaluableAlerts,
@@ -40,12 +48,19 @@ import {
   GovernorMode,
   MONITORING_JOBS,
   RefreshKind,
+  ANALYZE_COMMANDS_PER_MINUTE,
   RISK_JOBS,
+  TELEGRAM_LINK_REDIS_PREFIX,
+  TELEGRAM_UPDATE_JOB,
   TIER_SCHEDULE,
   type Tier,
 } from '@degenguard/shared';
 import { loadEnv } from '@degenguard/shared/env';
-import { analyzeJobSchema, refreshJobSchema } from '@degenguard/validation';
+import {
+  analyzeJobSchema,
+  refreshJobSchema,
+  telegramUpdateJobSchema,
+} from '@degenguard/validation';
 import { Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
@@ -57,6 +72,9 @@ import { confirmRisk, refreshTier, type RefreshDeps } from './monitoring/refresh
 import { registerSchedulers } from './monitoring/schedule.js';
 import { scoreToken } from './monitoring/score-token.js';
 import { runEvery } from './every.js';
+import { createTelegramClient } from './telegram/client.js';
+import { handleUpdate, type BotDeps } from './telegram/commands.js';
+import { runPolling } from './telegram/polling.js';
 import { startHeartbeat } from './heartbeat.js';
 import { createProviders } from './providers.js';
 import { createQueues } from './queues.js';
@@ -379,6 +397,80 @@ for (const worker of [marketWorker, maintenanceWorker, riskWorker, alertWorker])
   });
 }
 
+// Telegram bot (MONITORING §12). Without a bot token the web app works as before.
+const OFFSET_KEY = 'degenguard:telegram:offset';
+const telegramClient =
+  env.TELEGRAM_BOT_TOKEN === undefined
+    ? null
+    : createTelegramClient({
+        token: env.TELEGRAM_BOT_TOKEN,
+        ...(env.TELEGRAM_API_BASE_URL === undefined ? {} : { baseUrl: env.TELEGRAM_API_BASE_URL }),
+      });
+const botDeps: BotDeps | null = telegramClient && {
+  appUrl: env.APP_URL,
+  now: () => new Date(),
+  send: (chatId, text) => telegramClient.sendMessage(chatId, text),
+  // GETDEL reads and removes in one step, so a token cannot be used twice.
+  takeLinkToken: (token) => redis.getdel(TELEGRAM_LINK_REDIS_PREFIX + hashLinkToken(token)),
+  link: (userId, chatId, username) =>
+    linkTelegram(prisma, { userId, chatId: BigInt(chatId), username }),
+  userForTelegramId: (telegramId) => findUserByTelegramId(prisma, telegramId),
+  userForChat: (chatId) => readTelegramChat(prisma, BigInt(chatId)),
+  setStatus: (chatId, status) => setTelegramStatus(prisma, BigInt(chatId), status),
+  watch: (userId, mint) => watchTokenForUser(prisma, userId, mint),
+  summary: (mint) => readTokenSummary(prisma, mint),
+  startAnalysis: async (mint) => {
+    await enqueueAnalyze(mint);
+  },
+  allowAnalyze: async (userId) => {
+    const key = `degenguard:telegram:analyze:${userId}`;
+    const used = await redis.incr(key);
+    if (used === 1) await redis.expire(key, 60);
+    return used <= ANALYZE_COMMANDS_PER_MINUTE;
+  },
+  openEvents: (userId, limit) => readOpenEvents(prisma, userId, limit),
+  log: (message, fields) => {
+    log.info(fields ?? {}, message);
+  },
+};
+const pollingAbort = new AbortController();
+let pollingDone: Promise<void> = Promise.resolve();
+let notificationsWorker: Worker | null = null;
+if (telegramClient && botDeps) {
+  if (env.TELEGRAM_MODE === 'polling') {
+    pollingDone = runPolling(
+      {
+        client: telegramClient,
+        handle: (update) => handleUpdate(botDeps, update),
+        loadOffset: async () => Number((await redis.get(OFFSET_KEY)) ?? 0),
+        saveOffset: async (offset) => {
+          await redis.set(OFFSET_KEY, String(offset));
+        },
+        log: (message, fields) => {
+          log.warn(fields ?? {}, message);
+        },
+      },
+      pollingAbort.signal,
+    );
+    log.info('telegram bot started (polling)');
+  } else {
+    // Webhook mode: the API queued the update and already answered Telegram.
+    notificationsWorker = new Worker(
+      'notifications',
+      async (job) => {
+        if (job.name !== TELEGRAM_UPDATE_JOB) throw new Error(`unknown job ${job.name}`);
+        const { update } = telegramUpdateJobSchema.parse(job.data);
+        await handleUpdate(botDeps, update);
+      },
+      { connection: redis, concurrency: 2 },
+    );
+    notificationsWorker.on('failed', (job, error) => {
+      log.error({ jobId: job?.id, err: error }, 'telegram update failed');
+    });
+    log.info('telegram bot started (webhook)');
+  }
+}
+
 const scheduled = await registerSchedulers(createQueues(redis), {
   1: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[1]),
   2: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[2]),
@@ -392,12 +484,14 @@ async function shutdown(signal: string) {
   log.info({ signal }, 'shutting down');
   stopHeartbeat();
   stopUsageFlush();
+  pollingAbort.abort();
   // Lets analyses already running finish.
   await Promise.all(
-    [analysisWorker, marketWorker, maintenanceWorker, riskWorker, alertWorker].map((w) =>
-      w.close(),
-    ),
+    [analysisWorker, marketWorker, maintenanceWorker, riskWorker, alertWorker, notificationsWorker]
+      .filter((w): w is Worker => w !== null)
+      .map((w) => w.close()),
   );
+  await pollingDone;
   // A last copy, without letting a dead dependency block the shutdown.
   await Promise.race([
     flushUsage().catch(onFlushError),
