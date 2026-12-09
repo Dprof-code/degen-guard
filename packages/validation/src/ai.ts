@@ -45,3 +45,4 @@ export const askAnswerBodySchema = z.object({
 export type AskAnswerBody = z.output<typeof askAnswerBodySchema>;
 
 export const askResponseSchema = askAnswerBodySchema.extend({ model: z.string() });
+export const explainAlertJobSchema = z.object({ alertEventId: z.uuid() });

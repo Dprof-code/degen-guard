@@ -72,3 +72,11 @@ export async function readNumberSetting(prisma: PrismaClient, key: string): Prom
   if (!Number.isFinite(value)) throw new Error(`setting ${key} is not a number`);
   return value;
 }
+
+/** The stored value of a true/false setting, or its default for a key that was never seeded. */
+export async function readBoolSetting(prisma: PrismaClient, key: string): Promise<boolean> {
+  const row = await prisma.systemSetting.findUnique({ where: { key } });
+  const value = row?.value ?? DEFAULT_SETTINGS.find((s) => s.key === key)?.value;
+  if (value !== 'true' && value !== 'false') throw new Error(`setting ${key} is not true or false`);
+  return value === 'true';
+}

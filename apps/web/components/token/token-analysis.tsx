@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { InsightCard } from '@/components/ai/insight-card';
 import { CreateAlertDrawer } from '@/components/alerts/create-alert-drawer';
 import { ScoreCard } from '@/components/score-card';
 import { SimulationBanner } from '@/components/simulation-banner';
@@ -89,6 +90,7 @@ export function TokenAnalysis({ mint }: { mint: string }) {
         </div>
       </div>
       <RiskFlags flags={data.flags} />
+      <InsightCard subject="token" id={mint} />
       <SetupPanel thesis={data.thesis} />
       <DataDetails analysis={data} />
       <Button

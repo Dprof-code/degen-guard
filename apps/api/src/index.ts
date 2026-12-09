@@ -1,12 +1,15 @@
 import { fileURLToPath } from 'node:url';
 
+import { createClaudeClient, redisBudget } from '@degenguard/ai';
 import {
   createPrismaClient,
+  readBoolSetting,
   readFeedSources,
   readNumberSetting,
   readTelegramLink,
   unlinkTelegram,
 } from '@degenguard/database';
+import { AI } from '@degenguard/shared';
 import { loadEnv } from '@degenguard/shared/env';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
@@ -16,6 +19,7 @@ import { buildApp, loggerOptions } from './app.js';
 import { outboxTransport, resendTransport, type EmailTransport } from './auth/email.js';
 import { redisKeyValue } from './auth/kv.js';
 import { prismaAuthStore } from './auth/prisma-store.js';
+import { prismaInsightStore } from './ai/prisma-store.js';
 import { prismaPositionStore } from './positions/prisma-store.js';
 import { prismaWatchStore } from './watch/prisma-store.js';
 import { prismaAlertStore } from './alerts/prisma-store.js';
@@ -50,6 +54,20 @@ const app = await buildApp({
   isProduction,
   rateLimitRedis: redis,
   alerts: { store: prismaAlertStore(prisma) },
+  ai: {
+    store: prismaInsightStore(prisma),
+    client:
+      env.ANTHROPIC_API_KEY === undefined
+        ? null
+        : createClaudeClient({ apiKey: env.ANTHROPIC_API_KEY }),
+    budget: redisBudget(redis),
+    readLimits: async () => ({
+      enabled: await readBoolSetting(prisma, 'ai.enabled'),
+      userRequestsPerHour: await readNumberSetting(prisma, 'ai.user_requests_per_hour'),
+      guestRequestsPerHour: AI.guestRequestsPerHour,
+      dailyTokenBudget: await readNumberSetting(prisma, 'ai.daily_token_budget'),
+    }),
+  },
   positions: {
     store: prismaPositionStore(prisma),
     enqueueAnalysis: analyze.enqueue,

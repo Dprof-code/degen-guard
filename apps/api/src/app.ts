@@ -18,6 +18,7 @@ import type { Redis } from 'ioredis';
 
 import { requireSameOrigin } from './auth/origin.js';
 import { authenticate } from './auth/session.js';
+import { aiRoutes, type AiDeps } from './routes/ai.js';
 import { alertRoutes, type AlertDeps } from './routes/alerts.js';
 import { discoveryRoutes, type DiscoveryDeps } from './routes/discovery.js';
 import { positionRoutes, type PositionDeps } from './routes/positions.js';
@@ -47,6 +48,7 @@ export type AppOptions = {
   alerts?: AlertDeps;
   replay?: ReplayDeps;
   positions?: PositionDeps;
+  ai?: AiDeps;
   discovery?: DiscoveryDeps;
   /** Needs `auth`: linking a chat requires a signed-in user. */
   telegram?: TelegramDeps;
@@ -125,6 +127,7 @@ export async function buildApp(options: AppOptions) {
         if (options.watch) await scope.register(watchlistRoutes(options.watch));
         if (options.alerts) await scope.register(alertRoutes(options.alerts));
         if (options.positions) await scope.register(positionRoutes(options.positions));
+        if (options.ai) await scope.register(aiRoutes(options.ai));
         if (options.replay) await scope.register(replayRoutes(options.replay));
         if (options.telegram) await scope.register(telegramLinkRoutes(options.telegram));
       },
