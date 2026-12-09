@@ -145,6 +145,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@degenguard/alerts':
+        specifier: workspace:*
+        version: link:../../packages/alerts
       '@degenguard/database':
         specifier: workspace:*
         version: link:../../packages/database
