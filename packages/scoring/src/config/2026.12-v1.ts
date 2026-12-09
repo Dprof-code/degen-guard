@@ -307,6 +307,56 @@ const safety = {
   },
 };
 
+/** §4.3 */
+const exitability = {
+  X1: {
+    name: 'Execution cost',
+    weight: 60,
+    inputs: {
+      lossPct: {
+        weight: 1,
+        pw: [
+          [0.5, 100],
+          [1, 92],
+          [3, 75],
+          [5, 60],
+          [10, 35],
+          [20, 12],
+          [35, 0],
+        ],
+      } satisfies PwInput,
+    },
+  },
+  X2: {
+    name: 'Volume support',
+    weight: 20,
+    inputs: {
+      sizeToHourlySells: {
+        weight: 1,
+        pw: [
+          [0.02, 100],
+          [0.1, 85],
+          [0.5, 50],
+          [1, 25],
+          [3, 0],
+        ],
+      } satisfies PwInput,
+    },
+  },
+  X3: {
+    name: 'Liquidity trend',
+    weight: 20,
+    inputs: { liquidityChange1h: { ...entry.E3.inputs.liquidityChange1h, weight: 1 } },
+  },
+};
+
+/** §4.3 quote methods. */
+const exit = {
+  multipliers: { quote: 1, viaSol: 0.95, ammCpmm: 0.6, ammOther: 0.4 },
+  assumedFeePct: 1,
+  maxLossPct: 3,
+};
+
 /** §5.1 */
 const flags = {
   liquidityCriticalUsd: 5_000,
@@ -369,6 +419,8 @@ export const v1 = {
   } satisfies Labels,
   entry,
   safety,
+  exitability,
+  exit,
   flags,
   caps,
 };
