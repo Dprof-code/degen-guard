@@ -333,3 +333,56 @@ describe('market insights', () => {
     expect(await tokensUsedSince(prisma, new Date(Date.now() + 60_000))).toBe(0);
   });
 });
+
+describe('wallet holdings', () => {
+  it('lists only wallets the user proved, and prices only tokens we know', async () => {
+    const { readVerifiedWallets, readHoldingContext, upsertWalletPosition } =
+      await import('../src/wallet.js');
+    await prisma.authIdentity.create({
+      data: { userId: alice, provider: 'wallet', subject: 'AliceWallet111' },
+    });
+    await prisma.authIdentity.create({
+      data: { userId: alice, provider: 'email', subject: 'a@example.com' },
+    });
+    expect(await readVerifiedWallets(prisma, alice)).toEqual(['AliceWallet111']);
+    expect(await readVerifiedWallets(prisma, bob)).toEqual([]);
+
+    const context = await readHoldingContext(prisma, ['pos-mint', 'bare-mint', 'unknown-mint']);
+    expect(context.get('pos-mint')).toMatchObject({ symbol: 'POS', priceUsd: '0.5' });
+    expect(context.get('bare-mint')).toMatchObject({ priceUsd: null });
+    expect(context.has('unknown-mint')).toBe(false);
+
+    const first = await upsertWalletPosition(prisma, {
+      userId: alice,
+      tokenId,
+      walletPubkey: 'AliceWallet111',
+      quantity: '1000.5',
+      exitSizeUsd: '500.25',
+    });
+    expect(first.created).toBe(true);
+    expect(first.row).toMatchObject({
+      source: 'wallet',
+      walletPubkey: 'AliceWallet111',
+      entryPriceUsd: null,
+    });
+    const again = await upsertWalletPosition(prisma, {
+      userId: alice,
+      tokenId,
+      walletPubkey: 'AliceWallet111',
+      quantity: '2000',
+      exitSizeUsd: '1000',
+    });
+    expect(again.created).toBe(false);
+    expect(again.row.id).toBe(first.row.id);
+    expect(again.row.quantity.toString()).toBe('2000');
+    // A different wallet makes a separate position.
+    const other = await upsertWalletPosition(prisma, {
+      userId: alice,
+      tokenId,
+      walletPubkey: 'AliceWallet222',
+      quantity: '1',
+      exitSizeUsd: null,
+    });
+    expect(other.created).toBe(true);
+  });
+});

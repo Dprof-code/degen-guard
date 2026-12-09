@@ -14,3 +14,4 @@ export * from './replay.js';
 export * from './discovery.js';
 export * from './positions.js';
 export * from './ai.js';
+export * from './wallet-holdings.js';

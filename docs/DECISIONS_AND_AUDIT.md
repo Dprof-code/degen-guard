@@ -523,6 +523,16 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-210 | [PROVISIONAL] Each ask is stored in `market_insights` for audit (subject `<mint>#ask`, model, prompt version, evidence hash; refusals and fallbacks as origin `fallback`). Answers are not reused between asks. |
 | D-211 | [PROVISIONAL] `/t/[mint]/ask` redirects guests to sign in, limits the box to 300 characters with a counter, and lists the cited keys as plain names; unknown keys appear as written. |
 
+### 5.38 Task 5.4: wallet holdings import
+
+| ID | Decision |
+| --- | --- |
+| D-212 | [PROVISIONAL] **Deviation from FR-WATCH-06 ("priced via CoinGecko where available").** Holdings are priced only from prices DegenGuard already stores (deepest-pool snapshot of tokens it has analyzed); any other token is shown "Not priced" with a null value. Reason: a wallet can hold thousands of tokens (two live test wallets held 3,150 and 4,244), and a CoinGecko call per page view would spend Analyst credits outside the credit governor. A batched, governed price call can be added later; the owner may want to decide. |
+| D-213 | [PROVISIONAL] A wallet counts as verified only when the user has an auth identity of provider `wallet` for it (made by a signature at sign-in or when linking). `GET /wallet/holdings` reads all of the user's verified wallets, or one with `?publicKey=`; a key that is not theirs is 403 `ERR_WALLET_NOT_VERIFIED`. A wallet whose chain read fails is returned as `unavailable: true` with no holdings: unknown is not empty. With no `SOLANA_RPC_URL` the route answers 503 `ERR_PROVIDER_UNAVAILABLE`. At most the 100 most valuable tokens are listed (`total` says how many there are). |
+| D-214 | [PROVISIONAL] `POST /wallet/holdings/import` takes up to 10 mints, re-reads the amounts from the chain (the request never supplies a quantity), analyzes tokens DegenGuard has not seen (side by side, up to 15 s each), and creates `source=wallet` positions with `entry_price=null`. Importing again updates the quantity of the open position for that wallet and token. New positions count toward the 50-position limit. The response is 201 `{ positions, skipped: [{ mint, reason }] }` with reasons `not_held`, `not_supported`, `unavailable`, `limit`: an extension of the TDD's "positions created". |
+| D-215 | **Verified 9 Dec 2026 against a live RPC:** `getTokenAccountsByOwner` with `programId` and jsonParsed encoding returns `result.value[].account.data.parsed.info.{mint, tokenAmount.{amount, decimals}}`. The client calls it once for the original token program and once for Token-2022 and answers null if either fails, so a partial list never passes for the whole wallet. Amounts of one mint are added up as integers and written as exact decimal text. Timeout 12 s (the same read took 0.8 to 1.6 s for wallets with thousands of accounts). The result is not cached: each page view reads the chain. |
+| D-216 | Not verified: the full flow with a real wallet signature in a browser, and the live `/wallet/holdings` route (both need a signed-in wallet). Frozen accounts are not marked, and spam tokens are only sorted last. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -601,6 +611,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 5.1: added D-194 to D-200. |
 | 2026-12-09 | Task 5.2: added D-201 to D-206. |
 | 2026-12-09 | Task 5.3: added D-207 to D-211. |
+| 2026-12-09 | Task 5.4: added D-212 to D-216. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |

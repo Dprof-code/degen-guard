@@ -510,7 +510,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 5.4 — [Backend+Frontend] Wallet holdings import (FR-WATCH-06, 07)
 
-- **Priority:** P1  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P1  |  **Est. hours:** 2  |  **Status:** ☑ Done
 - **Dependencies:** Task 3.2, Task 4.7
 
 **What to do:** `GET /wallet/holdings` for signature-verified wallets (SPL + Token-2022 token accounts via RPC, priced via CoinGecko where possible), `POST /wallet/holdings/import` → positions with `entry_price=null`. `/wallet` page with NoKeysNotice.
