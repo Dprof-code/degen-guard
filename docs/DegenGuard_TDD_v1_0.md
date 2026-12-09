@@ -612,11 +612,11 @@ Errors: 422 `ERR_VALIDATION` (per-type params), 409 `ERR_LIMIT_REACHED` (100 ale
 | --- | --- | --- | --- | --- |
 | GET | /alerts?mint=&status= | USER | FR-ALERT-06 | Definitions with last evaluation state. |
 | GET/PATCH/DELETE | /alerts/{id} | USER | FR-ALERT-06 | PATCH can pause/resume or change params (resets armed, epoch++). |
-| GET | /alerts/events?state=&severity=&cursor= | USER | FR-ALERT-10 | Event list. |
+| GET | /alerts/events?state=&severity=&cursor=&limit= | USER | FR-ALERT-10 | `{ data: [event], nextCursor }`, newest first. |
 | GET | /alerts/events/{id} | USER | FR-ALERT-11 | Full evidence, deliveries, AI explanation if ready. |
-| POST | /alerts/events/{id}/ack | USER | FR-ALERT-10 | → ACKNOWLEDGED. |
+| POST | /alerts/events/{id}/ack | USER | FR-ALERT-10 | `{ event }`; OPEN → ACKNOWLEDGED, other states unchanged. |
 | GET | /notifications?since= | USER | FR-COMM-01 | `{ data: [...], unread: n, serverTime }` |
-| POST | /notifications/read | USER | FR-COMM-01 | `{ ids?: [], all?: true }` |
+| POST | /notifications/read | USER | FR-COMM-01 | `{ ids: [...] }` or `{ all: true }` → `{ updated: n }` |
 
 ## 6.9 Telegram Endpoints
 
