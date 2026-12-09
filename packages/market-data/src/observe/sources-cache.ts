@@ -61,5 +61,5 @@ export function parseSources(text: string | null): Sources | null {
     mintSecurity: mintSecurity as Sources['mintSecurity'],
     exit: raw['exit'] as Sources['exit'],
     liquidityHistory: raw['liquidityHistory'] as Sources['liquidityHistory'],
-  } as Sources;
+  };
 }
