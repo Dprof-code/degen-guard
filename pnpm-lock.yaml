@@ -47,6 +47,9 @@ importers:
       '@degenguard/market-data':
         specifier: workspace:*
         version: link:../../packages/market-data
+      '@degenguard/risk-engine':
+        specifier: workspace:*
+        version: link:../../packages/risk-engine
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../../packages/shared

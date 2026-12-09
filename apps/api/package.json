@@ -9,6 +9,7 @@
   "dependencies": {
     "@degenguard/database": "workspace:*",
     "@degenguard/market-data": "workspace:*",
+    "@degenguard/risk-engine": "workspace:*",
     "@degenguard/shared": "workspace:*",
     "@degenguard/solana": "workspace:*",
     "@degenguard/validation": "workspace:*",

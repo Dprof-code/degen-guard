@@ -38,3 +38,19 @@ export const DISCOVERY = {
   /** Published when confidence is at least this (FR-DISC-03). */
   publishMinConfidence: 'medium',
 } as const;
+
+/** Feed tabs and the trade-off label (PRD §7.2). Provisional (D-176). */
+export const FEED = {
+  /** Momentum tab: Entry at or above this. Also what "strong momentum" means. */
+  momentumMinEntry: 65,
+  /** Entry this strong with Safety under this shows "Strong momentum · Caution". */
+  cautionSafetyBelow: 65,
+  /** Entry this strong with Safety under this shows "Strong momentum · High risk". */
+  highRiskSafetyBelow: 45,
+  emergingMaxPoolAgeHours: 72,
+  liquidityGrowthMinPct: 20,
+  establishedMinPoolAgeHours: 30 * 24,
+  establishedMinLiquidityUsd: 1_000_000,
+  /** The feed is as fresh as the tier 3 refresh and the sweeps. */
+  updatedEvery: '10 min',
+} as const;

@@ -462,6 +462,21 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-174 | Live check (9 Dec, hackathon key): after the three sweeps ran twice, 81 candidates for 81 distinct tokens, 37 analyzed and published, 44 rejected (all for pool age or low figures), 37 of 200 daily slots used, and tier 3 full at 30. The second round of sweeps added 21 new tokens and no duplicates. The worker was returned to replay mode afterwards so tier 3 stops spending credits. |
 | D-175 | Not done in this task: the feed, screener and ledger queries do not exist yet, so the test that they exclude simulated rows (D-163) still waits for Task 4.6. Discovery candidates are never simulated, and replayed tokens never get a candidate. |
 
+### 5.33 Decided during Task 4.6 **[PROVISIONAL]**
+
+| ID | Decision |
+| --- | --- |
+| D-176 | Feed constants, provisional, in `packages/shared/src/discovery.ts` (`FEED`): Momentum tab = Entry ≥ 65; Emerging = pool < 72 h; Liquidity growth = liquidity up ≥ 20 % over the last 6 h; Established = pool > 30 days and liquidity > $1M. |
+| D-177 | Trade-off label (PRD §7.2): with Entry ≥ 65, Safety < 45 shows "Strong momentum · High risk" and Safety 45 to 64 shows "Strong momentum · Caution" (the TDD example). Either score missing gives no label. Such a row has `topPick: false`. |
+| D-178 | "Never ranked as a top pick": when sorting by Entry (the default, and the only sort of the Momentum tab), every token with a trade-off label ranks after every token without one, and keeps Entry order among themselves. When the reader picks another sort, that sort is respected and `topPick` still says false. This is stricter than the plan's Safety < 45 (it also covers 45 to 64), so a Caution token is not a top pick either. |
+| D-179 | `hideCritical=true` is the default. A token is critical when any flag on its latest scores has severity `critical` (severity from the flag catalogue, now exported from risk-engine). The row carries the most severe flag with its plain-language message; with `hideCritical=false` the web page shows a red "Critical risk found" box on the row. |
+| D-180 | Liquidity change and 6 h drawdown come from the token's snapshots of the last 6 h (sum of its top pools) and are reported only when the history spans at least 1 hour; a single snapshot gives null. Volume growth = last 6 h volume per hour ÷ last 24 h volume per hour − 1, from the latest primary-pool snapshot; null when either is missing or the day had none. |
+| D-181 | A filter on a figure that is missing never passes: missing is not zero. This holds for every minimum, the pool age range, drawdown and `volumeTrend=positive`. Missing values sort last. |
+| D-182 | Pagination: sorted in memory over the published set (a few hundred at most). The cursor is opaque (`{ mint, index }`): the next page starts after the row it names, wherever that row has moved; a cursor that is not ours is ignored and the list starts at the top. The read is reused for 30 s. Feed and screener answer guests and signed-in users alike; `limit` is 1 to 50 (default 20). |
+| D-183 | Exclusion of simulated data (D-163): the feed reader filters the token, the candidate and every score and snapshot with `is_simulated = false`, and a real-database test proves a simulated token, candidate or score never appears. Discovery candidates are never simulated. A ledger query still does not exist; it must apply the same rule when added. |
+| D-184 | Not done in this task: saved presets (FR-DISC-07, P1), preset notifications (FR-DISC-08, P2), `GET /discovery/insights` and the landing-page `FeedPreview`. |
+| D-185 | Live check (9 Dec): of 37 published tokens, the feed hid 10 critical ones by default and showed all 37 with `hideCritical=false`. None of the live tokens carried a trade-off label: a critical flag already caps Entry at 44 (OV-1), and no non-critical token had Entry ≥ 65 with Safety < 65. That label is covered by tests, not by live data. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -535,6 +550,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 3.8: added D-114 to D-124. |
 | 2026-12-09 | Task 4.1: added D-125 to D-137. |
 | 2026-12-09 | Task 4.2: added D-138 to D-145. |
+| 2026-12-09 | Task 4.6: added D-176 to D-185. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |

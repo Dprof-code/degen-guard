@@ -34,3 +34,13 @@ export function relativeTime(iso: string, now: number): string {
   if (hours < 48) return `${String(hours)} h ago`;
   return `${String(Math.round(hours / 24))} days ago`;
 }
+
+/** "4 h", "2 days", "3 months", or a dash when the age is unknown. */
+export function formatAge(hours: number | null): string {
+  if (hours === null) return '—';
+  if (hours < 1) return 'under 1 h';
+  if (hours < 48) return `${String(Math.floor(hours))} h`;
+  const days = Math.floor(hours / 24);
+  if (days < 90) return `${String(days)} days`;
+  return `${String(Math.floor(days / 30))} months`;
+}
