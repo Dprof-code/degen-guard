@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
+import { NotificationBell } from '@/components/alerts/notification-bell';
 import { signOut } from '@/lib/auth-api';
 import { ME_KEY, useMe } from './use-me';
 
@@ -39,6 +40,7 @@ export function AccountMenu() {
       <Link href="/watchlist" className="text-accent underline">
         Watchlist
       </Link>
+      <NotificationBell />
       <Link href="/settings" className="text-accent underline">
         Settings
       </Link>
