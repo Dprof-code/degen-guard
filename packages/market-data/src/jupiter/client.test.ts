@@ -60,7 +60,7 @@ describe('Jupiter sell quote', () => {
     expect(requests[0]?.init).toMatchObject({ headers: { 'x-api-key': KEY }, redirect: 'error' });
   });
 
-  it.each(['TOKEN_NOT_TRADABLE', 'NO_ROUTES_FOUND'])(
+  it.each(['TOKEN_NOT_TRADABLE', 'NO_ROUTES_FOUND', 'ROUTE_PLAN_DOES_NOT_CONSUME_ALL_THE_AMOUNT'])(
     'returns null for %s without logging a fault',
     async (errorCode) => {
       const { client, failures } = setup(answer({ errorCode }, 400));

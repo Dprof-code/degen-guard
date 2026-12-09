@@ -32,7 +32,13 @@ const ENDPOINT = '/swap/v1/quote';
 // Quotes are never executed, so a wide tolerance avoids refusals on thin pools.
 const SLIPPAGE_BPS = 5000;
 // These answers mean "this cannot be sold right now", not that Jupiter failed.
-const NO_ROUTE = new Set(['TOKEN_NOT_TRADABLE', 'NO_ROUTES_FOUND', 'COULD_NOT_FIND_ANY_ROUTE']);
+const NO_ROUTE = new Set([
+  'TOKEN_NOT_TRADABLE',
+  'NO_ROUTES_FOUND',
+  'COULD_NOT_FIND_ANY_ROUTE',
+  // Part of the amount cannot be sold: a quote for less would understate the loss.
+  'ROUTE_PLAN_DOES_NOT_CONSUME_ALL_THE_AMOUNT',
+]);
 
 function pauseMs(headers: Headers, now: number): number {
   const retryAfter = Number(headers.get('retry-after'));
