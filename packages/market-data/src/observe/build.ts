@@ -14,7 +14,7 @@ import { Decimal } from 'decimal.js';
 import type { z } from 'zod';
 
 import { resolveAuthority } from '../authority.js';
-import type { SellQuote } from '../jupiter/client.js';
+import type { ExitEstimate } from '../jupiter/exit-quotes.js';
 import { amount, createObserver, FRESHNESS_S, sum, toDecimal, toNumber } from './observed.js';
 import { dexType, idAddress, selectPrimaryPool, topPools, USDC_MINT } from './primary-pool.js';
 
@@ -31,12 +31,11 @@ export type Sources = {
   topHolders: Fetched<z.output<typeof cgTopHoldersResponse>>;
   holdersChart: Fetched<z.output<typeof cgHoldersChartResponse>>;
   mintSecurity: MintSecurity | null;
-  exit: { sizeUsd: string; quote: SellQuote | null };
+  exit: { sizeUsd: string; estimate: ExitEstimate | null; maxSizeUsd: string | null };
   /** Our own earlier liquidity totals, oldest first. */
   liquidityHistory: { at: string; liquidityUsd: string }[];
 };
 
-const USDC_DECIMALS = 6;
 const CANDLE_COUNT = 36;
 
 const parseDate = (value: string | null | undefined) => {
@@ -155,19 +154,20 @@ export function buildObservationSet(
       .slice(-CANDLE_COUNT) ?? null;
 
   const exitQuote = ((): TokenObservationSet['exitQuote'] => {
-    const { quote, sizeUsd } = sources.exit;
+    const { estimate, sizeUsd, maxSizeUsd } = sources.exit;
     if (mint === USDC_MINT) return missing('jupiter', 'Quotes are priced in this token');
-    if (!quote) return missing('jupiter', 'No quote available');
-    const out = new Decimal(quote.outAmount).dividedBy(10 ** USDC_DECIMALS);
-    const lossPct = new Decimal(1).minus(out.dividedBy(sizeUsd)).times(100);
+    if (!estimate) return missing('jupiter', 'No quote available');
+    // The loss of the quoted bucket, applied to the size that was asked about.
+    const out = new Decimal(sizeUsd).times(new Decimal(1).minus(estimate.lossPct / 100));
     return observe(
       {
         sizeUsd,
         outUsd: out.toFixed(2),
-        lossPct: lossPct.toDecimalPlaces(4).toNumber(),
-        method: 'jupiter_quote' as const,
+        lossPct: estimate.lossPct,
+        method: estimate.method,
+        maxSizeForLossPct3: maxSizeUsd,
       },
-      { source: 'jupiter', at: quote.observedAt, freshForS: FRESHNESS_S.exitQuote },
+      { source: 'jupiter', at: new Date(estimate.observedAt), freshForS: FRESHNESS_S.exitQuote },
     );
   })();
 

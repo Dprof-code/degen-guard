@@ -94,6 +94,7 @@ export function observations(changes: Partial<TokenObservationSet> = {}): TokenO
       outUsd: '498',
       lossPct: 0.4,
       method: 'jupiter_quote',
+      maxSizeForLossPct3: '10000',
     }),
     primaryPoolDexType: observed('clmm'),
     primaryPoolFeePct: observed('0.3'),

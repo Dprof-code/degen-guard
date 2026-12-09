@@ -4,6 +4,7 @@ import type { Redis } from 'ioredis';
 
 import { systemClock } from './clock.js';
 import { createJupiterClient, type JupiterClientOptions } from './jupiter/client.js';
+import { createExitQuotes } from './jupiter/exit-quotes.js';
 import { logProviderError } from './persistence.js';
 import { createRedisTokenBucket } from './redis-token-bucket.js';
 import { createRateLimiter } from './token-bucket.js';
@@ -34,6 +35,20 @@ export function createLiveJupiter(
     timeoutMs: options.timeoutMs,
     limiter: limiter(options, 'jupiter', JUPITER_RATE),
     logError: logProviderError(options.prisma),
+  });
+}
+
+/** Jupiter quotes cached in Redis, so every process shares them for a minute. */
+export function createLiveExitQuotes(
+  options: Parameters<typeof createLiveJupiter>[0] & Pick<Shared, 'redis' | 'namespace'>,
+) {
+  const prefix = `${options.namespace ?? 'degenguard'}:quote:`;
+  return createExitQuotes({
+    jupiter: createLiveJupiter(options),
+    store: {
+      read: (key) => options.redis.get(prefix + key),
+      write: (key, value, ttlMs) => options.redis.set(prefix + key, value, 'PX', ttlMs),
+    },
   });
 }
 

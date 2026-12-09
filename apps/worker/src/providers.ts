@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@degenguard/database';
 import {
   createLiveCoinGecko,
-  createLiveJupiter,
+  createLiveExitQuotes,
   createLiveSolanaRpc,
   type Providers,
 } from '@degenguard/market-data';
@@ -32,8 +32,8 @@ export async function createProviders(
     solana: env.SOLANA_RPC_URL
       ? createLiveSolanaRpc({ url: env.SOLANA_RPC_URL, redis, prisma })
       : null,
-    jupiter: env.JUPITER_API_KEY
-      ? createLiveJupiter({
+    exitQuotes: env.JUPITER_API_KEY
+      ? createLiveExitQuotes({
           baseUrl: env.JUPITER_BASE_URL,
           apiKey: env.JUPITER_API_KEY,
           redis,

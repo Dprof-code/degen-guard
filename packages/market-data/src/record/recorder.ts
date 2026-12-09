@@ -1,7 +1,17 @@
-import { EXIT_SIZE_BUCKETS_USD } from '../jupiter/quote-cache.js';
-import { sellAmount, type Providers } from '../observe/collect.js';
+import type { SolanaRpc } from '@degenguard/solana';
+
+import type { CoinGeckoClient } from '../coingecko/client.js';
+import type { JupiterClient } from '../jupiter/client.js';
+import { sellAmount } from '../jupiter/exit-quotes.js';
+import { EXIT_SIZE_BUCKETS_USD } from '../jupiter/size-buckets.js';
 import { selectPrimaryPool, topPools, USDC_MINT } from '../observe/primary-pool.js';
 import { recordingTicks, type RecordTask } from './schedule.js';
+
+export type RecorderProviders = {
+  coinGecko: CoinGeckoClient;
+  solana: SolanaRpc | null;
+  jupiter: JupiterClient | null;
+};
 
 export type RecordedToken =
   | {
@@ -28,7 +38,7 @@ const systemRecorderClock: RecorderClock = {
  * saving the responses is the job of the `fetch` the providers were built with.
  */
 export async function recordToken(
-  providers: Providers,
+  providers: RecorderProviders,
   request: { mint: string; minutes: number },
   clock: RecorderClock = systemRecorderClock,
 ): Promise<RecordedToken> {

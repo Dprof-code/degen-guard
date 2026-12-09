@@ -1,19 +1,17 @@
 import type { TokenObservationSet } from '@degenguard/shared';
 import type { SolanaRpc } from '@degenguard/solana';
 import type { CgPool } from '@degenguard/validation';
-import { Decimal } from 'decimal.js';
 
 import type { CoinGeckoClient, ProviderResult } from '../coingecko/client.js';
-import type { JupiterClient } from '../jupiter/client.js';
+import { type ExitQuotes } from '../jupiter/exit-quotes.js';
 import { buildObservationSet, type Fetched, type Sources } from './build.js';
-import { toDecimal } from './observed.js';
-import { selectPrimaryPool, USDC_MINT } from './primary-pool.js';
+import { selectPrimaryPool } from './primary-pool.js';
 
 export type Providers = {
   coinGecko: CoinGeckoClient;
   /** null when no key is configured: those inputs are then missing. */
   solana: SolanaRpc | null;
-  jupiter: JupiterClient | null;
+  exitQuotes: ExitQuotes | null;
 };
 
 export type SourceRef = { provider: string; endpoint: string; observedAt: string };
@@ -34,24 +32,12 @@ const fetched = <T, U = T>(
   pick: (data: T) => U = (data) => data as unknown as U,
 ): Fetched<U> => (result.ok ? { data: pick(result.data), at: result.observedAt } : null);
 
-/** Base units worth `sizeUsd` at the pool price, or null when that cannot be computed. */
-export function sellAmount(
-  sizeUsd: string,
-  priceUsd: string | null,
-  decimals: number | null,
-): bigint | null {
-  const price = toDecimal(priceUsd);
-  if (!price?.greaterThan(0) || decimals === null) return null;
-  const units = new Decimal(sizeUsd).dividedBy(price).times(new Decimal(10).pow(decimals));
-  return BigInt(units.floor().toFixed());
-}
-
 export async function collectObservations(
   providers: Providers,
   request: CollectRequest,
   now: () => Date = () => new Date(),
 ): Promise<Collected> {
-  const { coinGecko, solana, jupiter } = providers;
+  const { coinGecko, solana, exitQuotes } = providers;
   const { mint, positionSizeUsd } = request;
 
   // Pools come first: without one the token is not supported and nothing else is worth fetching.
@@ -66,17 +52,18 @@ export async function collectObservations(
 
   const tokenRequest = coinGecko.token(mint);
   const rpcRequest = solana?.getMintSecurity(mint) ?? Promise.resolve(null);
-  const quoteRequest = Promise.all([tokenRequest, rpcRequest]).then(([token, rpc]) => {
-    const units = sellAmount(
-      positionSizeUsd,
-      primary.pool.attributes.base_token_price_usd,
-      rpc?.decimals ?? (token.ok ? token.data.data.attributes.decimals : null),
-    );
-    if (!jupiter || units === null || mint === USDC_MINT) return null;
-    return jupiter.sellQuote(mint, USDC_MINT, units);
+  const quoteRequest = Promise.all([tokenRequest, rpcRequest]).then(async ([token, rpc]) => {
+    const target = {
+      mint,
+      priceUsd: primary.pool.attributes.base_token_price_usd ?? null,
+      decimals: rpc?.decimals ?? (token.ok ? (token.data.data.attributes.decimals ?? null) : null),
+    };
+    if (!exitQuotes) return { estimate: null, maxSizeUsd: null };
+    const estimate = await exitQuotes.estimate(target, positionSizeUsd);
+    return { estimate, maxSizeUsd: estimate ? await exitQuotes.maxSizeUsd(target) : null };
   });
 
-  const [token, mintSecurity, quote, info, detail, candles, trades, topHolders, holdersChart] =
+  const [token, mintSecurity, exit, info, detail, candles, trades, topHolders, holdersChart] =
     await Promise.all([
       tokenRequest,
       rpcRequest,
@@ -99,7 +86,7 @@ export async function collectObservations(
     topHolders: fetched(topHolders),
     holdersChart: fetched(holdersChart),
     mintSecurity,
-    exit: { sizeUsd: positionSizeUsd, quote },
+    exit: { sizeUsd: positionSizeUsd, ...exit },
     liquidityHistory: request.liquidityHistory,
   };
 
@@ -123,7 +110,7 @@ export async function collectObservations(
       ...used('coingecko', 'top_holders', sources.topHolders?.at),
       ...used('coingecko', 'holders_chart', sources.holdersChart?.at),
       ...used('solana_rpc', 'getAccountInfo', mintSecurity?.observedAt),
-      ...used('jupiter', 'quote', quote?.observedAt),
+      ...used('jupiter', 'quote', exit.estimate ? new Date(exit.estimate.observedAt) : undefined),
     ],
   };
 }

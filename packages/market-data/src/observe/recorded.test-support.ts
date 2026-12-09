@@ -58,16 +58,13 @@ export function recordedSources(overrides: Partial<Sources> = {}): Sources {
     },
     exit: {
       sizeUsd: '500',
-      quote: {
-        inputMint: MINT,
-        outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
-        inAmount: '2500000000',
-        outAmount: '499000000',
-        priceImpactPct: null,
-        route: [],
-        observedAt: RECORDED_AT,
-        latencyMs: 1,
+      estimate: {
+        bucketUsd: 500,
+        lossPct: 0.2,
+        method: 'jupiter_quote',
+        observedAt: RECORDED_AT.toISOString(),
       },
+      maxSizeUsd: '10000',
     },
     liquidityHistory: [],
     ...overrides,

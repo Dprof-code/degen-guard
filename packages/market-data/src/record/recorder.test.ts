@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Providers } from '../observe/collect.js';
-import { recordToken, type RecorderClock } from './recorder.js';
+import { recordToken, type RecorderClock, type RecorderProviders } from './recorder.js';
 
 const MINT = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
 const SOL = 'So11111111111111111111111111111111111111112';
@@ -41,7 +40,7 @@ function stubs(listing: unknown) {
         return Promise.resolve(null);
       },
     },
-  } as unknown as Providers;
+  } as unknown as RecorderProviders;
   return { providers, calls, sold };
 }
 
@@ -116,7 +115,7 @@ describe('recordToken', () => {
   it('separates an unknown token from a provider failure', async () => {
     const down = stubs({ ok: false, reason: 'network' });
     const unknown = stubs({ ok: false, reason: 'not_found' });
-    const run = (providers: Providers) =>
+    const run = (providers: RecorderProviders) =>
       recordToken(providers, { mint: MINT, minutes: 1 }, testClock().clock);
 
     await expect(run(down.providers)).resolves.toEqual({ outcome: 'unavailable' });

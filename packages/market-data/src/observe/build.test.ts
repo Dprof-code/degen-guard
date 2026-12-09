@@ -51,6 +51,7 @@ describe('observation set from recorded responses', () => {
       outUsd: '499.00',
       lossPct: 0.2,
       method: 'jupiter_quote',
+      maxSizeForLossPct3: '10000',
     });
   });
 
@@ -93,7 +94,7 @@ describe('missing data', () => {
       topHolders: null,
       holdersChart: null,
       mintSecurity: null,
-      exit: { sizeUsd: '500', quote: null },
+      exit: { sizeUsd: '500', estimate: null, maxSizeUsd: null },
     });
 
     const unavailable: (keyof TokenObservationSet)[] = [

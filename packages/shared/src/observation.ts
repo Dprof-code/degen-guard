@@ -56,6 +56,8 @@ export type ExitQuoteObservation = {
   outUsd: string;
   lossPct: number;
   method: ExitMethod;
+  /** USD; "0" when even $100 loses more than 3 %, null when unknown. */
+  maxSizeForLossPct3: string | null;
 };
 
 /** The inputs of SCORING §2.2, plus what identifies the token and its primary pool. */
