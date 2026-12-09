@@ -19,6 +19,7 @@ import type { Redis } from 'ioredis';
 import { requireSameOrigin } from './auth/origin.js';
 import { authenticate } from './auth/session.js';
 import { alertRoutes, type AlertDeps } from './routes/alerts.js';
+import { discoveryRoutes, type DiscoveryDeps } from './routes/discovery.js';
 import { replayRoutes, type ReplayDeps } from './routes/replay.js';
 import { watchlistRoutes, type WatchDeps } from './routes/watchlists.js';
 import {
@@ -44,6 +45,7 @@ export type AppOptions = {
   /** Needs `auth`: every alert and notification route requires a signed-in user. */
   alerts?: AlertDeps;
   replay?: ReplayDeps;
+  discovery?: DiscoveryDeps;
   /** Needs `auth`: linking a chat requires a signed-in user. */
   telegram?: TelegramDeps;
   /** Webhook mode only. Telegram identifies itself with secrets, not a session. */
@@ -101,6 +103,9 @@ export async function buildApp(options: AppOptions) {
   await app.register(systemRoutes(options.system), { prefix: '/api/v1' });
   if (options.tokens) {
     await app.register(tokenRoutes(options.tokens), { prefix: '/api/v1' });
+  }
+  if (options.discovery) {
+    await app.register(discoveryRoutes(options.discovery), { prefix: '/api/v1' });
   }
   if (options.auth) {
     const auth = options.auth;

@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   createPrismaClient,
+  readFeedSources,
   readNumberSetting,
   readTelegramLink,
   unlinkTelegram,
@@ -48,6 +49,7 @@ const app = await buildApp({
   isProduction,
   rateLimitRedis: redis,
   alerts: { store: prismaAlertStore(prisma) },
+  discovery: { readSources: (now) => readFeedSources(prisma, now), now: () => new Date() },
   replay: {
     store: prismaReplayStore(prisma, {
       scenariosDir: fileURLToPath(new URL('../../../fixtures/scenarios/', import.meta.url)),
