@@ -5,6 +5,8 @@ import { assignTiers, type TierCandidate } from './tiers.js';
 
 export type AssignDeps = {
   readWatchers: () => Promise<TokenWatchers[]>;
+  /** Tokens whose discovery candidate is published (FR-DISC-03): tier 3. */
+  readPublished: () => Promise<string[]>;
   readCaps: () => Promise<Record<Tier, number>>;
   write: (
     rows: TierRow[],
@@ -15,16 +17,23 @@ export type AssignDeps = {
 
 /**
  * `assign-tiers`, every minute (MONITORING §4). Watched tokens and tokens with an active
- * alert are tier 2; later tasks add positions, risk events and published discovery tokens.
+ * alert are tier 2 and published discovery tokens are tier 3; later tasks add positions and risk events.
  */
 export async function assignTiersJob(deps: AssignDeps) {
   const watchers = await deps.readWatchers();
-  const candidates: TierCandidate[] = watchers.map((watcher) => ({
-    tokenId: watcher.tokenId,
-    reasons: watcher.reasons,
-    users: watcher.users,
-  }));
-  const assignments = assignTiers(candidates, await deps.readCaps());
+  const candidates = new Map<string, TierCandidate>(
+    watchers.map((watcher) => [
+      watcher.tokenId,
+      { tokenId: watcher.tokenId, reasons: [...watcher.reasons], users: watcher.users },
+    ]),
+  );
+  // A published token that someone also watches keeps its higher tier; the reason is added.
+  for (const tokenId of await deps.readPublished()) {
+    const existing = candidates.get(tokenId) ?? { tokenId, reasons: [], users: 0 };
+    existing.reasons.push('discovery_published');
+    candidates.set(tokenId, existing);
+  }
+  const assignments = assignTiers([...candidates.values()], await deps.readCaps());
   const changes = await deps.write(
     assignments.map(({ tokenId, tier, reasons, capacityLimited }) => ({
       tokenId,

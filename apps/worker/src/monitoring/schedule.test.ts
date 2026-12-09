@@ -14,7 +14,11 @@ function fakeQueues() {
         },
       ),
     }) as unknown as Queue;
-  const queues = { maintenance: queue('maintenance'), 'market-data': queue('market-data') };
+  const queues = {
+    maintenance: queue('maintenance'),
+    'market-data': queue('market-data'),
+    discovery: queue('discovery'),
+  };
   return { queues: queues as never, upserts };
 }
 
@@ -28,8 +32,8 @@ describe('registerSchedulers', () => {
       queue: 'maintenance',
       every: 60_000,
     });
-    // 5 kinds for tier 1, 4 for tier 2 (no trades), 2 for tier 3, plus the two maintenance jobs.
-    expect(ids).toHaveLength(2 + 5 + 4 + 2);
+    // 5 kinds for tier 1, 4 for tier 2 (no trades), 2 for tier 3, three maintenance jobs, three sweeps.
+    expect(ids).toHaveLength(3 + 3 + 5 + 4 + 2);
     expect(upserts.find((u) => u.id === 'expire-alert-events')).toMatchObject({
       queue: 'maintenance',
       every: 600_000,
@@ -56,5 +60,27 @@ describe('registerSchedulers', () => {
     const b = await registerSchedulers(second.queues, intervals);
     expect(b).toEqual(a);
     expect(new Set(a).size).toBe(a.length);
+  });
+});
+
+describe('registerSchedulers discovery', () => {
+  it('sweeps Megafilter and new pools on the setting, trending every 15 minutes', async () => {
+    const { queues, upserts } = fakeQueues();
+    await registerSchedulers(queues, intervals, 20);
+    expect(upserts.find((u) => u.id === 'sweep-megafilter')).toMatchObject({
+      queue: 'discovery',
+      every: 1_200_000,
+    });
+    expect(upserts.find((u) => u.id === 'sweep-new-pools')?.every).toBe(1_200_000);
+    expect(upserts.find((u) => u.id === 'sweep-trending')?.every).toBe(900_000);
+  });
+
+  it('expires candidates every ten minutes on the maintenance queue', async () => {
+    const { queues, upserts } = fakeQueues();
+    await registerSchedulers(queues, intervals);
+    expect(upserts.find((u) => u.id === 'expire-candidates')).toMatchObject({
+      queue: 'maintenance',
+      every: 600_000,
+    });
   });
 });

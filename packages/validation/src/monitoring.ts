@@ -48,3 +48,6 @@ export const stopReplayJobSchema = z.object({ simMint: z.string().startsWith('SI
 
 /** What the admin API queues: the id of a `replay_runs` row, which holds the rest. */
 export const replayRunJobSchema = z.object({ runId: z.uuid() });
+
+/** `screen-candidate` job data: IDs, not payloads. */
+export const screenCandidateJobSchema = z.object({ candidateId: z.uuid() });

@@ -440,7 +440,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.5 — [Worker] Discovery sweeps + screening + lifecycle (FR-DISC-01…04)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done (9 Dec). Live check: 81 candidates for 81 distinct tokens over two sweep rounds, 37 analyzed of a 200 cap.
 - **Dependencies:** Task 3.6
 
 **What to do:** Model discovery_candidates. Megafilter/new/trending sweeps (params from Task 1.6), eligibility screen with reasons, budget-limited analysis, publish rules, 6 h expiry, T3 tiering for published.

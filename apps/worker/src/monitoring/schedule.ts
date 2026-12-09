@@ -1,5 +1,7 @@
 import {
   ALERT_JOBS,
+  DISCOVERY,
+  DISCOVERY_JOBS,
   MONITORING_JOBS,
   RefreshKind,
   schedulerId,
@@ -22,6 +24,8 @@ const PRIORITY: Record<Tier, number> = { 1: 2, 2: 3, 3: 4 };
 export async function registerSchedulers(
   queues: Queues,
   poolIntervalsS: Record<Tier, number>,
+  /** `discovery.megafilter_interval_min`: Megafilter and new pools sweep this often. */
+  discoveryIntervalMin = 10,
 ): Promise<string[]> {
   const ids: string[] = [];
 
@@ -45,6 +49,32 @@ export async function registerSchedulers(
     },
   );
   ids.push(ALERT_JOBS.expireAlertEvents);
+
+  // Candidates failing the filters for six hours expire (FR-DISC-04).
+  await queues.maintenance.upsertJobScheduler(
+    DISCOVERY_JOBS.expireCandidates,
+    { every: 600_000 },
+    {
+      name: DISCOVERY_JOBS.expireCandidates,
+      opts: { priority: 7, attempts: 2, removeOnComplete: true, removeOnFail: 100 },
+    },
+  );
+  ids.push(DISCOVERY_JOBS.expireCandidates);
+
+  // Discovery sweeps (MONITORING §3.3, FR-DISC-01). Priority 5, two attempts (MONITORING §6).
+  const sweeps = [
+    [DISCOVERY_JOBS.sweepMegafilter, discoveryIntervalMin],
+    [DISCOVERY_JOBS.sweepNewPools, discoveryIntervalMin],
+    [DISCOVERY_JOBS.sweepTrending, DISCOVERY.trendingIntervalMin],
+  ] as const;
+  for (const [id, everyMin] of sweeps) {
+    await queues.discovery.upsertJobScheduler(
+      id,
+      { every: everyMin * 60_000 },
+      { name: id, opts: { priority: 5, attempts: 2, removeOnComplete: true, removeOnFail: 100 } },
+    );
+    ids.push(id);
+  }
 
   for (const tier of Tier) {
     for (const kind of RefreshKind) {
