@@ -148,6 +148,7 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | O-2 | Do you have (or will you buy) a **domain**? | Telegram Login Widget needs a domain registered with BotFather; the VPS needs a hostname for TLS (Telegram webhooks require HTTPS). | Web on `*.vercel.app`; API on a free DNS name for the VPS (e.g. a DuckDNS/sslip.io hostname) with Caddy auto-TLS. |
 | O-3 | Which hackathon **track** are you entering? | Affects demo emphasis only. | A consumer-facing track whose lens is "usable by someone new to crypto". |
 | O-4 | **Answered 9 Dec [CONFIRMED]:** the issuer allowlist also covers a Token-2022 permanent delegate. | Without it PYUSD would score Exitability 0. | Listed issuers get `ISSUER_CONTROLS` (info); every other token keeps `PERMANENT_DELEGATE` (critical). Its S1 sub-score for listed issuers is 60, like the authorities **[PROVISIONAL]**. No scoring code exists yet, so the methodology stays `2026.12-v1`. |
+| O-5 | SCORING §6.2 says a token with no liquidity history cannot have Entry confidence `high`, but the §6.2 formula gives it `high`: the missing trend costs only 0.07 of coverage (0.93). Should confidence be capped at `medium` until there is history? | Beginners could read "high confidence" as more certain than a first analysis is. | The formula is applied as written; no extra cap. |
 
 ### 5.3 Decided during Task 1.1 **[PROVISIONAL]**
 
@@ -230,6 +231,13 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-51 | A change over a window compares the current value with the latest snapshot at least one window old and at most two; otherwise it is missing. |
 | D-52 | Liquidity max drawdown (S3) is missing until the 6 h history spans at least 1 h, so a few seconds of snapshots cannot score as stable. |
 
+### 5.12 Decided during Task 2.2 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-53 | The stale share in §6.2 is measured over the inputs used, each counted by its weight in the score. Coverage and confidence are rounded to 4 decimals before the 0.50 and label thresholds. |
+| D-54 | A computed sub-indicator is `stale` if any observation behind it is stale, takes their oldest `observedAt`, and has source `derived` when they differ. Holder growth compares the latest point of the holder series with the point 24 h earlier, never with `holderCount`. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -297,6 +305,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 2.2: added D-53, D-54 and O-5. |
 | 2026-12-09 | Task 2.1: added D-49 to D-52. |
 | 2026-12-09 | Task 1.9: added D-47 and D-48. |
 | 2026-12-09 | Task 1.8: added D-41 to D-46. |
