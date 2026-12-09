@@ -83,6 +83,8 @@ Governor state is exposed at `GET /api/v1/system/status` and shown on an admin p
 
 These numbers are recomputed by `scripts/budget.ts` from the live config so the doc and code cannot drift.
 
+**Measured by `pnpm budget` (Task 3.6, 2026-12-09), caps 10 / 40 / 30, 2.5 pools per token:** tier 1 = 10,080 calls/day, tier 2 = 4,640, tier 3 = 528 (monitoring 15,248), discovery and screening = 1,030. **Total 16,278 calls/day, 109 % of the 15,000 budget at full caps.** The table above undercounts because a token's liquidity and volume sum its deepest pools (SCORING §2.2), so every refresh must fetch each token's pools, and token info and holders cost two calls each. Below full caps the total fits (for example 5 / 20 / 15 tokens is well under budget). At full caps the credit governor (§3.2) slows tiers 3 and 2 before the limit is reached. Tier 1 is never slowed.
+
 ---
 
 ## 4. Monitoring tiers
