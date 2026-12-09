@@ -31,6 +31,8 @@ export const scoreResultSchema = z.object({
   value: score.int().nullable(),
   status: z.enum(ScoreStatus),
   label: z.string(),
+  /** The plain sentence of SCORING §8. */
+  summary: z.string().optional(),
   confidence: z.object({ value: fraction, label: confidenceLabelSchema }),
   coverage: fraction,
   factors: z.array(scoreFactorSchema),

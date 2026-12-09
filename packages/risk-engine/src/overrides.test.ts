@@ -83,6 +83,17 @@ describe('applyOverrides', () => {
 });
 
 describe('assessToken', () => {
+  it('puts the gravest warning first in the summary', () => {
+    const risky = assessToken(observations({ mintAuthority: observed('active') }));
+    expect(risky.summary).toBe(
+      `${risky.flags.find((f) => f.severity === 'critical')?.message ?? ''} Entry setup: ${risky.entry.label}.`,
+    );
+    expect(risky.safety.summary).toContain('capped at 24');
+
+    const calm = assessToken(observations());
+    expect(calm.summary).toBe(`${calm.safety.summary ?? ''} Entry setup: ${calm.entry.label}.`);
+  });
+
   it('sets Exitability to 0 for a honeypot and caps it on thin liquidity', () => {
     const trapped = assessToken(observations({ isHoneypot: observed(true) }));
     expect(trapped.exitability).toMatchObject({ value: 0, label: 'May not be sellable' });

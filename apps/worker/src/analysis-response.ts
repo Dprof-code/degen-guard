@@ -32,7 +32,7 @@ export function toAnalysisResponse(
       : [],
   );
   const created = set.poolCreatedAt.value;
-  const { entry, safety, exitability, exit, flags } = assessToken(set, positionSizeUsd);
+  const { entry, safety, exitability, exit, flags, summary } = assessToken(set, positionSizeUsd);
 
   return {
     token: { mint: set.mint, ...set.token, isSimulated: set.isSimulated },
@@ -59,6 +59,7 @@ export function toAnalysisResponse(
     scores: { entry, safety, exitability },
     exit,
     flags,
+    summary,
     references: { gtScore: set.gtScore.value, gtScoreDetails: set.gtScoreDetails.value },
     freshness: {
       oldestInputAgeSeconds: ages.length > 0 ? Math.max(...ages) : null,

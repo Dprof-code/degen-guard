@@ -37,7 +37,7 @@ export const exitabilityResponseSchema = z.object({
   exit: exitSchema.nullable(),
 });
 
-/** TDD §6.5. Thesis and summary join it with the scoring engine. */
+/** TDD §6.5. The thesis joins it with the scoring engine. */
 export const analysisResponseSchema = z.object({
   token: z.object({
     mint: z.string(),
@@ -68,6 +68,7 @@ export const analysisResponseSchema = z.object({
     exitability: scoreResultSchema,
   }),
   exit: exitSchema.nullable(),
+  summary: z.string(),
   flags: z.array(
     z.object({ code: z.enum(FlagCode), severity: z.enum(Severity), message: z.string() }),
   ),

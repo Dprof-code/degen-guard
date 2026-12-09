@@ -310,6 +310,7 @@ type ScoreResult = {
   value: number | null;
   status: 'OK' | 'INSUFFICIENT_DATA';
   label: string;
+  summary?: string;              // the plain sentence of §8
   confidence: { value: number; label: 'high' | 'medium' | 'low' };
   coverage: number;
   factors: Array<{

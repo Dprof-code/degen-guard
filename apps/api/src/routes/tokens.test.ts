@@ -36,6 +36,7 @@ const analysis: AnalysisResponse = {
   scores: { entry: score('entry'), safety: score('safety'), exitability: score('exitability') },
   exit: null,
   flags: [],
+  summary: 'Liquidity looks solid.',
   references: { gtScore: null, gtScoreDetails: null },
   freshness: { oldestInputAgeSeconds: 1, staleInputs: [], updatedEvery: 'on demand' },
   missing: [{ key: 'liquidityUsd', reason: 'Not reported by provider' }],
