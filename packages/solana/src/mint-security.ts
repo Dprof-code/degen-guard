@@ -41,6 +41,7 @@ export type SolanaRpcOptions = {
   limiter: RpcLimiter;
   onFailure?: (failure: RpcFailure) => unknown;
   fetch?: typeof fetch;
+  now?: () => number;
   timeoutMs?: number;
 };
 
@@ -96,6 +97,7 @@ export function parseMintAccount(mint: string, value: unknown, observedAt: Date)
 export function createSolanaRpc(options: SolanaRpcOptions) {
   const send = options.fetch ?? fetch;
   const timeoutMs = options.timeoutMs ?? 4_000;
+  const now = options.now ?? Date.now;
 
   async function fail(failure: RpcFailure): Promise<null> {
     try {
@@ -148,7 +150,7 @@ export function createSolanaRpc(options: SolanaRpcOptions) {
       const { value } = envelope.data.result;
       if (!isMintAccount(value)) return null;
       try {
-        return parseMintAccount(mint, value, new Date());
+        return parseMintAccount(mint, value, new Date(now()));
       } catch {
         return fail({ kind: 'invalid_response', httpStatus });
       }
