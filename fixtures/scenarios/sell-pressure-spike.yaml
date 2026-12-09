@@ -5,4 +5,7 @@ token_label: SELL-SIM
 speed: 10
 steps:
   - at: "00:16:00"
-    set: { sellShareH1: 0.78, sellerSurge: 3.4, priceChangeH1: -22 }
+    # The rule compares the last hour with the 24-hour hourly average (about 66 sellers on this
+    # recording), so the hour needs about 200 sellers. `sellerSurge` multiplies the hour's own
+    # sellers after the share change (about 29 here): 3.4 gave only 1.5 times the average.
+    set: { sellShareH1: 0.78, sellerSurge: 8, priceChangeH1: -22 }
