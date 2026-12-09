@@ -93,6 +93,8 @@ export const createAlertSchema = z.object({
   cooldownMinutes: z.number().int().min(0).max(10_080).default(30),
   channels: z.array(z.enum(AlertChannel)).min(1).default(['web', 'telegram']),
   minSeverityForTelegram: z.enum(Severity).default('high'),
+  /** Set by the position page's target and stop shortcuts. */
+  positionId: z.uuid().optional(),
 });
 export type CreateAlert = z.infer<typeof createAlertSchema>;
 
@@ -119,6 +121,8 @@ export const alertSchema = z.object({
   channels: z.array(z.enum(AlertChannel)),
   minSeverityForTelegram: z.enum(Severity),
   status: z.enum(['ACTIVE', 'PAUSED', 'FIRED', 'DELETED']),
+  /** The position this alert was made from, if any. */
+  positionId: z.string().nullable(),
   armed: z.boolean(),
   epoch: z.number().int(),
   lastConditionValue: z.string().nullable(),
