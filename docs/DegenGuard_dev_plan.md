@@ -381,7 +381,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.9 — [Frontend] Alerts UI + notification poller
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ◐ Built and checked in tests and a production build; the in-browser 15 s notification check is still to run
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done
 - **Dependencies:** Task 3.8
 
 **What to do:** CreateAlertDrawer on token page (type pickers with plain descriptions; ENTRY_ZONE with optional confirmations). `/alerts` (definitions + events tabs), `/alerts/events/[id]` (evidence before/after chart + table, delivery log placeholder, suggested action). Notification poller in (app) layout (15 s, paused when hidden) with unread badge.
