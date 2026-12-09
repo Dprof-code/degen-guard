@@ -66,6 +66,14 @@ describe('scoreExitability', () => {
     expect(exit?.note).toBeUndefined();
   });
 
+  it('never promises more than the size when the quote beats the pool price', () => {
+    const set = observations({ exitQuote: quoted(-0.5, 'jupiter_quote') });
+    expect(exitDetails(set, '500')).toMatchObject({
+      estimatedLossPct: 0,
+      estimatedReceiveUsd: '500.00',
+    });
+  });
+
   it('lowers confidence slightly for a quote through SOL', () => {
     const { score } = scoreExitability(
       observations({ exitQuote: quoted(1, 'jupiter_quote_via_sol') }),

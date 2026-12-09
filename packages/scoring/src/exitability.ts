@@ -78,8 +78,9 @@ export function exitDetails(set: TokenObservationSet, sizeUsd: string): ExitDeta
   if (quote && quotedAt !== null && new Decimal(quote.sizeUsd).equals(sizeUsd)) {
     return {
       positionSizeUsd: sizeUsd,
-      estimatedLossPct: quote.lossPct,
-      estimatedReceiveUsd: quote.outUsd,
+      // A quote above the (slightly older) pool price is no loss, not a gain to expect.
+      estimatedLossPct: Math.max(0, quote.lossPct),
+      estimatedReceiveUsd: quote.lossPct < 0 ? new Decimal(sizeUsd).toFixed(2) : quote.outUsd,
       maxSizeForLossPct3: quote.maxSizeForLossPct3,
       method: quote.method,
       observedAt: quotedAt,
