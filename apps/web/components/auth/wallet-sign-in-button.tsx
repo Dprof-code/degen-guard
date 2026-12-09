@@ -7,7 +7,7 @@ import { getWalletChallenge, verifyWallet } from '@/lib/auth-api';
 import { installedSolanaWallets, watchWallets, type SolanaWallet } from '@/lib/wallet';
 import { Button } from '../ui/button';
 
-type Props = { link?: boolean; onDone: () => void };
+type Props = { link?: boolean; onDone: (result?: { isNewUser: boolean }) => void };
 
 export function WalletSignInButton({ link = false, onDone }: Props) {
   const [wallets, setWallets] = useState<SolanaWallet[]>([]);
@@ -29,11 +29,12 @@ export function WalletSignInButton({ link = false, onDone }: Props) {
       const account = await wallet.connect();
       const challenge = await getWalletChallenge(account.address);
       const signature = await wallet.signMessage(account, challenge.message);
-      await verifyWallet(
-        { publicKey: account.address, message: challenge.message, signature },
-        link,
+      onDone(
+        await verifyWallet(
+          { publicKey: account.address, message: challenge.message, signature },
+          link,
+        ),
       );
-      onDone();
     } catch (error) {
       setProblem(
         error instanceof ApiError

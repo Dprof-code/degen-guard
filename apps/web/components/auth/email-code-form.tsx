@@ -7,7 +7,7 @@ import { startEmail, verifyEmail } from '@/lib/auth-api';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 
-type Props = { link?: boolean; onDone: () => void };
+type Props = { link?: boolean; onDone: (result?: { isNewUser: boolean }) => void };
 
 export function EmailCodeForm({ link = false, onDone }: Props) {
   const [email, setEmail] = useState('');
@@ -39,8 +39,7 @@ export function EmailCodeForm({ link = false, onDone }: Props) {
   const checkCode = (event: SyntheticEvent) => {
     event.preventDefault();
     void run(async () => {
-      await verifyEmail(email.trim(), code.trim(), link);
-      onDone();
+      onDone(await verifyEmail(email.trim(), code.trim(), link));
     });
   };
 
