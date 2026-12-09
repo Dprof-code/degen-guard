@@ -11,8 +11,9 @@ export function prismaWatchStore(prisma: PrismaClient): WatchStore {
     rows: { id: string; name: string; createdAt: Date; tokens: { tokenId: string }[] }[],
   ): Promise<Watchlist[]> {
     const tokenIds = [...new Set(rows.flatMap((row) => row.tokens.map((t) => t.tokenId)))];
-    const [tokens, scores] = await Promise.all([
+    const [tokens, monitoring, scores] = await Promise.all([
       prisma.token.findMany({ where: { id: { in: tokenIds } } }),
+      prisma.tokenMonitoring.findMany({ where: { tokenId: { in: tokenIds } } }),
       // The newest score of each kind for each token.
       prisma.tokenScore.findMany({
         where: { tokenId: { in: tokenIds }, kind: { in: [...KINDS] } },
@@ -21,6 +22,7 @@ export function prismaWatchStore(prisma: PrismaClient): WatchStore {
       }),
     ]);
     const byId = new Map(tokens.map((token) => [token.id, token]));
+    const tierOf = new Map(monitoring.map((row) => [row.tokenId, row.tier]));
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
@@ -47,7 +49,8 @@ export function prismaWatchStore(prisma: PrismaClient): WatchStore {
             asOf: newest?.toISOString() ?? null,
             isSimulated: token.isSimulated,
             latestFlag: null,
-            tier: null,
+            // Not yet assigned (the assigner runs every minute) or not monitored.
+            tier: tierOf.get(tokenId) ?? null,
           },
         ];
       }),
