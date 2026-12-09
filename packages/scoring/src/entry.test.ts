@@ -61,6 +61,8 @@ describe('scoreEntry', () => {
     expect(factor(result, 'E3')?.coverage).toBe(0.65);
     expect(input(result, 'liquidityChange1h')).toMatchObject({ sub: null, status: 'missing' });
     expect(result.coverage).toBe(0.93);
+    // Coverage alone would say `high`; a first analysis is limited to `medium`.
+    expect(result.confidence).toEqual({ value: 0.79, label: 'medium' });
   });
 
   it('has no value when less than half the inputs are known', () => {

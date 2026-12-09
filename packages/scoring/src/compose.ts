@@ -66,6 +66,12 @@ export const confidenceLabel = (value: number) => {
   return value >= v1.confidence.medium ? 'medium' : 'low';
 };
 
+/** Limits confidence to `medium` (OV-4, and Entry without liquidity history). */
+export function capConfidence(result: ScoreResult): ScoreResult {
+  const value = Math.min(result.confidence.value, v1.confidence.mediumCeiling);
+  return { ...result, confidence: { value, label: confidenceLabel(value) } };
+}
+
 /** Weighted score before any override. Missing inputs are left out, never counted as 0. */
 export function composeScore(
   kind: ScoreKind,

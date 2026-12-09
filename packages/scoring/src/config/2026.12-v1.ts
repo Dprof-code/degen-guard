@@ -186,7 +186,7 @@ export const v1 = {
   version: '2026.12-v1',
   /** Below this a score is null with INSUFFICIENT_DATA (§6.1). */
   minCoverage: 0.5,
-  confidence: { stalePenalty: 0.5, high: 0.8, medium: 0.55 },
+  confidence: { stalePenalty: 0.5, high: 0.8, medium: 0.55, mediumCeiling: 0.79 },
   /** §8, highest band first: [lowest score, labels]. */
   labels: [
     [

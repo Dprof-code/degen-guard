@@ -16,7 +16,7 @@ import {
 import type { Observed, TokenObservationSet } from '@degenguard/shared';
 import type { ScoreResult } from '@degenguard/validation';
 
-import { composeScore, subIndicator, usable, type SubIndicator } from './compose.js';
+import { capConfidence, composeScore, subIndicator, usable, type SubIndicator } from './compose.js';
 import { v1 } from './config/2026.12-v1.js';
 
 const HOUR_MS = 3_600_000;
@@ -80,6 +80,7 @@ export function scoreEntry(set: TokenObservationSet): ScoreResult {
   const dayVolume = amount(volumeUsd.h24);
   const liquidity = amount(liquidityUsd);
   const traders = usable(txns.h6);
+  const liquidityChange = liquidityChange1h(set);
 
   const factor = (
     code: string,
@@ -92,7 +93,7 @@ export function scoreEntry(set: TokenObservationSet): ScoreResult {
     inputs,
   });
 
-  return composeScore(
+  const result = composeScore(
     'entry',
     [
       factor(
@@ -124,7 +125,7 @@ export function scoreEntry(set: TokenObservationSet): ScoreResult {
           'liquidityChange1h',
           E3.inputs.liquidityChange1h,
           [liquidityUsd, set.liquiditySeries],
-          liquidityChange1h(set),
+          liquidityChange,
         ),
         mapped(
           'turnover',
@@ -168,4 +169,6 @@ export function scoreEntry(set: TokenObservationSet): ScoreResult {
     ],
     { asOf: set.asOf },
   );
+  // A first analysis has no trend to confirm the picture, so it is never `high` (O-5).
+  return liquidityChange === null ? capConfidence(result) : result;
 }
