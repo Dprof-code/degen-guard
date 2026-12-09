@@ -540,6 +540,16 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-217 | [PROVISIONAL] The terms, privacy and disclaimer pages are plain-language drafts written by the developer, not reviewed by a lawyer. The owner must review them before launch. They live in `apps/web/lib/legal.ts` and are served at `/legal/{terms,privacy,disclaimer}`. |
 | D-218 | [PROVISIONAL] `/methodology` is built at build time from `v1` in `packages/scoring` (factor weights, input weights, caps, flag thresholds, labels), so it cannot drift. The web app now depends on the pure scoring package. Input names are the config keys made readable; breakpoint tables are not shown. A new methodology version means pointing the page at the new config. |
 
+### 5.40 Task 5.7: admin status and operational settings
+
+| ID | Decision |
+| --- | --- |
+| D-219 | [PROVISIONAL] **Deviation from FR-CFG-02 ("reads cached in Redis 60 s, invalidated on write").** There is no Redis cache. The worker and API read the small `system_settings` table from Postgres each time, so a change is visible at once and nothing can be stale. The cache would only save a cheap query. Adding it later is a change in one reader. |
+| D-220 | [PROVISIONAL] Refresh schedules are registered once at worker start, so changing an interval needed more than a read. The worker now checks the pool-refresh and sweep intervals every 30 s and registers the schedules again (in place, no duplicates) when one changed. **Verified live 9 Dec 2026:** changing `tiers.t2_pool_refresh_s` from 120 to 90 updated the running worker's schedule in 14 s with no restart, and wrote one `audit_events` row (`setting.update` with old, new and reason). Worst case is about 30 s. |
+| D-221 | [PROVISIONAL] Value limits for each setting live in `SETTING_RANGES` in `packages/database/src/admin.ts` (the TDD gives types but no ranges). Only keys in `DEFAULT_SETTINGS` can be changed, and none is a scoring parameter (FR-CFG-04). A bad value is 422 `ERR_VALIDATION` with `fields: [{ field: "value", message }]`; an unknown key is 404; the reason must be at least 5 characters. |
+| D-222 | [PROVISIONAL] Status page sources: credits today from the live Redis counters, provider calls and errors from `api_usage_daily` (copied from Redis hourly, so those can be up to an hour behind), queue depths and failed jobs from BullMQ, last refresh per tier as the newest stored non-simulated pool reading, latency from `alert_events` and `notification_logs` for non-simulated events (source = detected − source observed, processing = created − detected, delivery = first SENT − created). A stage with no samples shows "No data". The page asks again every 15 s. Provider "health" is call, error and rate-limit counts, not a separate probe. |
+| D-223 | [PROVISIONAL] Dead letters are failed BullMQ jobs kept after their last attempt (the newest 100 per queue). Retry puts the job back; discard removes it. Both write an `audit_events` row (`dead_letter.retry`, `dead_letter.discard`). Not verified live: no failed job existed to retry. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -620,6 +630,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 5.3: added D-207 to D-211. |
 | 2026-12-09 | Task 5.4: added D-212 to D-216. |
 | 2026-12-09 | Task 5.6: added D-217 and D-218. |
+| 2026-12-09 | Task 5.7: added D-219 to D-223. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |
