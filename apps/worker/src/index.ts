@@ -402,7 +402,10 @@ const OFFSET_KEY = 'degenguard:telegram:offset';
 const telegramClient =
   env.TELEGRAM_BOT_TOKEN === undefined
     ? null
-    : createTelegramClient({ token: env.TELEGRAM_BOT_TOKEN });
+    : createTelegramClient({
+        token: env.TELEGRAM_BOT_TOKEN,
+        ...(env.TELEGRAM_API_BASE_URL === undefined ? {} : { baseUrl: env.TELEGRAM_API_BASE_URL }),
+      });
 const botDeps: BotDeps | null = telegramClient && {
   appUrl: env.APP_URL,
   now: () => new Date(),
