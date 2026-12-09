@@ -146,3 +146,30 @@ export type AlertChannel = (typeof AlertChannel)[number];
 // PRD §14 / TDD FR-WATCH-01 / FR-ALERT-07: per-user caps for the hackathon build.
 export const USER_LIMITS = { watchlists: 5, tokensPerWatchlist: 50, alerts: 100 } as const;
 export const DEFAULT_WATCHLIST_NAME = 'My watchlist';
+
+// MONITORING §7
+export const RiskRuleCode = [
+  'R_LIQ_DROP_FAST',
+  'R_LIQ_DROP_SLOW',
+  'R_LIQ_FLOOR',
+  'R_SELL_PRESSURE',
+  'R_PRICE_CRASH',
+  'R_LARGE_HOLDER_EXIT',
+  'R_LARGE_SELL',
+  'R_AUTHORITY_CHANGE',
+  'R_NEW_CRITICAL_FLAG',
+  'R_SAFETY_DROP',
+  'R_DATA_STALE',
+] as const;
+export type RiskRuleCode = (typeof RiskRuleCode)[number];
+
+// MONITORING §6 and §7
+export const RISK_JOBS = {
+  evaluateRisk: 'evaluate-risk',
+  confirmRisk: 'confirm-risk',
+  fanoutRiskEvent: 'fanout-risk-event',
+} as const;
+/** The confirmation fetch runs this long after a rule becomes a candidate. */
+export const CONFIRM_DELAY_MS = 20_000;
+/** A risk event resolves after its condition is clear for this many evaluations in a row. */
+export const RESOLVE_AFTER_CLEAR = 2;
