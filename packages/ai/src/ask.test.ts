@@ -70,7 +70,7 @@ describe('ask', () => {
     expect(asked[0]?.user).toContain(QUESTION);
   });
 
-  it('lets the answer repeat the number the user typed, but nothing else made up', async () => {
+  it('lets the answer repeat the number the user typed, but nothing else made up', () => {
     expect(checkAnswer(good, pack(), QUESTION)).toEqual({ ok: true });
     expect(checkAnswer(good, pack()).ok).toBe(false);
     const invented = { ...good, answer: 'A $2,000 sale would lose about 3.1%.' };
