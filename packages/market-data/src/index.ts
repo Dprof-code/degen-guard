@@ -15,3 +15,4 @@ export * from './observe/primary-pool.js';
 export * from './observe/build.js';
 export * from './observe/collect.js';
 export * from './observe/snapshots.js';
+export * from './record/schedule.js';
