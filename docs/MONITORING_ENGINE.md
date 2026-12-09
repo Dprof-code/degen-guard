@@ -280,7 +280,7 @@ token_label: "DEMO-SIM"           # replaces symbol in UI; mint prefixed "SIM-"
 speed: 10                          # 10x clock
 steps:
   - at: "00:06:00"  multiply: { liquidityUsd: 0.55 }      # triggers R_LIQ_DROP_FAST
-  - at: "00:06:30"  set:      { sellShareH1: 0.78, sellerSurge: 3.4, priceChangeH1: -22 }
+  - at: "00:06:30"  set:      { sellShareH1: 0.78, sellerSurge: 8, priceChangeH1: -22 }
   - at: "00:08:00"  multiply: { liquidityUsd: 0.6 }
 ```
 
@@ -329,7 +329,7 @@ Structured JSON logs (pino) with `jobId`, `tokenId`, `userId` (never secrets, ne
 
 ## 17. Acceptance tests (map to handoff §16)
 
-1. Replay `liquidity-drain-demo`: `R_LIQ_DROP_FAST` goes `candidate` → confirmed → `critical`; one Telegram message; Safety capped; Exitability drops; event evidence lists before/after values and snapshot IDs.
+1. Replay `liquidity-drain-demo`: `R_LIQ_DROP_FAST` goes `candidate` → confirmed → `critical`; one Telegram message; Exitability drops (Safety is capped only when a critical flag applies, and the demo's 45 % drop is below the 50 % of `LIQUIDITY_COLLAPSE`, D-231); event evidence lists before/after values and snapshot IDs.
 2. Same scenario run twice → still exactly one event per dedup key.
 3. Price enters a configured `ENTRY_ZONE` with confirmations → one `warning` event; leaving and re-entering within cooldown → no new event; after re-arm and cooldown → new event.
 4. Missing pool data during a threshold window → no alert, armed state unchanged.
