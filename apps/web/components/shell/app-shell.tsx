@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className={
             signedIn
               ? 'mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:pb-10'
-              : 'mx-auto w-full max-w-6xl flex-1 px-4 pb-10 sm:px-6'
+              : 'mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-10 sm:px-6'
           }
         >
           {children}

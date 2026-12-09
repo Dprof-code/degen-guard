@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Settings' };
 
 export default function SettingsPage() {
   return (
-    <div className="max-w-xl py-6">
+    <div className="max-w-xl">
       <h1 className="font-display text-3xl font-bold">Settings</h1>
       <SettingsView />
     </div>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Replay console' };
 
 export default function ReplayPage() {
   return (
-    <div className="max-w-3xl py-6">
+    <div className="max-w-3xl">
       <h1 className="font-display text-3xl font-bold">Replay console</h1>
       <p className="text-muted mt-2">
         Play a recorded token back as a labelled simulation. Everything it makes is marked as

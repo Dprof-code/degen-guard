@@ -109,13 +109,11 @@ export function CreateAlertDrawer({ mint }: { mint: string }) {
       }}
     >
       <Dialog.Trigger asChild>
-        <Button variant="quiet" className="mt-4">
-          Create an alert
-        </Button>
+        <Button variant="quiet">Create an alert</Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/40" />
-        <Dialog.Content className="bg-surface fixed inset-y-0 right-0 flex w-full max-w-md flex-col overflow-y-auto p-5 shadow-xl">
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Content className="bg-surface border-line fixed inset-y-0 right-0 z-50 border-l flex w-full max-w-md flex-col overflow-y-auto p-5 shadow-xl">
           <Dialog.Title className="font-display text-2xl font-bold">Create an alert</Dialog.Title>
           <Dialog.Description className="text-muted mt-1">
             We check this token about every few minutes and tell you here when your condition is

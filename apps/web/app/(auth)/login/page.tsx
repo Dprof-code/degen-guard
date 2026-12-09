@@ -12,7 +12,7 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   return (
-    <section className="max-w-md py-6" aria-labelledby="login-title">
+    <section className="max-w-md" aria-labelledby="login-title">
       <h1 id="login-title" className="font-display text-3xl font-bold">
         Sign in
       </h1>

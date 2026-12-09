@@ -11,7 +11,7 @@ const KINDS: ScoreKind[] = ['entry', 'safety', 'exitability'];
 
 function Hero() {
   return (
-    <section aria-labelledby="hero" className="relative pt-10 pb-12 sm:pt-16">
+    <section aria-labelledby="hero" className="relative pt-4 pb-12 sm:pt-12">
       <div aria-hidden className="grid-backdrop absolute inset-x-0 -top-14 -z-10 h-[28rem]" />
       <p className="text-accent flex items-center gap-2 text-sm font-semibold">
         <Icon name="shield" /> Solana token intelligence

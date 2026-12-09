@@ -64,8 +64,8 @@ export function AddPositionDrawer() {
         <Button>Add a position</Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/40" />
-        <Dialog.Content className="bg-surface fixed inset-y-0 right-0 w-full max-w-sm overflow-y-auto p-5 shadow-xl">
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Content className="bg-surface border-line fixed inset-y-0 right-0 z-50 border-l w-full max-w-sm overflow-y-auto p-5 shadow-xl">
           <Dialog.Title className="font-display text-xl font-bold">Add a position</Dialog.Title>
           <Dialog.Description className="text-muted mt-1 text-sm">
             DegenGuard only watches this token for you. It never trades or holds anything.
