@@ -23,3 +23,4 @@ export const InsightSubjectType = ['token', 'alert_event', 'market'] as const;
 export type InsightSubjectType = (typeof InsightSubjectType)[number];
 
 export const PROMPT_VERSION = { explain: 'explain-v1', ask: 'ask-v1' } as const;
+export const EXPLAIN_ALERT_JOB = 'explain-alert';
