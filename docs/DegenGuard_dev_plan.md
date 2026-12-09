@@ -293,7 +293,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.1 — [Backend] Auth schema, sessions, email code sign-in (FR-AUTH-01, 05, 06, 08, 09)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 1.4
 
 **What to do:** Models: users, auth_identities, sessions, user_settings. Session plugin (opaque token, hashed, cookie `dg_session`, 30-day rolling), Origin check on mutations, `requireUser`/`requireAdmin` guards, ownership helper. Email start/verify with Resend (hashed codes in Redis, attempt limits). `ADMIN_EMAILS` role assignment. `GET /me`, `PATCH /me/settings`, `POST /auth/logout`.
