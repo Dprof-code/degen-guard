@@ -27,6 +27,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     (first?.provider === 'wallet' ? shortAddress(first.subject) : first?.subject) ??
     'Account';
 
+  // The sign-in page is a full-screen layout of its own: no header, sidebar or footer.
+  if (pathname === '/login') return <>{children}</>;
+
   return (
     <div className="min-h-dvh lg:flex">
       {signedIn && <Sidebar admin={admin} />}

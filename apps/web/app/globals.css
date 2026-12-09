@@ -114,6 +114,15 @@ h3 {
   );
 }
 
+/* Art panel on the sign-in page: our brand violet into blue, with a pale glow. */
+.auth-art {
+  background:
+    radial-gradient(60% 45% at 18% 8%, rgb(221 205 255 / 0.9), transparent 70%),
+    radial-gradient(70% 55% at 85% 20%, rgb(120 140 255 / 0.85), transparent 70%),
+    radial-gradient(80% 60% at 20% 55%, rgb(40 90 255 / 0.9), transparent 70%),
+    linear-gradient(160deg, #6a5af0 0%, #1d3fd8 55%, #0a1a6b 100%);
+}
+
 /* A faint grid behind the landing hero: structure, not decoration of data. */
 .grid-backdrop {
   background-image:

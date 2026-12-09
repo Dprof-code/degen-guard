@@ -4,12 +4,18 @@ import { useState, type SyntheticEvent } from 'react';
 
 import { ApiError } from '@/lib/api';
 import { startEmail, verifyEmail } from '@/lib/auth-api';
+import { cn } from '@/lib/cn';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 
-type Props = { link?: boolean; onDone: (result?: { isNewUser: boolean }) => void };
+type Props = {
+  link?: boolean;
+  /** Taller fields and a full-width pill button, for the sign-in page. */
+  wide?: boolean;
+  onDone: (result?: { isNewUser: boolean }) => void;
+};
 
-export function EmailCodeForm({ link = false, onDone }: Props) {
+export function EmailCodeForm({ link = false, wide = false, onDone }: Props) {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -59,7 +65,7 @@ export function EmailCodeForm({ link = false, onDone }: Props) {
             setEmail(event.target.value);
           }}
           readOnly={step === 'code'}
-          className="mt-1"
+          className={cn('mt-1', wide && 'min-h-12 rounded-xl')}
         />
       </div>
       {step === 'code' && (
@@ -79,7 +85,7 @@ export function EmailCodeForm({ link = false, onDone }: Props) {
             onChange={(event) => {
               setCode(event.target.value.replace(/\D/g, ''));
             }}
-            className="mt-1 tracking-widest"
+            className={cn('mt-1 tracking-widest', wide && 'min-h-12 rounded-xl')}
           />
         </div>
       )}
@@ -88,9 +94,10 @@ export function EmailCodeForm({ link = false, onDone }: Props) {
           {problem}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className={cn('flex flex-wrap gap-2', wide && 'flex-col')}>
         <Button
           type="submit"
+          className={cn(wide && 'min-h-12 w-full rounded-full')}
           disabled={busy || email.trim() === '' || (step === 'code' && code.length !== 6)}
         >
           {step === 'email' ? 'Email me a code' : link ? 'Link this email' : 'Sign in'}
@@ -98,6 +105,7 @@ export function EmailCodeForm({ link = false, onDone }: Props) {
         {step === 'code' && (
           <Button
             variant="quiet"
+            className={cn(wide && 'min-h-12 w-full rounded-full')}
             disabled={busy}
             onClick={() => {
               setStep('email');
