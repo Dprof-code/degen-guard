@@ -81,7 +81,7 @@ export function FeedView({ kind }: { kind: 'feed' | 'screener' }) {
             }}
             className={
               controls.tab === tab
-                ? 'border-ink bg-ink min-h-11 rounded-lg border px-3 font-semibold text-white'
+                ? 'border-brand bg-brand min-h-11 rounded-lg border px-3 font-semibold text-white'
                 : 'border-line bg-surface min-h-11 rounded-lg border px-3 font-semibold'
             }
           >
@@ -172,14 +172,14 @@ export function FeedView({ kind }: { kind: 'feed' | 'screener' }) {
         <span>Hide tokens with a critical risk</span>
       </label>
       {!controls.hideCritical && (
-        <p role="status" className="text-critical mt-1 font-semibold">
+        <p role="status" className="text-critical-fg mt-1 font-semibold">
           Tokens with a critical risk are shown below, marked in red.
         </p>
       )}
 
       {query.isPending && <p className="text-muted mt-6">Loading tokens…</p>}
       {query.isError && (
-        <p role="alert" className="text-critical mt-6 font-semibold">
+        <p role="alert" className="text-critical-fg mt-6 font-semibold">
           {failure(query.error)}
         </p>
       )}

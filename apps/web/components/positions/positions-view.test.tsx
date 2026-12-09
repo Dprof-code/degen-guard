@@ -33,7 +33,7 @@ describe('PnlText', () => {
 
   it('marks a loss', () => {
     const out = text(position({ pnl: { usd: '-500.00', pct: -50 } }));
-    expect(out).toContain('text-critical');
+    expect(out).toContain('text-critical-fg');
     expect(out).toContain('-50.0%');
   });
 

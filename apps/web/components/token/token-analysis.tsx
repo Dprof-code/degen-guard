@@ -2,24 +2,81 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { InsightCard } from '@/components/ai/insight-card';
 import { CreateAlertDrawer } from '@/components/alerts/create-alert-drawer';
 import { ScoreCard } from '@/components/score-card';
 import { SimulationBanner } from '@/components/simulation-banner';
-import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Panel, PanelHeader } from '@/components/ui/panel';
+import { ErrorState, Skeleton } from '@/components/ui/states';
 import { WatchButton } from '@/components/watch/watch-button';
 import { analyzeToken, getExitability, isPending } from '@/lib/api';
 import { ERROR_COPY } from '@/lib/errors';
+import { rememberToken } from '@/lib/recent';
 import { waitForAnalysis } from '@/lib/wait';
 import { DataDetails } from './data-details';
 import { ExitEstimate, ExitSizePicker } from './exit-panel';
 import { CriticalBanner, RiskFlags } from './risk-flags';
 import { SetupPanel } from './setup-panel';
-import { TokenHeader } from './token-header';
+import { MarketStrip, TokenHeader } from './token-header';
 
 const DEFAULT_SIZE = '500';
+
+function Loading() {
+  return (
+    <div role="status" className="space-y-4 pt-4">
+      <p className="text-lg">
+        Collecting data from CoinGecko, the Solana network and Jupiter. This usually takes a few
+        seconds.
+      </p>
+      <div aria-hidden className="space-y-4">
+        <Skeleton className="h-16 max-w-md" />
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-16" />
+          ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <Skeleton key={i} className="h-72" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MonitoringPanel({ mint }: { mint: string }) {
+  return (
+    <Panel aria-labelledby="monitor" className="pb-4">
+      <PanelHeader id="monitor" title="Keep an eye on it" />
+      <div className="mt-3 flex flex-col items-stretch gap-2 px-4 sm:px-5">
+        <WatchButton mint={mint} />
+        <CreateAlertDrawer mint={mint} />
+        <Link
+          href="/positions"
+          className="text-accent inline-flex items-center gap-1 pt-1 text-sm font-semibold"
+        >
+          <Icon name="layers" /> Add it as a position
+        </Link>
+        <Link
+          href="/settings"
+          className="text-accent inline-flex items-center gap-1 text-sm font-semibold"
+        >
+          <Icon name="bell" /> Get alerts in Telegram
+        </Link>
+        <Link
+          href={`/t/${mint}/ask`}
+          className="text-accent inline-flex items-center gap-1 text-sm font-semibold"
+        >
+          <Icon name="info" /> Ask a question about this token
+        </Link>
+      </div>
+    </Panel>
+  );
+}
 
 export function TokenAnalysis({ mint }: { mint: string }) {
   const [size, setSize] = useState(DEFAULT_SIZE);
@@ -38,20 +95,22 @@ export function TokenAnalysis({ mint }: { mint: string }) {
     refetchInterval: (query) => (query.state.data && isPending(query.state.data) ? 3000 : false),
   });
 
-  if (analysis.isPending) {
-    return (
-      <p role="status" className="mt-10 text-lg">
-        Collecting data from CoinGecko, the Solana network and Jupiter. This usually takes a few
-        seconds.
-      </p>
-    );
-  }
+  const symbol = analysis.data?.token.symbol ?? null;
+  const loaded = analysis.isSuccess;
+  useEffect(() => {
+    if (loaded) rememberToken({ mint, symbol }, new Date());
+  }, [loaded, mint, symbol]);
+
+  if (analysis.isPending) return <Loading />;
   if (analysis.isError) {
     return (
-      <div role="alert" className="mt-10 space-y-3">
-        <p className="max-w-prose text-lg font-semibold">{analysis.error.message}</p>
-        <Button onClick={() => void analysis.refetch()}>Try again</Button>
-      </div>
+      <ErrorState
+        title="This token could not be checked"
+        onRetry={() => void analysis.refetch()}
+        className="mt-6"
+      >
+        {analysis.error.message}
+      </ErrorState>
     );
   }
 
@@ -64,49 +123,59 @@ export function TokenAnalysis({ mint }: { mint: string }) {
         : null;
 
   return (
-    <>
-      {data.isSimulated && <SimulationBanner />}
+    <div className="space-y-5">
+      {data.isSimulated && (
+        <div className="-mx-4 sm:-mx-6">
+          <SimulationBanner />
+        </div>
+      )}
       <TokenHeader analysis={data} />
-      <WatchButton mint={mint} />
-      <CreateAlertDrawer mint={mint} />
+      <MarketStrip analysis={data} />
       <CriticalBanner flags={data.flags} />
-      <div className="divide-line bg-surface mt-6 divide-y rounded-xl px-4 sm:px-6">
+
+      <div className="grid gap-4 lg:grid-cols-3">
         <ScoreCard score={data.scores.entry} />
         <ScoreCard score={data.scores.safety} />
-        <div>
-          {chosen ? (
-            <ScoreCard score={chosen.exitability}>
-              <ExitEstimate exit={chosen.exit} />
-              <ExitSizePicker size={size} onChange={setSize} />
-            </ScoreCard>
-          ) : (
-            <div className="py-6">
-              <h2 className="text-2xl font-bold">Exitability</h2>
-              <p role={sized.isError ? 'alert' : 'status'} className="mt-2">
-                {sized.isError ? ERROR_COPY.ERR_PROVIDER_UNAVAILABLE : 'Checking that amount…'}
-              </p>
-              <ExitSizePicker size={size} onChange={setSize} />
-            </div>
-          )}
+        {chosen ? (
+          <ScoreCard score={chosen.exitability}>
+            <ExitEstimate exit={chosen.exit} />
+            <ExitSizePicker size={size} onChange={setSize} />
+          </ScoreCard>
+        ) : (
+          <Panel aria-labelledby="exit-pending" className="p-4 sm:p-5">
+            <h2 id="exit-pending" className="text-xl font-bold">
+              Exitability
+            </h2>
+            <p role={sized.isError ? 'alert' : 'status'} className="mt-2">
+              {sized.isError ? ERROR_COPY.ERR_PROVIDER_UNAVAILABLE : 'Checking that amount…'}
+            </p>
+            <ExitSizePicker size={size} onChange={setSize} />
+          </Panel>
+        )}
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <RiskFlags flags={data.flags} missing={data.missing} />
+          <SetupPanel thesis={data.thesis} />
+        </div>
+        <div className="space-y-4">
+          <MonitoringPanel mint={mint} />
+          <InsightCard subject="token" id={mint} />
+          <DataDetails analysis={data} />
         </div>
       </div>
-      <RiskFlags flags={data.flags} />
-      <InsightCard subject="token" id={mint} />
-      <p className="mt-3">
-        <Link href={`/t/${mint}/ask`} className="text-accent underline">
-          Ask a question about this token
-        </Link>
-      </p>
-      <SetupPanel thesis={data.thesis} />
-      <DataDetails analysis={data} />
-      <Button
-        variant="quiet"
-        className="mt-6"
-        disabled={analysis.isFetching}
-        onClick={() => void analysis.refetch()}
-      >
-        {analysis.isFetching ? 'Checking…' : 'Check again'}
-      </Button>
-    </>
+
+      <div>
+        <button
+          type="button"
+          disabled={analysis.isFetching}
+          onClick={() => void analysis.refetch()}
+          className="border-line-strong bg-surface hover:border-accent inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 font-semibold disabled:opacity-60"
+        >
+          {analysis.isFetching ? 'Checking…' : 'Check again'}
+        </button>
+      </div>
+    </div>
   );
 }

@@ -94,7 +94,7 @@ function EventsList() {
   if (events.isPending) return <p className="text-muted">Loading…</p>;
   if (events.isError) {
     return (
-      <p role="alert" className="text-critical font-semibold">
+      <p role="alert" className="text-critical-fg font-semibold">
         We could not load your alerts. Refresh to try again.
       </p>
     );
@@ -175,7 +175,7 @@ function DefinitionsList() {
   if (alerts.isPending) return <p className="text-muted">Loading…</p>;
   if (alerts.isError) {
     return (
-      <p role="alert" className="text-critical font-semibold">
+      <p role="alert" className="text-critical-fg font-semibold">
         We could not load your alerts. Refresh to try again.
       </p>
     );
@@ -192,7 +192,7 @@ function DefinitionsList() {
   return (
     <div>
       {failed && (
-        <p role="alert" className="text-critical mb-3 font-semibold">
+        <p role="alert" className="text-critical-fg mb-3 font-semibold">
           That did not work. Try again.
         </p>
       )}

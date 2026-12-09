@@ -38,12 +38,12 @@ export function WatchButton({ mint }: { mint: string }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: WATCHLISTS_KEY }),
   });
 
-  if (loadingMe) return <div className="mt-4 h-11" aria-hidden />;
+  if (loadingMe) return <div className="h-11" aria-hidden />;
   if (!me) {
     return (
       <Link
         href={`/login?next=${encodeURIComponent(`/t/${mint}`)}`}
-        className="border-line bg-surface hover:border-accent mt-4 inline-flex min-h-11 items-center rounded-lg border px-4 font-semibold"
+        className="border-line bg-surface hover:border-accent inline-flex min-h-11 items-center rounded-lg border px-4 font-semibold"
       >
         Sign in to watch this token
       </Link>
@@ -53,7 +53,7 @@ export function WatchButton({ mint }: { mint: string }) {
   const watching = lists.data?.some((list) => list.tokens.some((t) => t.mint === mint)) ?? false;
   const failed = change.error ?? lists.error;
   return (
-    <div className="mt-4">
+    <div>
       <Button
         variant={watching ? 'quiet' : 'primary'}
         aria-pressed={watching}
@@ -73,7 +73,7 @@ export function WatchButton({ mint }: { mint: string }) {
         </p>
       )}
       {failed && (
-        <p role="alert" className="text-critical mt-2 font-semibold">
+        <p role="alert" className="text-critical-fg mt-2 font-semibold">
           {failed instanceof ApiError ? failed.message : 'Could not update your watchlist.'}
         </p>
       )}

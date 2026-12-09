@@ -51,7 +51,7 @@ export function TelegramLoginWidget({ link = false, onDone }: Props) {
       <p>Telegram tells us your name and ID only. Nothing is posted for you.</p>
       <div ref={holder} />
       {problem && (
-        <p role="alert" className="text-critical font-semibold">
+        <p role="alert" className="text-critical-fg font-semibold">
           {problem}
         </p>
       )}

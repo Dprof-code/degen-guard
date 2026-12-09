@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Discover tokens' };
 
 export default function DiscoverPage() {
   return (
-    <div className="py-6">
+    <div className="">
       <h1 className="font-display text-3xl font-bold">Discover tokens</h1>
       <p className="text-muted mt-2">
         Solana tokens we found and checked. Each shows three separate scores: how the setup looks,

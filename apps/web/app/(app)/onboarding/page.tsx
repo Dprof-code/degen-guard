@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Get started' };
 
 export default function OnboardingPage() {
   return (
-    <div className="max-w-2xl py-6">
+    <div className="max-w-2xl">
       <h1 className="font-display text-3xl font-bold">Get started</h1>
       <p className="text-muted mt-1">
         Three short steps. DegenGuard only watches and warns. It never trades for you or asks for

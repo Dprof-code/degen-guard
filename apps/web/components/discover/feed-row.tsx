@@ -51,7 +51,7 @@ export function FeedRowItem({ row }: { row: FeedRow }) {
           )}
         </h3>
         {row.tradeOff && (
-          <p className="text-high font-semibold">
+          <p className="text-high-fg font-semibold">
             <span aria-hidden>◆ </span>
             {row.tradeOff}
           </p>

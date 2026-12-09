@@ -51,7 +51,7 @@ function Console() {
   return (
     <div className="mt-6 space-y-8">
       {error && (
-        <p role="alert" className="text-critical">
+        <p role="alert" className="text-critical-fg">
           {failure(error)}
         </p>
       )}
@@ -66,7 +66,7 @@ function Console() {
             another.
           </p>
         )}
-        {scenarios.isError && <p className="text-critical mt-2">{failure(scenarios.error)}</p>}
+        {scenarios.isError && <p className="text-critical-fg mt-2">{failure(scenarios.error)}</p>}
         <ul className="mt-3 space-y-4">
           {scenarios.data?.map((scenario) => (
             <ScenarioCard
@@ -165,7 +165,7 @@ export function ScenarioCard({
         </Button>
       </form>
       {start.isError && (
-        <p role="alert" className="text-critical mt-2">
+        <p role="alert" className="text-critical-fg mt-2">
           {failure(start.error)}
         </p>
       )}
@@ -197,7 +197,7 @@ export function RunRow({
             {run.purgedAt && ', data removed'}
           </p>
           {run.simMint && <p className="text-muted text-sm break-all">Token {run.simMint}</p>}
-          {run.error && <p className="text-critical text-sm">{run.error}</p>}
+          {run.error && <p className="text-critical-fg text-sm">{run.error}</p>}
         </div>
         <div className="flex gap-2">
           {playing ? (

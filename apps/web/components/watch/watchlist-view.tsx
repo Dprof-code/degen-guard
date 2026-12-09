@@ -120,7 +120,7 @@ function ListHeader({ list }: { list: Watchlist }) {
         </div>
       )}
       {(rename.error ?? remove.error) && (
-        <p role="alert" className="text-critical w-full font-semibold">
+        <p role="alert" className="text-critical-fg w-full font-semibold">
           {problemText(rename.error ?? remove.error)}
         </p>
       )}
@@ -181,7 +181,7 @@ function TokenRow({ listId, token }: { listId: string; token: Watchlist['tokens'
         {token.isSimulated && <span className="ml-2 text-sm font-semibold">Simulation</span>}
       </div>
       {remove.error && (
-        <p role="alert" className="text-critical mt-1 font-semibold">
+        <p role="alert" className="text-critical-fg mt-1 font-semibold">
           {problemText(remove.error)}
         </p>
       )}
@@ -204,7 +204,7 @@ export function WatchlistView() {
   if (lists.isPending) return <p className="text-muted mt-6">Loading your watchlist…</p>;
   if (lists.isError) {
     return (
-      <p role="alert" className="text-critical mt-6 font-semibold">
+      <p role="alert" className="text-critical-fg mt-6 font-semibold">
         {problemText(lists.error)}
       </p>
     );
@@ -252,7 +252,7 @@ export function WatchlistView() {
           Add watchlist
         </Button>
         {create.error && (
-          <p role="alert" className="text-critical w-full font-semibold">
+          <p role="alert" className="text-critical-fg w-full font-semibold">
             {problemText(create.error)}
           </p>
         )}

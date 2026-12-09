@@ -74,7 +74,7 @@ export function WalletSignInButton({ link = false, onDone }: Props) {
         </ul>
       )}
       {problem && (
-        <p role="alert" className="text-critical font-semibold">
+        <p role="alert" className="text-critical-fg font-semibold">
           {problem}
         </p>
       )}
