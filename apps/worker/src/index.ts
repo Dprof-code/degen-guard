@@ -10,6 +10,11 @@ import {
   linkTelegram,
   readDeliveryContext,
   clearReplayTier,
+  markReplayFailed,
+  markReplayRunning,
+  markReplayStopped,
+  purgeSimulatedToken,
+  readReplayRun,
   readOpenEvents,
   readTelegramLink,
   readTelegramChat,
@@ -98,7 +103,7 @@ import { confirmRisk, refreshTier, type RefreshDeps } from './monitoring/refresh
 import { registerSchedulers } from './monitoring/schedule.js';
 import { scoreToken } from './monitoring/score-token.js';
 import { runEvery } from './every.js';
-import { createTelegramClient } from './telegram/client.js';
+import { createTelegramClient, TelegramApiError } from './telegram/client.js';
 import { handleUpdate, type BotDeps } from './telegram/commands.js';
 import { deliverTelegram, sendDigest, type DeliverDeps } from './telegram/deliver.js';
 import { createRateGate } from './telegram/limiter.js';
@@ -106,7 +111,7 @@ import { createThrottle, type CounterStore } from './telegram/throttle.js';
 import { runPolling } from './telegram/polling.js';
 import { startHeartbeat } from './heartbeat.js';
 import { createProviders } from './providers.js';
-import { startReplay, stopReplay, type ReplayDeps } from './replay/start.js';
+import { startReplayRun, stopReplayRun, type RunDeps } from './replay/start.js';
 import { createQueues } from './queues.js';
 import { evaluateRisk, type EvaluateDeps } from './risk/evaluate.js';
 import { fanoutJobId, fanoutRiskEvent, type FanoutDeps } from './risk/fanout.js';
@@ -400,7 +405,7 @@ const marketWorker = new Worker(
 );
 // Where recordings and scenarios live. A deployment that runs replay needs them beside the code.
 const fixturesDir = fileURLToPath(new URL('../../../fixtures/', import.meta.url));
-const replayDeps: ReplayDeps | null = replay && {
+const replayDeps: RunDeps | null = replay && {
   replay,
   readScenario: (name) => readFile(join(fixturesDir, 'scenarios', `${name}.yaml`), 'utf8'),
   resolveBase: (base) => join(fixturesDir, '..', base),
@@ -410,6 +415,23 @@ const replayDeps: ReplayDeps | null = replay && {
     analyzeToken(analyzeDeps, { mint: simMint, positionSizeUsd: DEFAULT_POSITION_SIZE_USD }),
   setTier: (simMint) => setReplayTier(prisma, simMint, 1, clockNow()),
   clearTier: (simMint) => clearReplayTier(prisma, simMint),
+  purge: (simMint) => purgeSimulatedToken(prisma, simMint),
+  readRun: async (runId) => {
+    const run = await readReplayRun(prisma, runId);
+    return (
+      run && {
+        status: run.status,
+        scenario: run.scenario,
+        speed: run.speed,
+        targetUserId: run.targetUserId,
+        simMint: run.simMint,
+      }
+    );
+  },
+  markRunning: (runId, update) => markReplayRunning(prisma, runId, update),
+  markFailed: (runId, error) => markReplayFailed(prisma, runId, error, new Date()),
+  markStopped: (runId) => markReplayStopped(prisma, runId, new Date()),
+  watch: (userId, simMint) => watchTokenForUser(prisma, userId, simMint),
   now: () => Date.now(),
 };
 
@@ -425,8 +447,8 @@ const maintenanceWorker = new Worker(
       if (!replayDeps) throw new Error('replay is only available with DATA_MODE=replay');
       const result =
         job.name === REPLAY_JOBS.start
-          ? await startReplay(replayDeps, job.data)
-          : await stopReplay(replayDeps, job.data);
+          ? await startReplayRun(replayDeps, job.data)
+          : await stopReplayRun(replayDeps, job.data);
       log.info({ jobId: job.id, name: job.name, ...result }, 'replay run changed');
       return;
     }
@@ -560,7 +582,13 @@ if (telegramClient && botDeps) {
     load: (id) => readDeliveryContext(prisma, id),
     wasDelivered: (id, kind) => wasEventDelivered(prisma, id, kind),
     log: (row) => writeDeliveryLog(prisma, row),
-    send: (chatId, html) => telegramClient.sendMessage(chatId, html, { html: true }),
+    send: (chatId, html) => {
+      // A scenario can take the bot API down for a while; sends then fail like a real 500.
+      if (replay?.telegramDown()) {
+        return Promise.reject(new TelegramApiError('sendMessage', 500, 'simulated outage'));
+      }
+      return telegramClient.sendMessage(chatId, html, { html: true });
+    },
     gate: (chatId) => gate(String(chatId)),
     admit: (userId, critical) => throttle.admit(userId, critical),
     scheduleDigest: async (userId, delayMs) => {

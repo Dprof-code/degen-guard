@@ -14,6 +14,9 @@ export const STEP_KEYS = [
   'volumeH1',
   'sellShareH1',
   'sellerSurge',
+  /** 1 puts an authority on the mint, 0 removes it (recorded onchain data). */
+  'mintAuthorityActive',
+  'freezeAuthorityActive',
 ] as const;
 export type StepKey = (typeof STEP_KEYS)[number];
 
@@ -28,12 +31,33 @@ const offset = z
     return ((h * 60 + m) * 60 + s) * 1000;
   });
 
+/** What can be switched off for a while (D-155). Telegram is the bot's side, not a provider. */
+export const OUTAGE_TARGETS = ['coingecko', 'jupiter', 'solana', 'telegram'] as const;
+export type OutageTarget = (typeof OUTAGE_TARGETS)[number];
+const targets = z.array(z.enum(OUTAGE_TARGETS)).min(1);
+
 const stepSchema = z
-  .object({ at: offset, multiply: values.optional(), set: values.optional() })
+  .object({
+    at: offset,
+    multiply: values.optional(),
+    set: values.optional(),
+    /** Starts failing from this time, until a step lists it under `recover`. */
+    fail: targets.optional(),
+    recover: targets.optional(),
+  })
   .strict()
   .superRefine((step, ctx) => {
-    if (!step.multiply && !step.set) {
-      ctx.addIssue({ code: 'custom', message: 'A step needs multiply or set' });
+    if (!step.multiply && !step.set && !step.fail && !step.recover) {
+      ctx.addIssue({ code: 'custom', message: 'A step needs multiply, set, fail or recover' });
+    }
+    for (const key of ['mintAuthorityActive', 'freezeAuthorityActive'] as const) {
+      const value = step.set?.[key];
+      if (value !== undefined && value !== 0 && value !== 1) {
+        ctx.addIssue({ code: 'custom', message: `${key} is 0 or 1` });
+      }
+      if (step.multiply?.[key] !== undefined) {
+        ctx.addIssue({ code: 'custom', message: `${key} can be set, not multiplied` });
+      }
     }
     for (const [key, factor] of Object.entries(step.multiply ?? {})) {
       if (factor < 0)
@@ -48,6 +72,7 @@ const stepSchema = z
 const scenarioFile = z
   .object({
     name: z.string().min(1),
+    description: z.string().min(1).max(300).optional(),
     base: z.string().min(1),
     token_label: z.string().min(1).max(32).optional(),
     speed: z.number().positive().max(100).default(1),
@@ -58,6 +83,7 @@ const scenarioFile = z
 export type ScenarioStep = z.output<typeof stepSchema>;
 export type Scenario = {
   name: string;
+  description: string | null;
   /** Folder of the recording, relative to the repository. */
   base: string;
   tokenLabel: string | null;
@@ -84,6 +110,7 @@ export function parseScenario(text: string): Scenario {
   }
   return {
     name: file.name,
+    description: file.description ?? null,
     base: file.base,
     tokenLabel: file.token_label ?? null,
     speed: file.speed,

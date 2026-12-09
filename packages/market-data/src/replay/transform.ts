@@ -4,7 +4,7 @@
 import { Decimal } from 'decimal.js';
 
 import type { RecordedResponse } from '../record/capture.js';
-import type { ScenarioStep, StepKey } from './scenario.js';
+import type { OutageTarget, ScenarioStep, StepKey } from './scenario.js';
 
 export type StepState = Partial<Record<StepKey, { absolute: number | null; factor: number }>>;
 
@@ -22,6 +22,17 @@ export function stateAt(steps: ScenarioStep[], elapsedMs: number): StepState {
     }
   }
   return state;
+}
+
+/** Who is failing at `elapsedMs`: switched on by `fail` and off again by `recover`. */
+export function outagesAt(steps: ScenarioStep[], elapsedMs: number): Set<OutageTarget> {
+  const down = new Set<OutageTarget>();
+  for (const step of steps) {
+    if (step.at > elapsedMs) break;
+    for (const target of step.fail ?? []) down.add(target);
+    for (const target of step.recover ?? []) down.delete(target);
+  }
+  return down;
 }
 
 type Json = Record<string, unknown>;
@@ -127,6 +138,26 @@ function poolAttributes(body: unknown): Json[] {
 
 const POOL_KINDS = new Set(['token_pools', 'pools_multi', 'pool']);
 
+/** The address a re-enabled authority points at: obviously not a real key. */
+const SIM_AUTHORITY = 'SIMAuthority1111111111111111111111111111111';
+
+/** Puts an authority on the recorded mint, or takes it off. */
+function transformMint(body: unknown, state: StepState) {
+  const info = (body as { result?: { value?: { data?: { parsed?: { info?: Json } } } } } | null)
+    ?.result?.value?.data?.parsed?.info;
+  if (!info) return;
+  const pairs = [
+    ['mintAuthorityActive', 'mintAuthority'],
+    ['freezeAuthorityActive', 'freezeAuthority'],
+  ] as const;
+  for (const [key, field] of pairs) {
+    const entry = state[key];
+    if (entry?.absolute !== null && entry?.absolute !== undefined) {
+      info[field] = entry.absolute === 1 ? SIM_AUTHORITY : null;
+    }
+  }
+}
+
 /** A copy of the response with the steps applied. Other kinds are returned as they are. */
 export function transformResponse(
   response: RecordedResponse,
@@ -134,7 +165,13 @@ export function transformResponse(
   elapsedMs: number,
 ): RecordedResponse {
   const state = stateAt(steps, elapsedMs);
-  if (Object.keys(state).length === 0 || !POOL_KINDS.has(response.kind)) return response;
+  if (Object.keys(state).length === 0) return response;
+  if (response.kind === 'mint_account') {
+    const body: unknown = structuredClone(response.body);
+    transformMint(body, state);
+    return { ...response, body };
+  }
+  if (!POOL_KINDS.has(response.kind)) return response;
   const body: unknown = structuredClone(response.body);
   for (const attributes of poolAttributes(body)) transformPool(attributes, state);
   return { ...response, body };

@@ -42,7 +42,7 @@ describe('parseScenario', () => {
 
   const bad: [string, string, RegExp][] = [
     ['an unknown key', 'multiply: { liquidity: 0.5 }', /steps\.0\.multiply/],
-    ['a step that changes nothing', '', /multiply or set/],
+    ['a step that changes nothing', '', /A step needs multiply, set, fail or recover/],
     ['a negative factor', 'multiply: { liquidityUsd: -1 }', /must not be negative/],
     ['a share above 1', 'set: { sellShareH1: 1.5 }', /between 0 and 1/],
   ];
@@ -53,6 +53,37 @@ describe('parseScenario', () => {
       ).toThrow(message);
     });
   }
+
+  it('reads fail and recover lists, and a description', () => {
+    const scenario = parseScenario(`
+name: s
+base: b
+description: CoinGecko goes quiet
+steps:
+  - at: "00:01:00"
+    fail: [coingecko, telegram]
+  - at: "00:07:00"
+    recover: [coingecko]
+`);
+    expect(scenario.description).toBe('CoinGecko goes quiet');
+    expect(scenario.steps[0]?.fail).toEqual(['coingecko', 'telegram']);
+    expect(isSimulation(scenario)).toBe(true);
+  });
+
+  const withStep = (body: string) => `name: s\nbase: b\nsteps:\n  - at: "00:01:00"\n    ${body}\n`;
+
+  it('refuses an unknown outage target and an empty list', () => {
+    expect(() => parseScenario(withStep('fail: [twitter]'))).toThrow();
+    expect(() => parseScenario(withStep('fail: []'))).toThrow();
+  });
+
+  it('allows authority steps only as 0 or 1 and only with set', () => {
+    expect(parseScenario(withStep('set: { mintAuthorityActive: 1 }')).steps).toHaveLength(1);
+    expect(() => parseScenario(withStep('set: { mintAuthorityActive: 2 }'))).toThrow(/0 or 1/);
+    expect(() => parseScenario(withStep('multiply: { freezeAuthorityActive: 1 }'))).toThrow(
+      /set, not multiplied/,
+    );
+  });
 
   it('refuses a time that is not HH:MM:SS', () => {
     expect(() =>

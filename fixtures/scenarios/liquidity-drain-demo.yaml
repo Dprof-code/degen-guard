@@ -1,0 +1,9 @@
+name: liquidity-drain-demo
+description: Liquidity falls to 55% of what it was 15 minutes earlier. Raises a critical liquidity alert.
+base: fixtures/recordings/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx/20261209T020425Z
+token_label: DRAIN-SIM
+speed: 10
+# The rule compares with liquidity from 15 minutes earlier, so the drop comes after that much history.
+steps:
+  - at: "00:16:00"
+    multiply: { liquidityUsd: 0.55 }

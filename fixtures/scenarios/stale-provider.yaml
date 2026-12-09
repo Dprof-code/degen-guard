@@ -1,0 +1,10 @@
+name: stale-provider
+description: The market data provider returns errors for 6 minutes, so data goes stale and nothing false is raised.
+base: fixtures/recordings/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx/20261209T020425Z
+token_label: STALE-SIM
+speed: 10
+steps:
+  - at: "00:04:00"
+    fail: [coingecko]
+  - at: "00:10:00"
+    recover: [coingecko]

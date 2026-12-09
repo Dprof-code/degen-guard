@@ -431,6 +431,20 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-153 | A run is started by a `start-replay` job on the `maintenance` queue (`{ scenario }` or `{ mint }`, optional `speed`) and stopped by `stop-replay`. It analyzes the token and puts it in tier 1 with reason `replay`. `assign-tiers` leaves tokens that are simulated alone. |
 | D-154 | Known gaps for Task 4.4: a run lives in worker memory, so a worker restart ends it (the token stays in its tier until stopped); there is no `replay_runs` table, admin endpoint or console yet; no scenario files exist yet; the fixtures folder is found relative to the worker source, so a deployed worker needs it beside the code. |
 
+### 5.31 Decided during Task 4.4 **[PROVISIONAL]**
+
+| ID | Decision |
+| --- | --- |
+| D-155 | Replay runs are rows in `replay_runs` (STARTING, RUNNING, STOPPED, FAILED). The API creates the row and queues `start-replay` or `stop-replay` with `{ runId }` on the `maintenance` queue; the worker plays the run and updates the row. This replaces the `{ scenario }` / `{ mint }` job data of D-153. |
+| D-156 | Only one run is active at a time. Starting a second answers 409 `ERR_CONFLICT` (new code, added to TDD §6.3). Purging a run that is still playing answers 409 too. |
+| D-157 | Starting a run first removes any leftover simulated token with the same `SIM-` address, so a rerun starts from clean data. Only rows flagged `is_simulated` are ever removed. |
+| D-158 | Alerts go to `targetUserId`, or to the admin who started the run. The worker adds the simulated token to that user's first watchlist and creates the default SAFETY_RISK alert (high and above, web and Telegram) with `watchTokenForUser`. |
+| D-159 | Scenario steps gain `fail` and `recover` (lists of `coingecko`, `jupiter`, `solana`, `telegram`) for outages, and `set` accepts `mintAuthorityActive` and `freezeAuthorityActive` (0 or 1). A failing provider answers 503; a failing `telegram` makes the worker's sends fail like a 500 so retries run. |
+| D-160 | MONITORING §14 puts the liquidity drop at 00:06:00. R_LIQ_DROP_FAST compares with liquidity from at least 15 replay minutes earlier, so the drop cannot be seen that early. The scenario files put it at 00:16:00. The doc example is not changed. |
+| D-161 | Authority changes are seen by the security refresh (T1: every 1800 s), so `authority-anomaly` is slow to alert in real time even at high speed. |
+| D-162 | Admin endpoints: `GET /admin/replay/scenarios`, `GET /admin/replay/runs`, `POST /admin/replay/{scenario}/start`, `POST /admin/replay/{runId}/stop`, `DELETE /admin/replay/{runId}/data`. Start, stop and purge write an `audit_events` row. Scenario files are read from `fixtures/scenarios`; a file whose name disagrees with its `name` is not offered. |
+| D-163 | The simulation banner already shows on token, watchlist and alert views from `isSimulated`. Exclusion of simulated data from feed, screener and ledger is **not tested yet**, because those queries do not exist; Tasks 4.6 and later must filter `is_simulated = false` and add the test. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -504,6 +518,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 3.8: added D-114 to D-124. |
 | 2026-12-09 | Task 4.1: added D-125 to D-137. |
 | 2026-12-09 | Task 4.2: added D-138 to D-145. |
+| 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import {
   createPrismaClient,
   readNumberSetting,
@@ -5,6 +7,7 @@ import {
   unlinkTelegram,
 } from '@degenguard/database';
 import { loadEnv } from '@degenguard/shared/env';
+import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 
 import { createAnalyzeQueue } from './analyze-queue.js';
@@ -14,6 +17,7 @@ import { redisKeyValue } from './auth/kv.js';
 import { prismaAuthStore } from './auth/prisma-store.js';
 import { prismaWatchStore } from './watch/prisma-store.js';
 import { prismaAlertStore } from './alerts/prisma-store.js';
+import { prismaReplayStore } from './replay/prisma-store.js';
 import { createTelegramQueue } from './telegram-queue.js';
 import { TIER_INTERVAL_KEYS, tierIntervals } from './tier-intervals.js';
 
@@ -44,6 +48,12 @@ const app = await buildApp({
   isProduction,
   rateLimitRedis: redis,
   alerts: { store: prismaAlertStore(prisma) },
+  replay: {
+    store: prismaReplayStore(prisma, {
+      scenariosDir: fileURLToPath(new URL('../../../fixtures/scenarios/', import.meta.url)),
+      queue: new Queue('maintenance', { connection: redis }),
+    }),
+  },
   watch: {
     store: prismaWatchStore(prisma),
     enqueueAnalysis: analyze.enqueue,

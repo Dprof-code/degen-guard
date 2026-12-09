@@ -31,16 +31,34 @@ export const escapeHtml = (text: string) =>
 
 const clock = (date: Date) => date.toISOString().slice(11, 16);
 const clockSeconds = (date: Date) => date.toISOString().slice(11, 19);
-const simulated = (isSimulated: boolean) => (isSimulated ? '[SIMULATION] ' : '');
-const analysisLink = (appUrl: string, mint: string) =>
-  `<a href="${escapeHtml(`${appUrl}/t/${mint}`)}">Open analysis</a>`;
+const SIMULATION = '[SIMULATION] ';
+const simulated = (isSimulated: boolean) => (isSimulated ? SIMULATION : '');
+/** Stored titles and summaries of simulated alerts carry the prefix already; it is shown once. */
+const unprefixed = (text: string) =>
+  text.startsWith(SIMULATION) ? text.slice(SIMULATION.length) : text;
+
+/** Telegram only links public https addresses, so a local address is shown as plain text to copy. */
+const isLinkable = (url: string) => {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return protocol === 'https:' && hostname !== 'localhost' && !hostname.endsWith('.localhost');
+  } catch {
+    return false;
+  }
+};
+const analysisLink = (appUrl: string, mint: string) => {
+  const url = `${appUrl}/t/${mint}`;
+  return isLinkable(url)
+    ? `<a href="${escapeHtml(url)}">Open analysis</a>`
+    : `Open analysis: ${escapeHtml(url)}`;
+};
 
 /** A new alert event. */
 export function alertText(event: MessageEvent, appUrl: string): string {
   const observed = event.sourceObservedAt ? `observed ${clock(event.sourceObservedAt)} UTC · ` : '';
   return [
-    `${simulated(event.isSimulated)}${MARKERS[event.severity]} <b>${WORDS[event.severity]}</b> · ${escapeHtml(event.title)}`,
-    escapeHtml(event.plainSummary),
+    `${simulated(event.isSimulated)}${MARKERS[event.severity]} <b>${WORDS[event.severity]}</b> · ${escapeHtml(unprefixed(event.title))}`,
+    escapeHtml(unprefixed(event.plainSummary)),
     '',
     `What you can do: ${escapeHtml(event.suggestedAction)} DegenGuard never trades for you.`,
     `Data: ${observed}detected ${clockSeconds(event.detectedAt)} UTC`,
@@ -51,7 +69,7 @@ export function alertText(event: MessageEvent, appUrl: string): string {
 /** Sent when an alert already delivered at high or critical severity no longer holds. */
 export function resolvedText(event: MessageEvent, appUrl: string, now: Date): string {
   return [
-    `${simulated(event.isSimulated)}🟢 <b>UPDATE</b> · ${escapeHtml(event.title)}`,
+    `${simulated(event.isSimulated)}🟢 <b>UPDATE</b> · ${escapeHtml(unprefixed(event.title))}`,
     `The condition behind this alert no longer holds (checked ${clock(now)} UTC).`,
     analysisLink(appUrl, event.mint),
   ].join('\n');

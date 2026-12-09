@@ -1,0 +1,8 @@
+name: authority-anomaly
+description: A mint authority that was revoked comes back. Raises a critical authority alert.
+base: fixtures/recordings/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx/20261209T020425Z
+token_label: AUTH-SIM
+speed: 10
+steps:
+  - at: "00:05:00"
+    set: { mintAuthorityActive: 1 }

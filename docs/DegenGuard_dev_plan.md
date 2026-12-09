@@ -429,7 +429,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.4 — [Admin] Replay console + scenarios (FR-ADMIN-03, 04, 06)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec). The feed, screener and ledger exclusion test waits for Task 4.6 (D-163); a drain run gave one critical and one high alert (D-160).
 - **Dependencies:** Task 4.3
 
 **What to do:** Model replay_runs. Admin endpoints start/stop/purge. `/admin/replay` page. Author the 5 scenarios (MONITORING §14). Simulation banner on token/alert pages; `[SIMULATION]` Telegram prefix; exclusion of simulated data from feed, screener and ledger queries.

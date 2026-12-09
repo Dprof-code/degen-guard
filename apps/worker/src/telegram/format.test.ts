@@ -92,3 +92,29 @@ describe('escapeHtml', () => {
     expect(escapeHtml('a & b < c > d "e"')).toBe('a &amp; b &lt; c &gt; d &quot;e&quot;');
   });
 });
+
+describe('simulated text and local links', () => {
+  it('shows [SIMULATION] once when the stored title and summary already carry it', () => {
+    const text = alertText(
+      {
+        ...event,
+        isSimulated: true,
+        title: '[SIMULATION] Liquidity is falling',
+        plainSummary: '[SIMULATION] Liquidity is 46% lower.',
+      },
+      APP,
+    );
+    expect(text.match(/\[SIMULATION\]/g)).toHaveLength(1);
+    expect(text.startsWith('[SIMULATION] ')).toBe(true);
+  });
+
+  it('prints a local address as text, since Telegram does not link it', () => {
+    const text = alertText(event, 'http://localhost:3000');
+    expect(text).not.toContain('<a ');
+    expect(text).toContain(`Open analysis: http://localhost:3000/t/${event.mint}`);
+  });
+
+  it('links a public https address', () => {
+    expect(alertText(event, APP)).toContain('<a href="https://app.example/t/');
+  });
+});

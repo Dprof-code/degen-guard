@@ -193,6 +193,7 @@ model User {
   alertEvents      AlertEvent[]
   notifications    Notification[]
   notificationLogs NotificationLog[]
+  replayRuns       ReplayRun[]         @relation("ReplayTarget")
   telegram         TelegramConnection?
 
   @@map("users")
@@ -769,4 +770,38 @@ model Notification {
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("notifications")
+}
+
+enum ReplayRunStatus {
+  STARTING
+  RUNNING
+  STOPPED
+  FAILED
+
+  @@map("replay_run_status")
+}
+
+/// One start of a replay scenario (TDD §9.8). The recorded and `SIM-` mints are filled in by
+/// the worker once it has read the recording.
+model ReplayRun {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  scenario     String
+  mint         String?
+  simMint      String?         @map("sim_mint")
+  speed        Float
+  /// True when the scenario has steps that change the data; false for a recording as it was.
+  simulated    Boolean         @default(true)
+  /// Who gets the alerts this run raises.
+  targetUserId String?         @map("target_user_id") @db.Uuid
+  startedById  String?         @map("started_by_id") @db.Uuid
+  status       ReplayRunStatus @default(STARTING)
+  error        String?
+  startedAt    DateTime        @default(now()) @map("started_at") @db.Timestamptz(3)
+  stoppedAt    DateTime?       @map("stopped_at") @db.Timestamptz(3)
+  purgedAt     DateTime?       @map("purged_at") @db.Timestamptz(3)
+
+  targetUser User? @relation("ReplayTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt(sort: Desc)])
+  @@map("replay_runs")
 }

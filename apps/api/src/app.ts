@@ -19,6 +19,7 @@ import type { Redis } from 'ioredis';
 import { requireSameOrigin } from './auth/origin.js';
 import { authenticate } from './auth/session.js';
 import { alertRoutes, type AlertDeps } from './routes/alerts.js';
+import { replayRoutes, type ReplayDeps } from './routes/replay.js';
 import { watchlistRoutes, type WatchDeps } from './routes/watchlists.js';
 import {
   telegramLinkRoutes,
@@ -42,6 +43,7 @@ export type AppOptions = {
   watch?: WatchDeps;
   /** Needs `auth`: every alert and notification route requires a signed-in user. */
   alerts?: AlertDeps;
+  replay?: ReplayDeps;
   /** Needs `auth`: linking a chat requires a signed-in user. */
   telegram?: TelegramDeps;
   /** Webhook mode only. Telegram identifies itself with secrets, not a session. */
@@ -115,6 +117,7 @@ export async function buildApp(options: AppOptions) {
         await scope.register(walletRoutes(auth));
         if (options.watch) await scope.register(watchlistRoutes(options.watch));
         if (options.alerts) await scope.register(alertRoutes(options.alerts));
+        if (options.replay) await scope.register(replayRoutes(options.replay));
         if (options.telegram) await scope.register(telegramLinkRoutes(options.telegram));
       },
       { prefix: '/api/v1' },
