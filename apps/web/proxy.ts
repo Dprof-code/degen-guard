@@ -1,9 +1,22 @@
-// Next.js 16 request proxy. Sign-in redirects arrive with accounts (Task 3.1);
-// until then every page is public and the API remains the real boundary.
-import { NextResponse } from 'next/server';
+// Next.js 16 request proxy: sends guests who open a signed-in page to /login.
+// It only looks for the cookie; the API checks the session and is the real boundary.
+import { NextResponse, type NextRequest } from 'next/server';
 
-export function proxy() {
-  return NextResponse.next();
+export function proxy(request: NextRequest) {
+  if (request.cookies.has('dg_session')) return NextResponse.next();
+  const login = new URL('/login', request.url);
+  login.searchParams.set('next', request.nextUrl.pathname + request.nextUrl.search);
+  return NextResponse.redirect(login);
 }
 
-export const config = { matcher: [] };
+// Guests may use the home page, token pages and the glossary.
+export const config = {
+  matcher: [
+    '/settings/:path*',
+    '/watchlist/:path*',
+    '/alerts/:path*',
+    '/positions/:path*',
+    '/onboarding/:path*',
+    '/admin/:path*',
+  ],
+};
