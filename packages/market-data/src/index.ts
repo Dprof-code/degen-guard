@@ -21,3 +21,7 @@ export * from './record/capture.js';
 export * from './record/recorder.js';
 export * from './record/replay.js';
 export * from './observe/sources-cache.js';
+export * from './replay/clock.js';
+export * from './replay/scenario.js';
+export * from './replay/transform.js';
+export * from './replay/providers.js';

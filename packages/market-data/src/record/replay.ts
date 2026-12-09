@@ -78,17 +78,9 @@ function memoryStore(): QuoteStore {
   };
 }
 
-/** Providers that answer from the recording, with the clock stopped at `at`. */
-export function recordedProviders(responses: RecordedResponse[], at: number): Providers {
-  const send: typeof fetch = (input) => {
-    const url = new URL(input instanceof Request ? input.url : input);
-    const found = find(responses, url);
-    return Promise.resolve(
-      new Response(JSON.stringify(found?.body ?? {}), { status: found?.status ?? 404 }),
-    );
-  };
-  const common = { fetch: send, now: () => at };
-
+/** The real provider clients, wired to answer through `send` instead of the network. */
+export function providersOver(send: typeof fetch, now: () => number, simulated = false): Providers {
+  const common = { fetch: send, now, simulated };
   return {
     coinGecko: createCoinGeckoClient({
       ...common,
@@ -110,4 +102,19 @@ export function recordedProviders(responses: RecordedResponse[], at: number): Pr
       store: memoryStore(),
     }),
   };
+}
+
+/** The hosts the clients are pointed at, so a fetch can tell which provider is asked. */
+export const RECORDED_HOSTS = HOSTS;
+
+/** Providers that answer from the recording, with the clock stopped at `at`. */
+export function recordedProviders(responses: RecordedResponse[], at: number): Providers {
+  const send: typeof fetch = (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    const found = find(responses, url);
+    return Promise.resolve(
+      new Response(JSON.stringify(found?.body ?? {}), { status: found?.status ?? 404 }),
+    );
+  };
+  return providersOver(send, () => at);
 }

@@ -1,4 +1,4 @@
-import type { TokenObservationSet } from '@degenguard/shared';
+import { isSimulatedMint, type TokenObservationSet } from '@degenguard/shared';
 import { cgPoolDetailResponse, cgTokenInfoResponse } from '@degenguard/validation';
 import { describe, expect, it } from 'vitest';
 
@@ -60,6 +60,14 @@ describe('observation set from recorded responses', () => {
     expect(set.priceUsd.observedAt).toBe(RECORDED_AT.toISOString());
     expect(set.priceUsd.ingestedAt).toBe(RECORDED_AT.toISOString());
     expect(set.isSimulated).toBe(false);
+  });
+});
+
+describe('simulated tokens', () => {
+  it('is true exactly when the mint has the SIM- prefix', () => {
+    expect(isSimulatedMint(`SIM-${MINT}`)).toBe(true);
+    expect(isSimulatedMint(MINT)).toBe(false);
+    expect(isSimulatedMint('xSIM-abc')).toBe(false);
   });
 });
 

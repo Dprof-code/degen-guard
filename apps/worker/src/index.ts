@@ -1,3 +1,7 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import {
   createPrismaClient,
   expireAlertEvents,
@@ -5,6 +9,7 @@ import {
   hashLinkToken,
   linkTelegram,
   readDeliveryContext,
+  clearReplayTier,
   readOpenEvents,
   readTelegramLink,
   readTelegramChat,
@@ -26,12 +31,16 @@ import {
   readTierTokens,
   readTokenWatchers,
   saveThesis,
+  setReplayTier,
   wasDelivered as wasEventDelivered,
   writeDeliveryLog,
   writeTierAssignments,
 } from '@degenguard/database';
 import {
   createRedisUsageStore,
+  createReplayProviders,
+  latestRecording,
+  loadRecording,
   parseSources,
   persistObservations,
   persistUsage,
@@ -53,6 +62,7 @@ import {
   MONITORING_JOBS,
   RefreshKind,
   ANALYZE_COMMANDS_PER_MINUTE,
+  REPLAY_JOBS,
   DELIVER_TELEGRAM_JOB,
   deliveryPriority,
   MAX_DELIVERY_ATTEMPTS,
@@ -96,6 +106,7 @@ import { createThrottle, type CounterStore } from './telegram/throttle.js';
 import { runPolling } from './telegram/polling.js';
 import { startHeartbeat } from './heartbeat.js';
 import { createProviders } from './providers.js';
+import { startReplay, stopReplay, type ReplayDeps } from './replay/start.js';
 import { createQueues } from './queues.js';
 import { evaluateRisk, type EvaluateDeps } from './risk/evaluate.js';
 import { fanoutJobId, fanoutRiskEvent, type FanoutDeps } from './risk/fanout.js';
@@ -125,13 +136,18 @@ const onFlushError = (error: unknown) => {
 };
 const stopUsageFlush = runEvery(3_600_000, flushUsage, onFlushError);
 
+// DATA_MODE=replay plays recordings back on a clock of its own. Everything that decides what
+// time it is for a token (refresh, scoring, risk, alerts) follows that clock.
+const replay = env.DATA_MODE === 'replay' ? createReplayProviders(() => Date.now()) : null;
+const clockNow = () => new Date(replay?.now() ?? Date.now());
+
 const analyzeDeps: AnalyzeDeps = {
-  providers: await createProviders(env, { redis, prisma, log }),
+  providers: replay?.providers ?? (await createProviders(env, { redis, prisma, log })),
   budgetExhausted: async () => {
     const { credits } = await usageStore.read(utcDay(Date.now()));
     return credits >= (await readNumberSetting(prisma, 'cg.daily_credit_budget'));
   },
-  readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
+  readHistory: (mint) => readLiquidityHistory(prisma, mint, clockNow()),
   readThesis: (mint, isSimulated) => readLatestThesis(prisma, mint, isSimulated),
   persist: async (set, sources, { analysis, positionSizeUsd, thesis, only: scoredOnly }) => {
     const { tokenId, refs } = await persistObservations(prisma, set, sources, scoredOnly);
@@ -240,7 +256,7 @@ const enqueueDelivery = async (eventId: string, kind: DeliveryKind, severity: Se
 const userAlertDeps: UserAlertDeps = {
   enqueueDelivery,
   ...sourcesCache,
-  readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
+  readHistory: (mint) => readLiquidityHistory(prisma, mint, clockNow()),
   readToken: (mint) => readTokenForRisk(prisma, mint),
   readAlerts: (tokenId) => readEvaluableAlerts(prisma, tokenId),
   readThesisState: async (mint, isSimulated) => {
@@ -248,12 +264,12 @@ const userAlertDeps: UserAlertDeps = {
     return stored?.thesis.state ?? null;
   },
   save: (save) => saveAlertEvaluation(prisma, save),
-  now: () => new Date(),
+  now: clockNow,
 };
 
 const evaluateDeps: EvaluateDeps = {
   ...sourcesCache,
-  readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
+  readHistory: (mint) => readLiquidityHistory(prisma, mint, clockNow()),
   readToken: (mint) => readTokenForRisk(prisma, mint),
   readRuleStates: (tokenId) => readRuleStates(prisma, tokenId),
   readSnapshotRefs: (tokenId) => readLatestSnapshotRefs(prisma, tokenId),
@@ -286,7 +302,7 @@ const evaluateDeps: EvaluateDeps = {
         removeOnFail: 100,
       },
     ),
-  now: () => new Date(),
+  now: clockNow,
 };
 
 const fanoutDeps: FanoutDeps = {
@@ -294,7 +310,7 @@ const fanoutDeps: FanoutDeps = {
   fanOut: (id, message, now) => fanOutRiskEvent(prisma, id, message, now),
   resolve: (id) => resolveAlertEvents(prisma, id),
   enqueueDelivery,
-  now: () => new Date(),
+  now: clockNow,
 };
 
 const refreshDeps: RefreshDeps = {
@@ -324,7 +340,7 @@ const refreshDeps: RefreshDeps = {
       },
     ),
   enqueueAnalyze,
-  now: () => new Date(),
+  now: clockNow,
 };
 
 // MONITORING §6: four analyses at a time.
@@ -340,7 +356,7 @@ const analysisWorker = new Worker(
           enqueueAnalyze,
           enqueueEvaluate,
           enqueueUserAlerts,
-          now: () => new Date(),
+          now: clockNow,
         },
         job.data,
       );
@@ -382,12 +398,36 @@ const marketWorker = new Worker(
   },
   { connection: redis, concurrency: 8 },
 );
+// Where recordings and scenarios live. A deployment that runs replay needs them beside the code.
+const fixturesDir = fileURLToPath(new URL('../../../fixtures/', import.meta.url));
+const replayDeps: ReplayDeps | null = replay && {
+  replay,
+  readScenario: (name) => readFile(join(fixturesDir, 'scenarios', `${name}.yaml`), 'utf8'),
+  resolveBase: (base) => join(fixturesDir, '..', base),
+  latestRecording: (mint) => latestRecording(join(fixturesDir, 'recordings'), mint),
+  loadRecording,
+  analyze: (simMint) =>
+    analyzeToken(analyzeDeps, { mint: simMint, positionSizeUsd: DEFAULT_POSITION_SIZE_USD }),
+  setTier: (simMint) => setReplayTier(prisma, simMint, 1, clockNow()),
+  clearTier: (simMint) => clearReplayTier(prisma, simMint),
+  now: () => Date.now(),
+};
+
 const maintenanceWorker = new Worker(
   'maintenance',
   async (job) => {
     if (job.name === ALERT_JOBS.expireAlertEvents) {
       const expired = await expireAlertEvents(prisma, new Date());
       log.info({ jobId: job.id, expired }, 'alert events expired');
+      return;
+    }
+    if (job.name === REPLAY_JOBS.start || job.name === REPLAY_JOBS.stop) {
+      if (!replayDeps) throw new Error('replay is only available with DATA_MODE=replay');
+      const result =
+        job.name === REPLAY_JOBS.start
+          ? await startReplay(replayDeps, job.data)
+          : await stopReplay(replayDeps, job.data);
+      log.info({ jobId: job.id, name: job.name, ...result }, 'replay run changed');
       return;
     }
     if (job.name !== MONITORING_JOBS.assignTiers) throw new Error(`unknown job ${job.name}`);

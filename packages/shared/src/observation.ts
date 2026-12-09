@@ -60,6 +60,11 @@ export type ExitQuoteObservation = {
   maxSizeForLossPct3: string | null;
 };
 
+/** A replayed token is a real recorded mint renamed with this prefix (MONITORING §14). */
+export const SIM_PREFIX = 'SIM-';
+/** True for a replayed token. Everything stored for one is flagged `is_simulated`. */
+export const isSimulatedMint = (mint: string) => mint.startsWith(SIM_PREFIX);
+
 /** The inputs of SCORING §2.2, plus what identifies the token and its primary pool. */
 export type TokenObservationSet = {
   mint: string;
@@ -110,3 +115,6 @@ export type TokenObservationSet = {
   /** Authorities where the RPC and CoinGecko differ (DATA_DISAGREEMENT). */
   disagreements: ('mintAuthority' | 'freezeAuthority')[];
 };
+
+/** Jobs that start and stop a replay run, on the maintenance queue. */
+export const REPLAY_JOBS = { start: 'start-replay', stop: 'stop-replay' } as const;

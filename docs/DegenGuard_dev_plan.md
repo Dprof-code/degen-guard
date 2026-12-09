@@ -418,7 +418,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.3 — [Data] Replay providers + ReplayClock (FR-DATA-09)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done (9 Dec). The run records whether it is a simulation or recorded data; the on-screen wording comes with Task 4.4.
 - **Dependencies:** Task 1.9, Task 3.6
 
 **What to do:** Replay implementations of all provider interfaces reading recordings; scenario YAML parser and step transformations (MONITORING §14); ReplayClock with speed; `SIM-` token identity; `is_simulated` propagated to every derived row. `DATA_MODE=replay` default for local.

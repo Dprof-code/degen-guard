@@ -86,6 +86,40 @@ describe('persisting one refresh', () => {
     expect(await readLiquidityHistory(prisma, MINT, RECORDED_AT)).toHaveLength(2);
   });
 
+  it('flags every row of a replayed token as simulated, with source replay', async () => {
+    const mint = `SIM-${MINT}`;
+    const replayed = { ...set, mint, isSimulated: true };
+    await persistObservations(prisma, replayed, sources);
+
+    const token = await prisma.token.findUniqueOrThrow({
+      where: { mint },
+      include: {
+        snapshots: true,
+        securitySnapshots: true,
+        holderSnapshots: true,
+        exitQuotes: true,
+      },
+    });
+    const rows = [
+      token,
+      ...token.snapshots,
+      ...token.securitySnapshots,
+      ...token.holderSnapshots,
+      ...token.exitQuotes,
+    ];
+    expect(rows.length).toBeGreaterThan(3);
+    expect(rows.every((row) => row.isSimulated)).toBe(true);
+    expect(rows.every((row) => row.source === 'replay')).toBe(true);
+    // The live token's own rows stay live.
+    const live = await prisma.token.findUniqueOrThrow({ where: { mint: MINT } });
+    expect(live.isSimulated).toBe(false);
+  });
+
+  it('keeps liquidity history of replayed and live tokens apart', async () => {
+    expect(await readLiquidityHistory(prisma, `SIM-${MINT}`, RECORDED_AT)).toHaveLength(1);
+    expect(await readLiquidityHistory(prisma, MINT, RECORDED_AT)).toHaveLength(2);
+  });
+
   it('writes nothing when any row fails', async () => {
     const before = await prisma.poolSnapshot.count();
     const broken = { ...set, exitQuote: { ...set.exitQuote, observedAt: 'not a date' } };
