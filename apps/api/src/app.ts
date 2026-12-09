@@ -20,6 +20,12 @@ import { requireSameOrigin } from './auth/origin.js';
 import { authenticate } from './auth/session.js';
 import { alertRoutes, type AlertDeps } from './routes/alerts.js';
 import { watchlistRoutes, type WatchDeps } from './routes/watchlists.js';
+import {
+  telegramLinkRoutes,
+  telegramWebhookRoutes,
+  type TelegramDeps,
+  type WebhookDeps,
+} from './routes/telegram.js';
 import { walletRoutes } from './routes/wallet.js';
 import { authRoutes, sessionDeps, type AuthDeps } from './routes/auth.js';
 import { registerErrorHandling } from './errors.js';
@@ -36,6 +42,10 @@ export type AppOptions = {
   watch?: WatchDeps;
   /** Needs `auth`: every alert and notification route requires a signed-in user. */
   alerts?: AlertDeps;
+  /** Needs `auth`: linking a chat requires a signed-in user. */
+  telegram?: TelegramDeps;
+  /** Webhook mode only. Telegram identifies itself with secrets, not a session. */
+  telegramWebhook?: WebhookDeps;
   // Without Redis the limiter counts in memory (tests only).
   rateLimitRedis?: Redis;
   routes?: (app: FastifyInstance) => void;
@@ -105,9 +115,13 @@ export async function buildApp(options: AppOptions) {
         await scope.register(walletRoutes(auth));
         if (options.watch) await scope.register(watchlistRoutes(options.watch));
         if (options.alerts) await scope.register(alertRoutes(options.alerts));
+        if (options.telegram) await scope.register(telegramLinkRoutes(options.telegram));
       },
       { prefix: '/api/v1' },
     );
+  }
+  if (options.telegramWebhook) {
+    await app.register(telegramWebhookRoutes(options.telegramWebhook), { prefix: '/api/v1' });
   }
   options.routes?.(app);
 
