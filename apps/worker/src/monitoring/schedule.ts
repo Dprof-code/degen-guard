@@ -1,4 +1,5 @@
 import {
+  ALERT_JOBS,
   MONITORING_JOBS,
   RefreshKind,
   schedulerId,
@@ -33,6 +34,17 @@ export async function registerSchedulers(
     },
   );
   ids.push(MONITORING_JOBS.assignTiers);
+
+  // Alert events nobody touched for 24 hours expire (MONITORING §10).
+  await queues.maintenance.upsertJobScheduler(
+    ALERT_JOBS.expireAlertEvents,
+    { every: 600_000 },
+    {
+      name: ALERT_JOBS.expireAlertEvents,
+      opts: { priority: 7, attempts: 2, removeOnComplete: true, removeOnFail: 100 },
+    },
+  );
+  ids.push(ALERT_JOBS.expireAlertEvents);
 
   for (const tier of Tier) {
     for (const kind of RefreshKind) {
