@@ -166,6 +166,22 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/scoring:
+    dependencies:
+      '@degenguard/indicators':
+        specifier: workspace:*
+        version: link:../indicators
+      '@degenguard/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@degenguard/validation':
+        specifier: workspace:*
+        version: link:../validation
+    devDependencies:
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
+
   packages/shared:
     dependencies:
       zod:
