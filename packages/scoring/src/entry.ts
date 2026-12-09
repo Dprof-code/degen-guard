@@ -4,41 +4,24 @@ import {
   changePct,
   closeVsVwapPct,
   drawdownFromHighPct,
-  logRamp,
-  pw,
   ratio,
   realizedVolatility,
   segmentLows,
   share,
   toNumber,
-  type Point,
 } from '@degenguard/indicators';
 import type { Observed, TokenObservationSet } from '@degenguard/shared';
 import type { ScoreResult } from '@degenguard/validation';
 
 import { capConfidence, composeScore, subIndicator, usable, type SubIndicator } from './compose.js';
 import { v1 } from './config/2026.12-v1.js';
+import { factor, mapped, ramped } from './inputs.js';
 
 const HOUR_MS = 3_600_000;
 const { E1, E2, E3, E4, E5, E6 } = v1.entry;
 
 type Raw = number | null;
 const amount = (observed: Observed<string>) => toNumber(usable(observed));
-
-const mapped = (
-  key: string,
-  table: { weight: number; pw: readonly Point[] },
-  from: Observed<unknown>[],
-  raw: Raw,
-): SubIndicator => subIndicator(key, table.weight, from, { raw, sub: pw(raw, table.pw) });
-
-const ramped = (
-  key: string,
-  table: { weight: number; logRamp: readonly [number, number] },
-  from: Observed<unknown>[],
-  raw: Raw,
-): SubIndicator =>
-  subIndicator(key, table.weight, from, { raw, sub: logRamp(raw, ...table.logRamp) });
 
 /** Percent change of the primary-pool liquidity total over the last hour. */
 export function liquidityChange1h(set: TokenObservationSet): Raw {
@@ -81,17 +64,6 @@ export function scoreEntry(set: TokenObservationSet): ScoreResult {
   const liquidity = amount(liquidityUsd);
   const traders = usable(txns.h6);
   const liquidityChange = liquidityChange1h(set);
-
-  const factor = (
-    code: string,
-    spec: { name: string; weight: number },
-    inputs: SubIndicator[],
-  ) => ({
-    code,
-    name: spec.name,
-    weight: spec.weight,
-    inputs,
-  });
 
   const result = composeScore(
     'entry',
