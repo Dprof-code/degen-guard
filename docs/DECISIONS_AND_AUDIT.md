@@ -148,7 +148,7 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | O-2 | Do you have (or will you buy) a **domain**? | Telegram Login Widget needs a domain registered with BotFather; the VPS needs a hostname for TLS (Telegram webhooks require HTTPS). | Web on `*.vercel.app`; API on a free DNS name for the VPS (e.g. a DuckDNS/sslip.io hostname) with Caddy auto-TLS. |
 | O-3 | Which hackathon **track** are you entering? | Affects demo emphasis only. | A consumer-facing track whose lens is "usable by someone new to crypto". |
 | O-4 | **Answered 9 Dec [CONFIRMED]:** the issuer allowlist also covers a Token-2022 permanent delegate. | Without it PYUSD would score Exitability 0. | Listed issuers get `ISSUER_CONTROLS` (info); every other token keeps `PERMANENT_DELEGATE` (critical). Its S1 sub-score for listed issuers is 60, like the authorities **[PROVISIONAL]**. No scoring code exists yet, so the methodology stays `2026.12-v1`. |
-| O-5 | SCORING §6.2 says a token with no liquidity history cannot have Entry confidence `high`, but the §6.2 formula gives it `high`: the missing trend costs only 0.07 of coverage (0.93). Should confidence be capped at `medium` until there is history? | Beginners could read "high confidence" as more certain than a first analysis is. | The formula is applied as written; no extra cap. |
+| O-5 | **Answered 9 Dec [CONFIRMED]:** Entry confidence is limited to `medium` until there is liquidity history. | The §6.2 formula alone gave a first analysis `high`, against the sentence beneath it. | Applied when the 1 h liquidity change is missing: confidence value at most 0.79 **[PROVISIONAL]**. No score has been stored, so the version stays `2026.12-v1`. |
 
 ### 5.3 Decided during Task 1.1 **[PROVISIONAL]**
 

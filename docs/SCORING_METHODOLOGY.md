@@ -246,7 +246,7 @@ methodMultiplier    = 1 (Entry, Safety) | per quote method (Exitability)
 confidence          = coverage · freshnessMultiplier · methodMultiplier
 label: high ≥ 0.80 · medium ≥ 0.55 · low < 0.55
 ```
-Caps: OV-4 caps Safety confidence at `medium`. A token analyzed < 15 min ago with no liquidity history cannot have Entry confidence `high` (E3 trend missing) — this falls out of the formula naturally. **[OPEN, O-5]** The formula as written does not do this: without history Entry coverage is 0.93, which is `high`.
+Caps: OV-4 caps Safety confidence at `medium`. Entry confidence is also capped at `medium` (value at most 0.79) while the 1 h liquidity change is missing, as on a first analysis (O-5).
 
 ### 6.3 Freshness
 - `stale` when `now − observedAt > threshold` (table §2.2).
