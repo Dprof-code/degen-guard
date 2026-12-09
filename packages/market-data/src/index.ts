@@ -20,3 +20,4 @@ export * from './record/schedule.js';
 export * from './record/capture.js';
 export * from './record/recorder.js';
 export * from './record/replay.js';
+export * from './observe/sources-cache.js';

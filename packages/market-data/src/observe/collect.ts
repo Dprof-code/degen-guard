@@ -58,9 +58,7 @@ export async function collectObservations(
       priceUsd: primary.pool.attributes.base_token_price_usd ?? null,
       decimals: rpc?.decimals ?? (token.ok ? (token.data.data.attributes.decimals ?? null) : null),
     };
-    if (!exitQuotes) return { estimate: null, maxSizeUsd: null };
-    const estimate = await exitQuotes.estimate(target, positionSizeUsd);
-    return { estimate, maxSizeUsd: estimate ? await exitQuotes.maxSizeUsd(target) : null };
+    return quoteExit(exitQuotes, target, positionSizeUsd);
   });
 
   const [token, mintSecurity, exit, info, detail, candles, trades, topHolders, holdersChart] =
@@ -93,24 +91,35 @@ export async function collectObservations(
   const set = buildObservationSet(mint, sources, now());
   if (!set) return { outcome: 'not_supported' };
 
+  return { outcome: 'ok', set, sources, used: sourceRefs(sources) };
+}
+
+/** A sell quote at the requested size, and the largest size that stays under the loss limit. */
+export async function quoteExit(
+  exitQuotes: ExitQuotes | null,
+  target: { mint: string; priceUsd: string | null; decimals: number | null },
+  sizeUsd: string,
+) {
+  if (!exitQuotes) return { estimate: null, maxSizeUsd: null };
+  const estimate = await exitQuotes.estimate(target, sizeUsd);
+  return { estimate, maxSizeUsd: estimate ? await exitQuotes.maxSizeUsd(target) : null };
+}
+
+/** Which responses a set of sources holds, and when each was fetched. */
+export function sourceRefs(sources: Sources): SourceRef[] {
   const used = (provider: string, endpoint: string, at: Date | undefined) =>
     at ? [{ provider, endpoint, observedAt: at.toISOString() }] : [];
-
-  return {
-    outcome: 'ok',
-    set,
-    sources,
-    used: [
-      ...used('coingecko', 'token_pools', listing.observedAt),
-      ...used('coingecko', 'token', sources.token?.at),
-      ...used('coingecko', 'token_info', sources.info?.at),
-      ...used('coingecko', 'pool', sources.pool?.at),
-      ...used('coingecko', 'ohlcv', sources.candles?.at),
-      ...used('coingecko', 'trades', sources.trades?.at),
-      ...used('coingecko', 'top_holders', sources.topHolders?.at),
-      ...used('coingecko', 'holders_chart', sources.holdersChart?.at),
-      ...used('solana_rpc', 'getAccountInfo', mintSecurity?.observedAt),
-      ...used('jupiter', 'quote', exit.estimate ? new Date(exit.estimate.observedAt) : undefined),
-    ],
-  };
+  const { exit } = sources;
+  return [
+    ...used('coingecko', 'token_pools', sources.pools.at),
+    ...used('coingecko', 'token', sources.token?.at),
+    ...used('coingecko', 'token_info', sources.info?.at),
+    ...used('coingecko', 'pool', sources.pool?.at),
+    ...used('coingecko', 'ohlcv', sources.candles?.at),
+    ...used('coingecko', 'trades', sources.trades?.at),
+    ...used('coingecko', 'top_holders', sources.topHolders?.at),
+    ...used('coingecko', 'holders_chart', sources.holdersChart?.at),
+    ...used('solana_rpc', 'getAccountInfo', sources.mintSecurity?.observedAt),
+    ...used('jupiter', 'quote', exit.estimate ? new Date(exit.estimate.observedAt) : undefined),
+  ];
 }

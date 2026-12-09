@@ -1,0 +1,90 @@
+// Monitoring tiers (MONITORING §4): who is watched, and the tier each token is in.
+import type { PrismaClient } from './generated/prisma/client.js';
+
+export type WatchReason = 'watchlist' | 'alert';
+export type TokenWatchers = { tokenId: string; reasons: WatchReason[]; users: number };
+
+/** Tokens on any watchlist or with an active alert, with the number of users behind each. */
+export async function readTokenWatchers(prisma: PrismaClient): Promise<TokenWatchers[]> {
+  const [listed, alerts] = await Promise.all([
+    prisma.watchlistToken.findMany({
+      where: { token: { isSimulated: false } },
+      select: { tokenId: true, watchlist: { select: { userId: true } } },
+    }),
+    prisma.alert.findMany({
+      where: { status: 'ACTIVE', token: { isSimulated: false } },
+      select: { tokenId: true, userId: true },
+    }),
+  ]);
+
+  const found = new Map<string, { reasons: Set<WatchReason>; users: Set<string> }>();
+  const note = (tokenId: string, userId: string, reason: WatchReason) => {
+    const entry = found.get(tokenId) ?? { reasons: new Set(), users: new Set() };
+    entry.reasons.add(reason);
+    entry.users.add(userId);
+    found.set(tokenId, entry);
+  };
+  for (const row of listed) note(row.tokenId, row.watchlist.userId, 'watchlist');
+  for (const row of alerts) note(row.tokenId, row.userId, 'alert');
+
+  return [...found].map(([tokenId, { reasons, users }]) => ({
+    tokenId,
+    reasons: [...reasons],
+    users: users.size,
+  }));
+}
+
+export type TierRow = {
+  tokenId: string;
+  tier: number;
+  reasons: string[];
+  capacityLimited: boolean;
+};
+
+/**
+ * Makes `token_monitoring` match the assignments: new and changed rows are written, tokens
+ * no longer monitored are removed. `changedAt` moves only when the tier itself changes.
+ */
+export async function writeTierAssignments(prisma: PrismaClient, rows: TierRow[], now: Date) {
+  const existing = new Map(
+    (await prisma.tokenMonitoring.findMany({ select: { tokenId: true, tier: true } })).map(
+      (row) => [row.tokenId, row.tier],
+    ),
+  );
+  const keep = new Set(rows.map((row) => row.tokenId));
+  const gone = [...existing.keys()].filter((tokenId) => !keep.has(tokenId));
+
+  await prisma.$transaction([
+    prisma.tokenMonitoring.deleteMany({ where: { tokenId: { in: gone } } }),
+    ...rows.map((row) =>
+      prisma.tokenMonitoring.upsert({
+        where: { tokenId: row.tokenId },
+        create: { ...row, assignedAt: now, changedAt: now },
+        update: {
+          tier: row.tier,
+          reasons: row.reasons,
+          capacityLimited: row.capacityLimited,
+          assignedAt: now,
+          ...(existing.get(row.tokenId) === row.tier ? {} : { changedAt: now }),
+        },
+      }),
+    ),
+  ]);
+  return {
+    added: rows.filter((row) => !existing.has(row.tokenId)).length,
+    changed: rows.filter(
+      (row) => existing.has(row.tokenId) && existing.get(row.tokenId) !== row.tier,
+    ).length,
+    removed: gone.length,
+  };
+}
+
+/** The tokens currently in a tier. */
+export async function readTierTokens(prisma: PrismaClient, tier: number) {
+  const rows = await prisma.tokenMonitoring.findMany({
+    where: { tier },
+    select: { token: { select: { id: true, mint: true } } },
+    orderBy: { tokenId: 'asc' },
+  });
+  return rows.map((row) => row.token);
+}

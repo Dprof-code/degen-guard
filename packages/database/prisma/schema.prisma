@@ -291,6 +291,7 @@ model Token {
   theses            TradingThesis[]
   watchlistTokens   WatchlistToken[]
   alerts            Alert[]
+  monitoring        TokenMonitoring?
 
   @@map("tokens")
 }
@@ -568,4 +569,21 @@ model AuditEvent {
   @@index([targetType, targetId])
   @@index([createdAt(sort: Desc)])
   @@map("audit_events")
+}
+
+/// Which monitoring tier a token is in right now and why (MONITORING §4). One row per token.
+model TokenMonitoring {
+  tokenId         String   @id @map("token_id") @db.Uuid
+  tier            Int
+  /// Every reason that applied, such as `watchlist` or `position`; the highest tier wins.
+  reasons         String[]
+  /// True when the token earned a higher tier than the cap allowed.
+  capacityLimited Boolean  @default(false) @map("capacity_limited")
+  assignedAt      DateTime @map("assigned_at") @db.Timestamptz(3)
+  changedAt       DateTime @map("changed_at") @db.Timestamptz(3)
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tier])
+  @@map("token_monitoring")
 }

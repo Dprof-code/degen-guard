@@ -11,7 +11,7 @@ describe('default settings', () => {
       'cg.rate_limit_fraction': '0.8',
       'cg.websocket_enabled': 'false',
       'tiers.t1_cap': '10',
-      'tiers.t2_cap': '40',
+      'tiers.t2_cap': '30',
       'tiers.t3_cap': '30',
       'tiers.t1_pool_refresh_s': '30',
       'tiers.t2_pool_refresh_s': '120',

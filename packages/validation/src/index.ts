@@ -7,3 +7,4 @@ export * from './score.js';
 export * from './thesis.js';
 export * from './auth.js';
 export * from './watch.js';
+export * from './monitoring.js';

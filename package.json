@@ -21,7 +21,8 @@
     "test:golden": "pnpm exec turbo run build --filter=@degenguard/worker... && pnpm --filter @degenguard/worker exec vitest run golden --config ../../vitest.config.js --root .",
     "test:db": "pnpm exec turbo run build --filter=@degenguard/market-data... && pnpm --filter @degenguard/database test:db && pnpm --filter @degenguard/market-data test:db",
     "verify:providers": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts verify:providers",
-    "record": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts run record"
+    "record": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts run record",
+    "budget": "pnpm --filter @degenguard/scripts run budget"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
