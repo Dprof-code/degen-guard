@@ -2,7 +2,7 @@ import type { Token2022Controls } from '@degenguard/shared';
 import { scoreResultSchema } from '@degenguard/validation';
 import { describe, expect, it } from 'vitest';
 
-import { ago, missing, observations, observed } from './observations.test-support.js';
+import { ago, missing, observations, observed } from './testing.js';
 import { holderShares } from './holders.js';
 import { scoreSafety } from './safety.js';
 

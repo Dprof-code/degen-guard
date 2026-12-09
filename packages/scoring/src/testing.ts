@@ -1,4 +1,4 @@
-// A healthy, fully observed token to take things away from in tests.
+// A healthy, fully observed token for tests, also used by the risk engine.
 import type { Candle, Observed, TokenObservationSet } from '@degenguard/shared';
 
 export const AS_OF = '2026-12-09T12:00:00.000Z';

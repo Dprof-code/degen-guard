@@ -2,7 +2,7 @@ import { scoreResultSchema } from '@degenguard/validation';
 import { describe, expect, it } from 'vitest';
 
 import { scoreEntry } from './entry.js';
-import { ago, missing, observations, observed } from './observations.test-support.js';
+import { ago, missing, observations, observed } from './testing.js';
 
 const healthy = scoreEntry(observations());
 const factor = (result: typeof healthy, code: string) =>
