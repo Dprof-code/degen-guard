@@ -1,4 +1,9 @@
-import type { Observed, TokenObservationSet, Trade } from '@degenguard/shared';
+import {
+  isSimulatedMint,
+  type Observed,
+  type TokenObservationSet,
+  type Trade,
+} from '@degenguard/shared';
 import type { MintSecurity } from '@degenguard/solana';
 import type {
   CgPool,
@@ -188,7 +193,7 @@ export function buildObservationSet(
   return {
     mint,
     asOf: asOf.toISOString(),
-    isSimulated: false,
+    isSimulated: isSimulatedMint(mint),
     token: {
       symbol: token?.symbol ?? info?.symbol ?? null,
       name: token?.name ?? info?.name ?? null,

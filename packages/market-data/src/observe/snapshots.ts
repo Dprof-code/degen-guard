@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@degenguard/database';
-import type { TokenObservationSet } from '@degenguard/shared';
+import { isSimulatedMint, type TokenObservationSet } from '@degenguard/shared';
 
 import type { Sources } from './build.js';
 import { amount, toDecimal, toNumber } from './observed.js';
@@ -19,10 +19,11 @@ const json = (value: unknown) =>
   value === null || value === undefined ? Prisma.JsonNull : (value as Prisma.InputJsonValue);
 
 export async function readLiquidityHistory(prisma: PrismaClient, mint: string, now: Date) {
+  const isSimulated = isSimulatedMint(mint);
   const rows = await prisma.tokenSnapshot.findMany({
     where: {
       token: { mint },
-      isSimulated: false,
+      isSimulated,
       observedAt: { gte: new Date(now.getTime() - LIQUIDITY_HISTORY_MS) },
       liquidityUsdTotal: { not: null },
     },
@@ -62,7 +63,11 @@ export function persistObservations(
   /** The pieces to write; a refresh of one kind leaves the others, which did not change. */
   only: ReadonlySet<PersistPiece> = ALL_PIECES,
 ) {
-  const { mint, primaryPool } = set;
+  const { mint, primaryPool, isSimulated } = set;
+  // Replayed data is labelled as such in every row it makes (invariant 9).
+  const fromCoinGecko = isSimulated ? ('replay' as const) : ('coingecko' as const);
+  const fromRpc = isSimulated ? ('replay' as const) : ('solana_rpc' as const);
+  const fromJupiter = isSimulated ? ('replay' as const) : ('jupiter' as const);
   const poolsAt = sources.pools.at;
   const info = sources.info?.data.data.attributes;
   const detail = sources.pool?.data.attributes;
@@ -76,7 +81,7 @@ export function persistObservations(
     };
     const token = await tx.token.upsert({
       where: { mint },
-      create: { mint, ...identity, source: 'coingecko', observedAt: poolsAt },
+      create: { mint, ...identity, source: fromCoinGecko, observedAt: poolsAt, isSimulated },
       update: { ...identity, observedAt: poolsAt },
     });
     const tokenId = token.id;
@@ -103,7 +108,7 @@ export function persistObservations(
       } as const;
       const row = await tx.pool.upsert({
         where: { address },
-        create: { address, tokenId, source: 'coingecko', ...meta },
+        create: { address, tokenId, source: fromCoinGecko, isSimulated, ...meta },
         update: meta,
       });
       if (isPrimary) primaryPoolId = row.id;
@@ -124,7 +129,8 @@ export function persistObservations(
           txnsJson: json(attributes.transactions),
           priceChangeJson: json(attributes.price_change_percentage),
           lockedLiquidityPct: percent(full?.locked_liquidity_percentage),
-          source: 'coingecko',
+          source: fromCoinGecko,
+          isSimulated,
         },
       });
       if (isPrimary) refs.poolSnapshotId = snapshot.id;
@@ -144,7 +150,8 @@ export function persistObservations(
           gtScore: percent(set.gtScore.value),
           gtDetailsJson: json(set.gtScoreDetails.value),
           launchpadJson: json(set.launchpad.value),
-          source: 'coingecko',
+          source: fromCoinGecko,
+          isSimulated,
         },
       });
 
@@ -160,7 +167,8 @@ export function persistObservations(
         mintAuthority: rpc.mintAuthority,
         freezeAuthority: rpc.freezeAuthority,
         extensionsJson: json(rpc.token2022),
-        source: 'solana_rpc' as const,
+        source: fromRpc,
+        isSimulated,
       });
     }
     if (info && sources.info) {
@@ -172,7 +180,8 @@ export function persistObservations(
         mintAuthority: reported(info.mint_authority),
         freezeAuthority: reported(info.freeze_authority),
         isHoneypot: set.isHoneypot.value,
-        source: 'coingecko' as const,
+        source: fromCoinGecko,
+        isSimulated,
       });
     }
     if (only.has('security') && security.length > 0) {
@@ -203,7 +212,8 @@ export function persistObservations(
               close,
               volumeUsd: usd(candle.volumeUsd),
               observedAt,
-              source: 'coingecko' as const,
+              source: fromCoinGecko,
+              isSimulated,
             },
           ];
         }),
@@ -218,7 +228,8 @@ export function persistObservations(
           observedAt: new Date(holdersAt),
           holdersJson: json(set.topHolders.value),
           holderCountSeriesJson: json(set.holderCountSeries.value),
-          source: 'coingecko',
+          source: fromCoinGecko,
+          isSimulated,
         },
       });
       refs.holderSnapshotId = holders.id;
@@ -234,7 +245,8 @@ export function persistObservations(
           lossPct: percent(toNumber(String(quote.lossPct))),
           outUsd: usd(quote.outUsd),
           observedAt: new Date(set.exitQuote.observedAt),
-          source: 'jupiter',
+          source: fromJupiter,
+          isSimulated,
         },
       });
       refs.exitQuoteId = stored.id;
