@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { CreateAlertDrawer } from '@/components/alerts/create-alert-drawer';
 import { ScoreCard } from '@/components/score-card';
 import { SimulationBanner } from '@/components/simulation-banner';
 import { Button } from '@/components/ui/button';
@@ -65,6 +66,7 @@ export function TokenAnalysis({ mint }: { mint: string }) {
       {data.isSimulated && <SimulationBanner />}
       <TokenHeader analysis={data} />
       <WatchButton mint={mint} />
+      <CreateAlertDrawer mint={mint} />
       <CriticalBanner flags={data.flags} />
       <div className="divide-line bg-surface mt-6 divide-y rounded-xl px-4 sm:px-6">
         <ScoreCard score={data.scores.entry} />
