@@ -57,3 +57,6 @@ export const getExitability = (mint: string, sizeUsd: string) =>
     `/api/v1/tokens/${encodeURIComponent(mint)}/exitability?sizeUsd=${encodeURIComponent(sizeUsd)}`,
     exitabilityResponseSchema,
   );
+
+export const getAnalysis = (mint: string) =>
+  request(`/api/v1/tokens/${encodeURIComponent(mint)}`, analysisResponseSchema);
