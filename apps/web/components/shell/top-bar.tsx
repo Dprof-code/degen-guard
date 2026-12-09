@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/icon';
 import { Brand } from './brand';
 import { ConnectWalletPill } from './connect-wallet-pill';
 import { UnreadCount } from './nav-link';
+import { ThemeToggle } from './theme-toggle';
 import { UserMenu } from './user-menu';
 
 /** Signed-in utility bar: search by address, alerts, account. Brand shows only where there is no sidebar. */
@@ -37,6 +38,7 @@ export function TopBar({ name }: { name: string }) {
           </span>
         )}
       </Link>
+      <ThemeToggle className="hidden sm:grid" />
       <ConnectWalletPill />
       <UserMenu name={name} />
     </header>
