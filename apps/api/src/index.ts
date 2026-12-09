@@ -41,6 +41,7 @@ const app = await buildApp({
     isProduction,
     adminEmails: env.ADMIN_EMAILS,
     appUrl: env.APP_URL,
+    ...(env.TELEGRAM_BOT_TOKEN === undefined ? {} : { telegramBotToken: env.TELEGRAM_BOT_TOKEN }),
   },
   tokens: {
     readRedis: (key) => redis.get(key),

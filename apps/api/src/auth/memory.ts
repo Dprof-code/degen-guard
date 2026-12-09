@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { hashToken } from './crypto.js';
 import type { KeyValue } from './kv.js';
 import type { AuthStore, Profile, Settings } from './store.js';
@@ -25,8 +27,7 @@ const DEFAULTS: Settings = {
 };
 
 export function memoryAuthStore() {
-  let next = 0;
-  const id = () => `id-${String(++next)}`;
+  const id = () => randomUUID();
   const users = new Map<string, Profile>();
   const sessions = new Map<
     string,
@@ -78,6 +79,13 @@ export function memoryAuthStore() {
     addIdentity(userId, provider, subject) {
       users.get(userId)?.identities.push({ id: id(), provider, subject, verifiedAt: new Date() });
       return Promise.resolve();
+    },
+    deleteIdentity(userId, identityId) {
+      const profile = users.get(userId);
+      const at = profile?.identities.findIndex((i) => i.id === identityId) ?? -1;
+      if (!profile || at < 0) return Promise.resolve(false);
+      profile.identities.splice(at, 1);
+      return Promise.resolve(true);
     },
     setRole(userId, role) {
       const profile = users.get(userId);

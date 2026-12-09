@@ -44,6 +44,10 @@ export function prismaAuthStore(prisma: PrismaClient): AuthStore {
     async addIdentity(userId, provider, subject) {
       await prisma.authIdentity.create({ data: { userId, provider, subject } });
     },
+    async deleteIdentity(userId, identityId) {
+      const { count } = await prisma.authIdentity.deleteMany({ where: { id: identityId, userId } });
+      return count > 0;
+    },
     async setRole(userId, role) {
       await prisma.user.update({ where: { id: userId }, data: { role } });
     },

@@ -47,6 +47,8 @@ export type AuthStore = {
     role: UserRole;
   }) => Promise<SessionUser>;
   addIdentity: (userId: string, provider: IdentityProvider, subject: string) => Promise<void>;
+  /** True when a row of this user was deleted; someone else's ID deletes nothing. */
+  deleteIdentity: (userId: string, identityId: string) => Promise<boolean>;
   setRole: (userId: string, role: UserRole) => Promise<void>;
   getProfile: (userId: string) => Promise<Profile | null>;
   updateSettings: (userId: string, patch: Partial<Settings>) => Promise<void>;
