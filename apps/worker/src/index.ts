@@ -1,4 +1,10 @@
-import { createPrismaClient, persistScores, readNumberSetting } from '@degenguard/database';
+import {
+  createPrismaClient,
+  persistScores,
+  readLatestThesis,
+  readNumberSetting,
+  saveThesis,
+} from '@degenguard/database';
 import {
   createRedisUsageStore,
   persistObservations,
@@ -53,15 +59,28 @@ const analyzeDeps: AnalyzeDeps = {
     return credits >= (await readNumberSetting(prisma, 'cg.daily_credit_budget'));
   },
   readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
-  persist: async (set, sources, { analysis, positionSizeUsd }) => {
+  readThesis: (mint, isSimulated) => readLatestThesis(prisma, mint, isSimulated),
+  persist: async (set, sources, { analysis, positionSizeUsd, thesis }) => {
     const { tokenId, refs } = await persistObservations(prisma, set, sources);
+    const hash = inputsHash(set, positionSizeUsd);
     await persistScores(prisma, {
       tokenId,
       scores: Object.values(analysis.scores),
-      inputsHash: inputsHash(set, positionSizeUsd),
+      inputsHash: hash,
       snapshotRefs: refs,
       isSimulated: set.isSimulated,
     });
+    const { step, id } = thesis;
+    if (step.store === 'none') return;
+    await saveThesis(prisma, {
+      tokenId,
+      id,
+      thesis: step.thesis,
+      inputsHash: hash,
+      isSimulated: set.isSimulated,
+    });
+    // `ThesisStateChanged` (SCORING §7); monitoring will act on it.
+    if (step.change) log.info({ tokenId, ...step.change }, 'thesis state changed');
   },
   store: (key, value, ttlSeconds) => redis.set(key, value, 'EX', ttlSeconds),
   remove: (key) => redis.del(key),

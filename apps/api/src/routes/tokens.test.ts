@@ -37,6 +37,20 @@ const analysis: AnalysisResponse = {
   exit: null,
   flags: [],
   summary: 'Liquidity looks solid.',
+  thesis: {
+    state: 'NO_SETUP',
+    reasons: ['Entry below 65'],
+    entryZone: null,
+    rationale: [],
+    confirmations: [],
+    invalidations: [],
+    referenceLevels: [],
+    baseline: null,
+    lowEntryStreak: 0,
+    createdAt: null,
+    expiresAt: null,
+    scoringVersion: '2026.12-v1',
+  },
   references: { gtScore: null, gtScoreDetails: null },
   freshness: { oldestInputAgeSeconds: 1, staleInputs: [], updatedEvery: 'on demand' },
   missing: [{ key: 'liquidityUsd', reason: 'Not reported by provider' }],
@@ -76,6 +90,19 @@ async function setup(outcome: AnalysisOutcome | null, overrides: Partial<TokenDe
   const read = (mint: string) => app.inject({ method: 'GET', url: `/api/v1/tokens/${mint}` });
   return { app, analyze, read, enqueue };
 }
+
+describe('GET /api/v1/tokens/:mint/thesis', () => {
+  const url = `/api/v1/tokens/${MINT}/thesis`;
+
+  it('returns the setup of the latest analysis', async () => {
+    const { app, analyze } = await setup({ outcome: 'ok', analysis });
+    expect((await app.inject({ method: 'GET', url })).statusCode).toBe(404);
+
+    await analyze({ mint: MINT });
+
+    expect((await app.inject({ method: 'GET', url })).json()).toEqual(analysis.thesis);
+  });
+});
 
 describe('GET /api/v1/tokens/:mint/exitability', () => {
   const url = (query = '') => `/api/v1/tokens/${MINT}/exitability${query}`;

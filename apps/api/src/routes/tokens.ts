@@ -6,6 +6,7 @@ import {
   analyzeRequestSchema,
   exitabilityQuerySchema,
   exitabilityResponseSchema,
+  thesisSchema,
   type AnalysisOutcome,
 } from '@degenguard/validation';
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
@@ -152,6 +153,25 @@ export const tokenRoutes =
         const mint = checkMint(request.params.mint);
         const latest = await read(analysisKeys.latest(mint));
         if (latest) return analysisOf(latest);
+        if (await deps.readRedis(analysisKeys.pending(mint))) {
+          return reply.code(202).send(pending(mint));
+        }
+        throw new AppError('ERR_NOT_FOUND', 'This token has not been analyzed yet.');
+      },
+    );
+
+    app.get(
+      '/tokens/:mint/thesis',
+      {
+        schema: {
+          params: z.object({ mint: z.string() }),
+          response: { 200: thesisSchema, 202: analysisPendingSchema },
+        },
+      },
+      async (request, reply) => {
+        const mint = checkMint(request.params.mint);
+        const latest = await read(analysisKeys.latest(mint));
+        if (latest) return analysisOf(latest).thesis;
         if (await deps.readRedis(analysisKeys.pending(mint))) {
           return reply.code(202).send(pending(mint));
         }

@@ -1,4 +1,6 @@
 import { collectObservations, type Providers } from '@degenguard/market-data';
+import { assessToken } from '@degenguard/risk-engine';
+import { stepThesis, type ThesisStep } from '@degenguard/signals';
 import {
   ANALYSIS_CACHE_S,
   ANALYSIS_LATEST_S,
@@ -9,6 +11,7 @@ import {
   analyzeJobSchema,
   type AnalysisOutcome,
   type AnalysisResponse,
+  type Thesis,
 } from '@degenguard/validation';
 
 import { toAnalysisResponse } from './analysis-response.js';
@@ -19,16 +22,21 @@ type Sources = Extract<
   { outcome: 'ok' }
 >['sources'];
 
+export type StoredThesis = { id: string; thesis: Thesis } | null;
+
+export type Scored = {
+  analysis: AnalysisResponse;
+  positionSizeUsd: string;
+  thesis: { id: string | null; step: ThesisStep };
+};
+
 export type AnalyzeDeps = {
   /** null when live data is switched off (DATA_MODE=replay). */
   providers: Providers | null;
   budgetExhausted: () => Promise<boolean>;
   readHistory: (mint: string) => Promise<History>;
-  persist: (
-    set: TokenObservationSet,
-    sources: Sources,
-    scored: { analysis: AnalysisResponse; positionSizeUsd: string },
-  ) => Promise<unknown>;
+  readThesis: (mint: string, isSimulated: boolean) => Promise<StoredThesis>;
+  persist: (set: TokenObservationSet, sources: Sources, scored: Scored) => Promise<unknown>;
   store: (key: string, value: string, ttlSeconds: number) => Promise<unknown>;
   remove: (key: string) => Promise<unknown>;
 };
@@ -70,8 +78,14 @@ async function run(
   });
   if (collected.outcome !== 'ok') return collected;
 
-  const analysis = toAnalysisResponse(collected.set, collected.used, positionSizeUsd);
-  await deps.persist(collected.set, collected.sources, { analysis, positionSizeUsd });
+  const { set } = collected;
+  const assessment = assessToken(set, positionSizeUsd);
+  const previous = await deps.readThesis(mint, set.isSimulated);
+  const step = stepThesis(previous?.thesis ?? null, { set, ...assessment });
+  const analysis = toAnalysisResponse(set, collected.used, assessment, step.thesis);
+  // An update goes to the stored setup; a new one gets its own row.
+  const id = step.store === 'update' ? (previous?.id ?? null) : null;
+  await deps.persist(set, collected.sources, { analysis, positionSizeUsd, thesis: { id, step } });
   return { outcome: 'ok', analysis };
 }
 

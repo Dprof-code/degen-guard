@@ -99,6 +99,9 @@ importers:
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@degenguard/signals':
+        specifier: workspace:*
+        version: link:../../packages/signals
       '@degenguard/validation':
         specifier: workspace:*
         version: link:../../packages/validation

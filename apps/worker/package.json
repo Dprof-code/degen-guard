@@ -12,6 +12,7 @@
     "@degenguard/risk-engine": "workspace:*",
     "@degenguard/scoring": "workspace:*",
     "@degenguard/shared": "workspace:*",
+    "@degenguard/signals": "workspace:*",
     "@degenguard/validation": "workspace:*",
     "bullmq": "^6.7.13",
     "ioredis": "^6.1.1",

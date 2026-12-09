@@ -2,6 +2,7 @@ import { DexType, ExitMethod, FlagCode, Severity, TokenProgram } from '@degengua
 import { z } from 'zod';
 
 import { scoreResultSchema } from './score.js';
+import { thesisSchema } from './thesis.js';
 
 const sizeUsd = z
   .string()
@@ -37,7 +38,7 @@ export const exitabilityResponseSchema = z.object({
   exit: exitSchema.nullable(),
 });
 
-/** TDD §6.5. The thesis joins it with the scoring engine. */
+/** TDD §6.5 */
 export const analysisResponseSchema = z.object({
   token: z.object({
     mint: z.string(),
@@ -69,6 +70,7 @@ export const analysisResponseSchema = z.object({
   }),
   exit: exitSchema.nullable(),
   summary: z.string(),
+  thesis: thesisSchema,
   flags: z.array(
     z.object({ code: z.enum(FlagCode), severity: z.enum(Severity), message: z.string() }),
   ),

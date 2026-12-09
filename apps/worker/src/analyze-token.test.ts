@@ -52,6 +52,7 @@ function setup(overrides: Partial<AnalyzeDeps> = {}) {
     providers: providers(),
     budgetExhausted: () => Promise.resolve(false),
     readHistory: () => Promise.resolve([]),
+    readThesis: () => Promise.resolve(null),
     persist: vi.fn(() => Promise.resolve()),
     store: (key, value, ttl) => Promise.resolve(stored.set(key, { value, ttl })),
     remove: (key) => Promise.resolve(stored.delete(key)),

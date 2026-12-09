@@ -1,7 +1,7 @@
 import type { SourceRef } from '@degenguard/market-data';
-import { assessToken } from '@degenguard/risk-engine';
+import type { Assessment } from '@degenguard/risk-engine';
 import type { Observed, TokenObservationSet } from '@degenguard/shared';
-import type { AnalysisResponse } from '@degenguard/validation';
+import type { AnalysisResponse, Thesis } from '@degenguard/validation';
 
 type Input = { key: string; observed: Observed<unknown> };
 
@@ -22,7 +22,8 @@ function inputs(set: TokenObservationSet): Input[] {
 export function toAnalysisResponse(
   set: TokenObservationSet,
   sources: SourceRef[],
-  positionSizeUsd: string,
+  assessment: Assessment,
+  thesis: Thesis,
 ): AnalysisResponse {
   const all = inputs(set);
   const asOf = Date.parse(set.asOf);
@@ -32,7 +33,7 @@ export function toAnalysisResponse(
       : [],
   );
   const created = set.poolCreatedAt.value;
-  const { entry, safety, exitability, exit, flags, summary } = assessToken(set, positionSizeUsd);
+  const { entry, safety, exitability, exit, flags, summary } = assessment;
 
   return {
     token: { mint: set.mint, ...set.token, isSimulated: set.isSimulated },
@@ -60,6 +61,7 @@ export function toAnalysisResponse(
     exit,
     flags,
     summary,
+    thesis,
     references: { gtScore: set.gtScore.value, gtScoreDetails: set.gtScoreDetails.value },
     freshness: {
       oldestInputAgeSeconds: ages.length > 0 ? Math.max(...ages) : null,
