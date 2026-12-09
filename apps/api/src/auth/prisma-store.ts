@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@degenguard/database';
+import { DEFAULT_WATCHLIST_NAME } from '@degenguard/shared';
 
 import type { AuthStore } from './store.js';
 
@@ -37,6 +38,7 @@ export function prismaAuthStore(prisma: PrismaClient): AuthStore {
           role,
           identities: { create: { provider, subject } },
           settings: { create: {} },
+          watchlists: { create: { name: DEFAULT_WATCHLIST_NAME } },
         },
       });
       return { id: user.id, role: user.role, displayName: user.displayName };
