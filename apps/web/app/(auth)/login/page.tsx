@@ -13,8 +13,8 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   return (
-    <div className="grid min-h-[calc(100dvh-16rem)] place-items-center py-8">
-      <Panel aria-labelledby="login-title" className="w-full max-w-md p-6 sm:p-8">
+    <div className="mx-auto flex min-h-[calc(100dvh-16rem)] w-full max-w-md flex-col justify-center py-8">
+      <div className="text-center">
         <h1 id="login-title" className="font-display text-2xl font-bold sm:text-3xl">
           Sign in or create an account
         </h1>
@@ -22,9 +22,9 @@ export default async function LoginPage({
           Enter your email and we send you a code. No password. You can check any token without an
           account.
         </p>
-        <div className="mt-6">
-          <SignInForm next={safeNextPath(Array.isArray(next) ? next[0] : next)} />
-        </div>
+      </div>
+      <Panel aria-labelledby="login-title" className="mt-6 p-6 sm:p-8">
+        <SignInForm next={safeNextPath(Array.isArray(next) ? next[0] : next)} />
       </Panel>
     </div>
   );
