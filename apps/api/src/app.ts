@@ -18,6 +18,7 @@ import type { Redis } from 'ioredis';
 
 import { requireSameOrigin } from './auth/origin.js';
 import { authenticate } from './auth/session.js';
+import { walletRoutes } from './routes/wallet.js';
 import { authRoutes, sessionDeps, type AuthDeps } from './routes/auth.js';
 import { registerErrorHandling } from './errors.js';
 import { systemRoutes, type SystemDeps } from './routes/system.js';
@@ -28,7 +29,7 @@ export type AppOptions = {
   isProduction: boolean;
   system: SystemDeps;
   tokens?: TokenDeps;
-  auth?: AuthDeps & { appUrl: string };
+  auth?: AuthDeps;
   // Without Redis the limiter counts in memory (tests only).
   rateLimitRedis?: Redis;
   routes?: (app: FastifyInstance) => void;
@@ -95,6 +96,7 @@ export async function buildApp(options: AppOptions) {
           authenticate(sessionDeps(auth), request, reply),
         );
         await scope.register(authRoutes(auth));
+        await scope.register(walletRoutes(auth));
       },
       { prefix: '/api/v1' },
     );

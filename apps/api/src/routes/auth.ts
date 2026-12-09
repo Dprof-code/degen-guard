@@ -28,6 +28,7 @@ export type AuthDeps = {
   now: () => Date;
   isProduction: boolean;
   adminEmails: string[];
+  appUrl: string;
 };
 
 export const sessionDeps = (deps: AuthDeps): SessionDeps => ({
@@ -36,7 +37,7 @@ export const sessionDeps = (deps: AuthDeps): SessionDeps => ({
   isProduction: deps.isProduction,
 });
 
-async function signInResponse(deps: AuthDeps, userId: string, isNewUser: boolean) {
+export async function signInResponse(deps: AuthDeps, userId: string, isNewUser: boolean) {
   const profile = await deps.store.getProfile(userId);
   if (!profile) throw new AppError('ERR_INTERNAL', 'Something went wrong on our side.');
   return {
