@@ -102,6 +102,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@degenguard/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../../packages/shared
