@@ -85,7 +85,7 @@ All values must be re-confirmed with the real key on Day 1 (`GET /api/v3/key` re
 | `api.jup.ag` requires an `x-api-key`; free keys at portal.jup.ag. `lite-api.jup.ag` is being deprecated. | VERIFIED |
 | `GET /swap/v1/quote` (Metis) works but Jupiter marks Metis as superseded by Swap V2. We only need quotes, never transactions. Use v1 `/quote`; evaluate a V2 quote-only path if v1 fails. | VERIFIED (live, 8 Dec): v1 answers with our key |
 | Free-tier rate limit: documented as 1 request/s (60/min). Our key allowed 10 requests per 10 s, then HTTP 429 with `x-ratelimit-reset` (Unix seconds) and no `retry-after`. | VERIFIED (live, 8 Dec) |
-| $100 and $2,000 sells of an SPL and a Token-2022 mint returned `outAmount`, `priceImpactPct` and `routePlan` in 170–490 ms. An untradable token returns HTTP 400 with `errorCode: TOKEN_NOT_TRADABLE`. The unit of `priceImpactPct` is not documented; scoring computes loss from `outAmount` and does not use it. | VERIFIED (live, 8 Dec) |
+| $100 and $2,000 sells of an SPL and a Token-2022 mint returned `outAmount`, `priceImpactPct` and `routePlan` in 170–490 ms. An untradable token returns HTTP 400 with `errorCode: TOKEN_NOT_TRADABLE`; a size larger than the routes can absorb returns HTTP 400 with `ROUTE_PLAN_DOES_NOT_CONSUME_ALL_THE_AMOUNT` (seen 9 Dec on a collapsed token) and is treated as no quote, not as a provider fault. The unit of `priceImpactPct` is not documented; scoring computes loss from `outAmount` and does not use it. | VERIFIED (live, 8 Dec) |
 
 ### 3.3 Solana RPC
 
