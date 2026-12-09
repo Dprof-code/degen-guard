@@ -43,7 +43,7 @@ export default async function LoginPage({
         <div className="absolute top-4 right-4 sm:right-8">
           <ThemeToggle />
         </div>
-        <div className="mt-2 text-lg">
+        <div className="mt-2 text-lg lg:hidden">
           <Brand />
         </div>
 
