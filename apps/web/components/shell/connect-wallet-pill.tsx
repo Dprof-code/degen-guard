@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Dialog } from 'radix-ui';
 import { useState } from 'react';
 
@@ -11,6 +11,7 @@ import { WalletSignInButton } from '@/components/auth/wallet-sign-in-button';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { shortAddress } from '@/lib/format';
+import { safeNextPath } from '@/lib/next-path';
 
 const PILL =
   'border-accent/60 text-ink hover:bg-raised inline-flex h-10 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition-colors sm:px-4';
@@ -23,6 +24,7 @@ const PILL =
 export function ConnectWalletPill({ className }: { className?: string }) {
   const { data: me } = useMe();
   const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 
@@ -75,7 +77,15 @@ export function ConnectWalletPill({ className }: { className?: string }) {
                 void queryClient.invalidateQueries({ queryKey: ['me'] });
                 void queryClient.invalidateQueries({ queryKey: ['holdings'] });
                 setOpen(false);
-                if (result?.isNewUser === true) router.push('/onboarding');
+                // On the sign-in page, go where the visitor was headed. Elsewhere, stay put.
+                if (pathname === '/login') {
+                  const next = safeNextPath(
+                    new URLSearchParams(window.location.search).get('next') ?? undefined,
+                  );
+                  router.replace(result?.isNewUser === true && next === '/' ? '/onboarding' : next);
+                } else if (result?.isNewUser === true) {
+                  router.push('/onboarding');
+                }
                 router.refresh();
               }}
             />

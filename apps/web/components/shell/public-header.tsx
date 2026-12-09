@@ -40,9 +40,9 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          {showActions && <ConnectWalletPill />}
           {showActions && pathname !== '/login' && (
             <>
-              <ConnectWalletPill />
               <Link
                 href={next}
                 className="bg-brand hover:bg-brand-strong hidden rounded-lg sm:inline-block px-4 py-2 text-sm font-semibold text-white transition-colors"
