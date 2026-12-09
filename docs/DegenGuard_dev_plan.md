@@ -396,7 +396,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.1 — [Backend] Telegram webhook, linking, commands (FR-COMM-02, 03, 06, 08)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ◐ Done and checked against a stand-in Bot API; the check against real Telegram needs a bot token from the owner. The onboarding link step waits for the onboarding page.
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ◐ Done and checked against a stand-in Bot API; linking and the bot reply were checked against real Telegram on 2026-12-09; the other commands have not been tried live. The onboarding link step waits for the onboarding page.
 - **Dependencies:** Task 3.8
 
 **What to do:** Model telegram_connections. `POST /telegram/link` (32-byte token, hashed in Redis, 10 min). Webhook route with path secret + `X-Telegram-Bot-Api-Secret-Token` check, enqueue update, return 200 fast. Worker handles `/start <token>`, `/watch`, `/analyze`, `/alerts`, `/settings`, `/stop`, `/help`. `TELEGRAM_MODE=polling` for local. Link Telegram from `/settings` and `/onboarding`.
@@ -407,7 +407,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.2 — [Worker] Telegram delivery, retries, throttle, logs (FR-COMM-04, 05, 07)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (tested against a mocked Bot API; live Telegram check pending a bot token)
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (mocked Bot API tests; live send to a real chat checked 2026-12-09)
 - **Dependencies:** Task 4.1
 
 **What to do:** Model notification_logs. `deliver-telegram` with message format MONITORING §11.3, retry schedule, 429/403/400 handling, global and per-chat limiters, per-user throttle + digest, severity preferences. Resolution messages for high/critical.
