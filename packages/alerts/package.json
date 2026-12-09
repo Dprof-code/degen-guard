@@ -18,6 +18,9 @@
     "test": "vitest run --config ../../vitest.config.js --root ."
   },
   "dependencies": {
-    "@degenguard/shared": "workspace:*"
+    "@degenguard/indicators": "workspace:*",
+    "@degenguard/scoring": "workspace:*",
+    "@degenguard/shared": "workspace:*",
+    "@degenguard/validation": "workspace:*"
   }
 }
