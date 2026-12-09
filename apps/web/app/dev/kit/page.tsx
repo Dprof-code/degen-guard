@@ -82,9 +82,7 @@ export default function KitPage() {
           </div>
         </Panel>
         <EmptyState title="Nothing here yet">Say why it is empty and what to do next.</EmptyState>
-        <ErrorState title="This could not be loaded">
-          What failed.
-        </ErrorState>
+        <ErrorState title="This could not be loaded">What failed.</ErrorState>
       </div>
       <div className="flex items-center gap-3">
         <TokenAvatar mint="sample-token" symbol="SOL" />
