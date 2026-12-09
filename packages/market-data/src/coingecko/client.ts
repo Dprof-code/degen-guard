@@ -38,6 +38,8 @@ export type CoinGeckoClientOptions = {
   governor: CreditGovernor;
   logError: LogProviderError;
   fetch?: typeof fetch;
+  /** Accept `SIM-` addresses. Set by replay only; live clients never do. */
+  simulated?: boolean;
   now?: () => number;
   timeoutMs?: number;
   /** Longest a request waits for a rate-limit token before giving up. */
@@ -60,6 +62,8 @@ export const MAX_TOP_HOLDERS = 40;
 const DEFAULT_PAUSE_MS = 30_000;
 const NETWORK = '/onchain/networks/solana';
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+/** A replayed token or pool: a real address renamed with `SIM-`. Only replay accepts it. */
+const SIMULATED_ADDRESS = /^SIM-[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 type Request<S> = {
   /** Path template, safe to store and log. */
@@ -77,12 +81,18 @@ function retryAfterMs(header: string | null, now: number): number {
   return Number.isFinite(ms) && ms > 0 ? ms : DEFAULT_PAUSE_MS;
 }
 
-function buildPath(endpoint: string, addresses: Request<unknown>['addresses']): string | null {
+function buildPath(
+  endpoint: string,
+  addresses: Request<unknown>['addresses'],
+  simulated: boolean,
+): string | null {
   let path = endpoint;
   for (const [name, value] of Object.entries(addresses ?? {})) {
     const list = typeof value === 'string' ? [value] : value;
     // Anything else could change which URL is requested.
-    if (!list.every((address) => ADDRESS.test(address))) return null;
+    const valid = (address: string) =>
+      ADDRESS.test(address) || (simulated && SIMULATED_ADDRESS.test(address));
+    if (!list.every(valid)) return null;
     path = path.replace(`{${name}}`, list.join(','));
   }
   return path;
@@ -111,7 +121,7 @@ export function createCoinGeckoClient(options: CoinGeckoClientOptions) {
     spec: Request<S>,
   ): Promise<ProviderResult<z.output<S>>> {
     const { endpoint } = spec;
-    const path = buildPath(endpoint, spec.addresses);
+    const path = buildPath(endpoint, spec.addresses, options.simulated === true);
     if (path === null) return { ok: false, reason: 'not_found' };
 
     let slot;

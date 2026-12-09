@@ -131,6 +131,13 @@ describe('CoinGecko client failures', () => {
     expect(await limiter.acquire(0)).toEqual({ ok: false, retryAfterMs: 30_000 });
   });
 
+  it('does not ask about a SIM- address: only replay accepts those', async () => {
+    const { client, requests } = setup(json({}));
+
+    expect(await client.token(`SIM-${MINT}`)).toEqual({ ok: false, reason: 'not_found' });
+    expect(requests).toEqual([]);
+  });
+
   it('reports an unknown token without logging a provider error', async () => {
     const { client, failures } = setup(json({ errors: [] }, 404));
 

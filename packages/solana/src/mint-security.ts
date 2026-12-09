@@ -43,9 +43,13 @@ export type SolanaRpcOptions = {
   fetch?: typeof fetch;
   now?: () => number;
   timeoutMs?: number;
+  /** Accept `SIM-` mints. Set by replay only; live clients never do. */
+  simulated?: boolean;
 };
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+/** A replayed mint: a real address renamed with `SIM-`. Only replay accepts it. */
+const SIMULATED_ADDRESS = /^SIM-[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const authority = (key: string | null): AuthorityStatus => (key === null ? 'revoked' : 'active');
 
 function isMintAccount(value: unknown): boolean {
@@ -111,7 +115,9 @@ export function createSolanaRpc(options: SolanaRpcOptions) {
   return {
     /** The mint as it is onchain now, or null when that cannot be established. */
     async getMintSecurity(mint: string): Promise<MintSecurity | null> {
-      if (!ADDRESS.test(mint)) return null;
+      if (!ADDRESS.test(mint) && !(options.simulated === true && SIMULATED_ADDRESS.test(mint))) {
+        return null;
+      }
 
       let response: Response;
       let body: unknown;

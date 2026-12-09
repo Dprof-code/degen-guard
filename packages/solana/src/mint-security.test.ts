@@ -131,4 +131,19 @@ describe('getMintSecurity', () => {
     expect(await rpc.getMintSecurity(MINT)).toBeNull();
     expect(await rpc.getMintSecurity('not an address')).toBeNull();
   });
+
+  it('refuses a SIM- mint unless replay turned simulated on', async () => {
+    const reply = () => Promise.resolve(Response.json({ result: { value: account({}) } }));
+    const live = setup(reply);
+    expect(await live.rpc.getMintSecurity(`SIM-${MINT}`)).toBeNull();
+
+    const replay = createSolanaRpc({
+      url: URL_WITH_KEY,
+      simulated: true,
+      limiter: { acquire: () => Promise.resolve({ ok: true }), pause: () => Promise.resolve() },
+      fetch: reply,
+    });
+    expect(await replay.getMintSecurity(`SIM-${MINT}`)).not.toBeNull();
+    expect(await replay.getMintSecurity('SIM-not an address')).toBeNull();
+  });
 });

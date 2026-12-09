@@ -79,8 +79,12 @@ function memoryStore(): QuoteStore {
 }
 
 /** The real provider clients, wired to answer through `send` instead of the network. */
-export function providersOver(send: typeof fetch, now: () => number): Providers {
-  const common = { fetch: send, now };
+export function providersOver(
+  send: typeof fetch,
+  now: () => number,
+  simulated = false,
+): Providers {
+  const common = { fetch: send, now, simulated };
   return {
     coinGecko: createCoinGeckoClient({
       ...common,
