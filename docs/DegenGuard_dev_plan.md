@@ -234,7 +234,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.5 — [Intel] Confidence, freshness, labels, persistence (FR-INTEL-02, 08, 09, 10)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 2.4
 
 **What to do:** Freshness thresholds + stale/expired logic (SCORING §6). Confidence formula and labels. Label + one-line summary templates (SCORING §8). Persist `token_scores` + `score_components` with `inputsHash`. Lint rule/test forbidding I/O and `Date.now` in `packages/scoring`. Wire scores into `POST /tokens/analyze` and `GET /tokens/{mint}` (full TDD §6.5 shape incl. GT Score reference).
