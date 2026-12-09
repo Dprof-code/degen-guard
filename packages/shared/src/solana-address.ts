@@ -24,3 +24,15 @@ export function isSolanaAddress(value: string): boolean {
   if (value.length < 32 || value.length > 44) return false;
   return decodeBase58(value)?.length === 32;
 }
+
+/** Base58 text for bytes, the form Solana uses for addresses and signatures. */
+export function encodeBase58(bytes: Uint8Array): string {
+  let number = 0n;
+  for (const byte of bytes) number = number * 256n + BigInt(byte);
+  let text = '';
+  for (; number > 0n; number /= 58n) text = `${ALPHABET.charAt(Number(number % 58n))}${text}`;
+  // A zero byte at the front is written as "1".
+  let zeros = 0;
+  while (bytes[zeros] === 0) zeros += 1;
+  return `${'1'.repeat(zeros)}${text}`;
+}

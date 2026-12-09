@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeBase58, isSolanaAddress } from './solana-address.js';
+import { decodeBase58, encodeBase58, isSolanaAddress } from './solana-address.js';
 
 describe('isSolanaAddress', () => {
   it.each([
@@ -37,5 +37,19 @@ describe('decodeBase58', () => {
 
   it('gives 32 bytes for an address', () => {
     expect(decodeBase58('So11111111111111111111111111111111111111112')?.length).toBe(32);
+  });
+});
+
+describe('encodeBase58', () => {
+  it('writes leading zero bytes as ones', () => {
+    expect(encodeBase58(Uint8Array.from([0, 0, 1]))).toBe('112');
+    expect(encodeBase58(new Uint8Array())).toBe('');
+  });
+
+  it('round-trips an address and random bytes', () => {
+    const address = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+    expect(encodeBase58(decodeBase58(address) ?? new Uint8Array())).toBe(address);
+    const bytes = Uint8Array.from({ length: 64 }, (_, i) => (i * 37 + 11) % 256);
+    expect([...(decodeBase58(encodeBase58(bytes)) ?? [])]).toEqual([...bytes]);
   });
 });
