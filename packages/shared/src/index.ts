@@ -6,3 +6,4 @@ export * from './solana-address.js';
 export * from './analysis.js';
 export * from './tiers.js';
 export * from './telegram.js';
+export * from './discovery.js';
