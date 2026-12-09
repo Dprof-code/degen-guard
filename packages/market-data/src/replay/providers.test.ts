@@ -119,6 +119,36 @@ describe('replay providers', () => {
     expect(result.ok).toBe(false);
   });
 
+  it('fails a provider while the scenario says so, then recovers', async () => {
+    const steps = `steps:
+  - at: "00:01:00"
+    fail: [coingecko]
+  - at: "00:03:00"
+    recover: [coingecko]
+`;
+    const { real, collect } = setup({ scenario: steps });
+    expect((await collect()).outcome).toBe('ok');
+    real.now = START + 2 * 60_000;
+    expect((await collect()).outcome).toBe('unavailable');
+    real.now = START + 4 * 60_000;
+    expect((await collect()).outcome).toBe('ok');
+  });
+
+  it('tells the bot side when the scenario has Telegram down', () => {
+    const steps = `steps:
+  - at: "00:01:00"
+    fail: [telegram]
+  - at: "00:02:00"
+    recover: [telegram]
+`;
+    const { set, real } = setup({ scenario: steps });
+    expect(set.telegramDown()).toBe(false);
+    real.now = START + 90_000;
+    expect(set.telegramDown()).toBe(true);
+    real.now = START + 150_000;
+    expect(set.telegramDown()).toBe(false);
+  });
+
   it('plays faster by the speed of the scenario', () => {
     const slow = setup({ scenario: 'speed: 1\n' });
     const fast = setup({ scenario: 'speed: 10\n' });

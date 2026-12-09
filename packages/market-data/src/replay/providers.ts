@@ -14,7 +14,7 @@ import type { RecordedResponse } from '../record/capture.js';
 import { openingTime, providersOver, readRecording, RECORDED_HOSTS } from '../record/replay.js';
 import { createReplayClock, type ReplayClock } from './clock.js';
 import { isSimulation, type Scenario } from './scenario.js';
-import { transformResponse } from './transform.js';
+import { outagesAt, transformResponse } from './transform.js';
 
 export const simMint = (mint: string) => `${SIM_PREFIX}${mint}`;
 
@@ -241,6 +241,8 @@ export type ReplayProviders = {
   /** Replay time in epoch milliseconds: the newest run's clock, or real time with none. */
   now: () => number;
   runs: () => ReplayRun[];
+  /** True while the newest run's scenario has the Telegram bot API failing. */
+  telegramDown: () => boolean;
 };
 
 export function createReplayProviders(realNow: () => number): ReplayProviders {
@@ -258,6 +260,16 @@ export function createReplayProviders(realNow: () => number): ReplayProviders {
     if (!run) return Promise.resolve(new Response('{}', { status: 404 }));
 
     const real = new URL(url.href.split(SIM_PREFIX).join(''));
+    // A scenario can make a provider fail for a while (D-155).
+    const provider =
+      real.origin === RECORDED_HOSTS.solana
+        ? 'solana'
+        : real.origin === RECORDED_HOSTS.jupiter
+          ? 'jupiter'
+          : 'coingecko';
+    if (outagesAt(run.scenario?.steps ?? [], run.clock.elapsedMs()).has(provider)) {
+      return Promise.resolve(new Response('{}', { status: 503 }));
+    }
     const answer = findResponse(run, real);
     if (!answer) return Promise.resolve(new Response('{}', { status: 404 }));
     const { found, only } = answer;
@@ -275,5 +287,11 @@ export function createReplayProviders(realNow: () => number): ReplayProviders {
     },
     now,
     runs: () => [...runs],
+    telegramDown: () => {
+      const run = runs.at(-1);
+      return run
+        ? outagesAt(run.scenario?.steps ?? [], run.clock.elapsedMs()).has('telegram')
+        : false;
+    },
   };
 }

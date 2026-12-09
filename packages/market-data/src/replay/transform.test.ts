@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RecordedResponse } from '../record/capture.js';
 import { parseScenario } from './scenario.js';
-import { stateAt, transformResponse } from './transform.js';
+import { outagesAt, stateAt, transformResponse } from './transform.js';
 
 const pool = () => ({
   attributes: {
@@ -69,6 +69,59 @@ describe('stateAt', () => {
     expect(stateAt(s, 90_000).liquidityUsd).toEqual({ absolute: null, factor: 0.5 });
     expect(stateAt(s, 150_000).liquidityUsd).toEqual({ absolute: 200, factor: 1 });
     expect(stateAt(s, 200_000).liquidityUsd).toEqual({ absolute: 200, factor: 0.5 });
+  });
+});
+
+describe('outagesAt', () => {
+  const s = steps(`
+  - at: "00:03:00"
+    fail: [coingecko, telegram]
+  - at: "00:09:00"
+    recover: [coingecko]
+`);
+
+  it('is empty before the first step, then lists who is failing', () => {
+    expect([...outagesAt(s, 179_999)]).toEqual([]);
+    expect([...outagesAt(s, 200_000)].sort()).toEqual(['coingecko', 'telegram']);
+  });
+
+  it('drops a target when it recovers, and keeps the others failing', () => {
+    expect([...outagesAt(s, 600_000)]).toEqual(['telegram']);
+  });
+});
+
+describe('authority steps', () => {
+  const mint = (authority: string | null) =>
+    response('mint_account', {
+      result: {
+        value: { data: { parsed: { info: { mintAuthority: authority, freezeAuthority: null } } } },
+      },
+    });
+  const info = (r: RecordedResponse) =>
+    (r.body as { result: { value: { data: { parsed: { info: Record<string, string | null> } } } } })
+      .result.value.data.parsed.info;
+  const on = steps(`
+  - at: "00:05:00"
+    set: { mintAuthorityActive: 1, freezeAuthorityActive: 1 }
+`);
+  const off = steps(`
+  - at: "00:05:00"
+    set: { mintAuthorityActive: 0 }
+`);
+
+  it('puts an authority on a revoked mint when its time comes', () => {
+    const original = mint(null);
+    expect(transformResponse(original, on, 100_000)).toBe(original);
+    const after = info(transformResponse(original, on, 400_000));
+    expect(after['mintAuthority']).toMatch(/^SIMAuthority/);
+    expect(after['freezeAuthority']).toMatch(/^SIMAuthority/);
+    expect(info(original)['mintAuthority']).toBeNull();
+  });
+
+  it('can also take an authority off', () => {
+    expect(
+      info(transformResponse(mint('RealAuthority'), off, 400_000))['mintAuthority'],
+    ).toBeNull();
   });
 });
 
