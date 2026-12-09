@@ -27,6 +27,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 DegenGuard
               </Link>
               <nav className="flex items-center gap-4" aria-label="Main">
+                <Link href="/discover" className="text-accent underline">
+                  Discover
+                </Link>
+                <Link href="/screener" className="text-accent underline">
+                  Screener
+                </Link>
                 <Link href="/glossary" className="text-accent underline">
                   Glossary
                 </Link>
