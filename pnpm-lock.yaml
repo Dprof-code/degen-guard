@@ -118,6 +118,9 @@ importers:
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../shared
+      '@degenguard/validation':
+        specifier: workspace:*
+        version: link:../validation
       '@prisma/adapter-pg':
         specifier: 7.10.1
         version: 7.10.1
