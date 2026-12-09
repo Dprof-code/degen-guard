@@ -146,7 +146,7 @@ Failed jobs after final attempt go to a dead-letter list visible on the admin pa
 
 ## 7. System risk rules
 
-Evaluated per token after `ScoresUpdated`/`SnapshotsPersisted`. Rules use our snapshot history; thresholds are **[PROVISIONAL]** config in the same versioned file as scoring.
+Evaluated per token after `ScoresUpdated`/`SnapshotsPersisted`. Rules use our snapshot history; thresholds are **[PROVISIONAL]** config, kept in `packages/risk-engine/src/config/rules.ts` so tuning them does not change the scoring version (DECISIONS D-107).
 
 | Code | Detection | Corroboration | Severity |
 |---|---|---|---|
