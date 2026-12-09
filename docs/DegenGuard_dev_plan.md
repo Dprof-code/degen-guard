@@ -477,7 +477,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 5.1 — [AI] Evidence packs + Claude client + numeric post-check (FR-AI-01, 03, 04, 06)
 
-- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☑ Done
 - **Dependencies:** Task 3.8
 
 **What to do:** `packages/ai`: evidence-pack builders (alert event, token), system prompt (no advice, no certainty, cite evidence keys, state missing/stale data), structured output schema (TDD §6.10), numeric post-check with one corrective retry then deterministic template fallback, budgets and `ai.enabled`. Model market_insights. Store model ID, prompt version, evidence hash.

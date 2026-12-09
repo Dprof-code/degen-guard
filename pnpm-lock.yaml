@@ -192,6 +192,15 @@ importers:
         specifier: ^4.23.15
         version: 4.23.15
 
+  packages/ai:
+    dependencies:
+      '@degenguard/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@degenguard/validation':
+        specifier: workspace:*
+        version: link:../validation
+
   packages/alerts:
     dependencies:
       '@degenguard/indicators':

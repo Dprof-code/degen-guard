@@ -490,6 +490,18 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-192 | [PROVISIONAL] `POST /alerts` takes an optional `positionId` (TARGET_HIT or STOP_HIT only, own open position in the same token, else 404/422); alerts expose `positionId`. Shortcuts on the position page use a USD price (`priceUsd`); the `pnlPct` form of these alerts has no UI yet. |
 | D-193 | [PROVISIONAL] Wallet import (FR-WATCH-06/07, `source=wallet`) is not part of this task; the column exists for it. Position value uses the last stored pool price, not a live one, and the page shows its age. |
 
+### 5.35 Task 5.1: explanation layer
+
+| ID | Decision |
+| --- | --- |
+| D-194 | [PROVISIONAL] `packages/ai` takes structured inputs, never database rows. Evidence is a flat map of dotted keys (`evidence.liquidity.before`, `score.safety`); unknown values are left out and listed in `missing`. Event evidence gets a computed `changePct` for every before/after pair so the answer can quote it instead of calculating. |
+| D-195 | [PROVISIONAL] Post-check: every number in an answer must equal an evidence number, rounded the way the answer rounded it (or within 0.5 % for K/M/B figures); numbers inside evidence text such as timestamps count. It also rejects the words buy, sell now, you should, guarantee, safe, 100 %, rug pull, real-time and "will pump/fall…", and any cited key that does not exist. One retry names the problems; a second failure uses the deterministic template (origin `fallback`, model `template`). |
+| D-196 | [PROVISIONAL] A provider failure or timeout is not a model fault: it throws `ERR_AI_UNAVAILABLE` and the caller shows "Explanation unavailable" (FR-AI-05); it does not fall back. Only a failed check falls back. |
+| D-197 | [PROVISIONAL] Limits: kill switch, then the global daily token budget (input plus output, counted per UTC day), then the hourly count per user (10) or per guest IP (3). The retry does not count as a second request. Counters sit behind a `BudgetStore` (Redis in the API, in memory in tests). Defaults live in `AI` in `packages/shared`; making them admin-editable is Task 5.7. |
+| D-198 | [PROVISIONAL] `market_insights` also stores `origin` (model or fallback), token counts and `is_simulated`. The evidence hash ignores `time.*` keys, so a refresh with unchanged scores reuses the stored answer (FR-AI-02). |
+| D-199 | [PROVISIONAL] "Should I …?" questions are answered by a fixed refusal that states the current scores and what is missing, with no model call (`adviceRefusal`). The ask endpoint that uses it is Task 5.3. |
+| D-200 | [PROVISIONAL] The Anthropic call is plain `fetch` to the Messages API with the key in a header; no SDK dependency. Not verified against the live API in this task (no live call made; tests use a fake). |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -565,6 +577,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 4.2: added D-138 to D-145. |
 | 2026-12-09 | Task 4.6: added D-176 to D-185. |
 | 2026-12-09 | Task 4.7: added D-186 to D-193. |
+| 2026-12-09 | Task 5.1: added D-194 to D-200. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |

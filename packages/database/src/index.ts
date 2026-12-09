@@ -13,3 +13,4 @@ export * from './replay.js';
 export * from './discovery.js';
 export * from './feed.js';
 export * from './positions.js';
+export * from './insights.js';

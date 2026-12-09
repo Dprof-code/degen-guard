@@ -894,3 +894,34 @@ model Position {
   @@index([tokenId, status])
   @@map("positions")
 }
+
+enum InsightSubjectType {
+  token
+  alert_event
+  market
+
+  @@map("insight_subject_type")
+}
+
+/// What Claude (or the fallback template) said about a token or an alert event (PRD §9).
+/// The evidence hash lets an unchanged input reuse the answer instead of asking again.
+model MarketInsight {
+  id            String             @id @default(uuid(7)) @db.Uuid
+  subjectType   InsightSubjectType @map("subject_type")
+  /// A token's mint, or an alert event's id.
+  subjectId     String             @map("subject_id")
+  model         String
+  promptVersion String             @map("prompt_version")
+  evidenceHash  String             @map("evidence_hash")
+  /// `model` when Claude's answer passed the checks; `fallback` for the deterministic template.
+  origin        String
+  bodyJson      Json               @map("body_json")
+  inputTokens   Int                @default(0) @map("input_tokens")
+  outputTokens  Int                @default(0) @map("output_tokens")
+  isSimulated   Boolean            @default(false) @map("is_simulated")
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([subjectType, subjectId, evidenceHash, promptVersion])
+  @@index([createdAt])
+  @@map("market_insights")
+}

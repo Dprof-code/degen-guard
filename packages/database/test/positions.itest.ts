@@ -313,3 +313,23 @@ describe('risk events reach holders', () => {
     expect(events.map((e) => e.userId)).toEqual([bob]);
   });
 });
+
+describe('market insights', () => {
+  it('finds the newest answer for the same evidence, and counts model tokens only', async () => {
+    const { saveInsight, findInsight, tokensUsedSince } = await import('../src/insights.js');
+    const key = {
+      subjectType: 'token' as const,
+      subjectId: 'pos-mint',
+      evidenceHash: 'h1',
+      promptVersion: 'explain-v1',
+    };
+    const base = { ...key, model: 'm', body: { a: 1 }, isSimulated: false };
+    await saveInsight(prisma, { ...base, origin: 'model', inputTokens: 100, outputTokens: 40 });
+    await saveInsight(prisma, { ...base, origin: 'fallback', inputTokens: 0, outputTokens: 0 });
+    const found = await findInsight(prisma, key);
+    expect(found?.origin).toBe('fallback');
+    expect(await findInsight(prisma, { ...key, evidenceHash: 'other' })).toBeNull();
+    expect(await tokensUsedSince(prisma, new Date(Date.now() - 60_000))).toBe(140);
+    expect(await tokensUsedSince(prisma, new Date(Date.now() + 60_000))).toBe(0);
+  });
+});
