@@ -87,3 +87,11 @@ export const walletVerifySchema = z.object({
   signature: z.string().max(200),
   link: z.boolean().default(false),
 });
+
+// The signed fields are whatever Telegram sent, so unknown ones are kept for the check.
+export const telegramVerifySchema = z.looseObject({
+  id: z.number().int().positive(),
+  auth_date: z.number().int(),
+  hash: z.string().max(100),
+  link: z.boolean().default(false),
+});
