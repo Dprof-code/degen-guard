@@ -42,15 +42,9 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
         <div className="ml-auto flex items-center gap-2">
           {showActions && pathname !== '/login' && (
             <>
-              <Link
-                href={next}
-                className="text-muted hover:text-ink hidden rounded-md px-3 py-1.5 text-sm font-medium sm:inline"
-              >
-                Sign in
-              </Link>
               <ConnectWalletPill />
               <Link
-                href="/login"
+                href={next}
                 className="bg-brand hover:bg-brand-strong hidden rounded-lg sm:inline-block px-4 py-2 text-sm font-semibold text-white transition-colors"
               >
                 Get started
@@ -94,24 +88,13 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
                   ))}
                   {showActions && (
                     <Link
-                      href="/login"
+                      href={next}
                       onClick={() => {
                         setOpen(false);
                       }}
                       className="bg-brand mt-2 flex min-h-11 items-center justify-center rounded-lg px-3 font-semibold text-white sm:hidden"
                     >
                       Get started
-                    </Link>
-                  )}
-                  {showActions && (
-                    <Link
-                      href={next}
-                      onClick={() => {
-                        setOpen(false);
-                      }}
-                      className="hover:bg-raised flex min-h-11 items-center rounded-lg px-3 font-medium"
-                    >
-                      Sign in
                     </Link>
                   )}
                 </nav>
