@@ -370,6 +370,22 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-112 | One drop can open events from more than one rule (for example R_LIQ_DROP_FAST and R_LIQ_DROP_SLOW), each with its own risk event and alert event. Merging them for the user is left to Task 3.8 and the alert feed. |
 | D-113 | `score-token` keeps the exit quote it takes in the cached sources, and then asks `evaluate-risk` to run (priority 1). `evaluate-risk` reads liquidity history from the database, because the cached copy is old. |
 
+### 5.27 Decided during Task 3.8 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-114 | Creating an alert for a token DegenGuard has never analyzed answers 404 `ERR_NOT_FOUND` ("open its page first"); it does not start an analysis. Watching a token still does (D-93). |
+| D-115 | `TARGET_HIT` and `STOP_HIT` accept `priceUsd` or `pnlPct`. A `pnlPct` alert reads as unknown (never fires) until positions exist in Task 4.4. |
+| D-116 | Re-arm margins are those of MONITORING §8.1 (1 % price, 5 % liquidity and volume, 3 score points). `PRICE_CHANGE`, `LIQUIDITY_CHANGE`, `ENTRY_ZONE` and `THESIS_STATE` have no value to move back from, so they re-arm as soon as the condition is false. |
+| D-117 | A fire inside the cooldown is held back and the alert stays armed, so it fires once the cooldown has passed if the condition still holds. The dedup key is `sha256(user_alert, alertId, tokenId, epoch, severity)`, so a repeated job cannot add a second event. |
+| D-118 | A user alert's open events become `RESOLVED` after two evaluations in a row where the condition is false (`alerts.clear_streak`). An unreadable evaluation changes neither the streak nor the armed state. |
+| D-119 | An optional `severity: "high"` in the params raises a warning-level alert. `LIQUIDITY_*` and `STOP_HIT` are always `high`. |
+| D-120 | `SCORE_THRESHOLD.positionSizeUsd` is accepted but the Exitability value used is the one for the token's analysis size, until scores for several sizes are kept. |
+| D-121 | `ENTRY_ZONE` confirmations: volume acceleration = volume h1 divided by (volume h24 / 24); buy share = buy volume over total volume in the last hour; liquidity and Safety as stored. A confirmation that cannot be read makes the alert unknown, not false. |
+| D-122 | Every alert event (user alert or risk event) gets one `notifications` row, unique per event. `GET /notifications` returns the newest 50 (optionally after `since`) with the unread count and server time. `GET /alerts/events` pages by event id (`nextCursor`). Acknowledging an event that is not `OPEN` returns it unchanged. |
+| D-123 | The 24 h expiry runs every 10 minutes in the maintenance queue (`expire-alert-events`): an `OPEN` event not updated for 24 h, whose risk event (if any) has not updated for 24 h either, becomes `EXPIRED`. |
+| D-124 | Event detail returns the evidence only. Delivery log and AI explanation join it in Tasks 4.x and 5.x. A Telegram resolution message is part of the Telegram task. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -440,6 +456,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 3.5: added D-91 to D-96. |
 | 2026-12-09 | Task 3.6: added D-97 to D-104 and the budget question. |
 | 2026-12-09 | Task 3.7: added D-105 to D-113. |
+| 2026-12-09 | Task 3.8: added D-114 to D-124. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |
