@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
 
 import { getNotifications } from '@/lib/alerts-api';
 
@@ -19,22 +18,3 @@ export const useNotifications = (enabled = true) =>
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   });
-
-/** The "Alerts" link in the header with the number of unread alerts. Only for signed-in users. */
-export function NotificationBell() {
-  const { data } = useNotifications();
-  const unread = data?.unread ?? 0;
-  return (
-    <Link href="/alerts" className="text-accent inline-flex items-center gap-1.5 underline">
-      Alerts
-      {unread > 0 && (
-        <span
-          className="bg-critical inline-flex min-w-6 items-center justify-center rounded-full px-1.5 text-sm font-bold text-white no-underline"
-          aria-label={`${String(unread)} unread`}
-        >
-          {unread > 99 ? '99+' : unread}
-        </span>
-      )}
-    </Link>
-  );
-}
