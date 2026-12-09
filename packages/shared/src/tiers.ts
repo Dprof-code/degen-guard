@@ -67,3 +67,23 @@ export function computeBudget(input: BudgetInput) {
     total: monitoring + input.discoveryCallsPerDay,
   };
 }
+
+// Job names (MONITORING §6). Schedulers use stable ids built from the tier and kind.
+export const MONITORING_JOBS = {
+  assignTiers: 'assign-tiers',
+  scoreToken: 'score-token',
+  refresh: {
+    pools: 'refresh-pools',
+    candles: 'refresh-candles',
+    trades: 'refresh-trades',
+    info: 'refresh-token-info',
+    holders: 'refresh-holders',
+  },
+} as const satisfies {
+  assignTiers: string;
+  scoreToken: string;
+  refresh: Record<RefreshKind, string>;
+};
+
+export const schedulerId = (kind: RefreshKind, tier: Tier) =>
+  `${MONITORING_JOBS.refresh[kind]}:t${String(tier)}`;
