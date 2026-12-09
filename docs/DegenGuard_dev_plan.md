@@ -315,7 +315,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.3 — [Backend] Telegram Login verification + identity linking (FR-AUTH-03, 04, 10)
 
-- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 3.1
 
 **What to do:** `POST /auth/telegram/verify` (HMAC check with SHA256(bot token), `auth_date` ≤ 24 h). `DELETE /me/identities/{id}` with last-identity guard.
