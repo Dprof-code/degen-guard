@@ -1,52 +1,13 @@
 // Account calls to /api/v1/*, checked against the shared schemas (TDD §6.4).
 import {
-  errorEnvelopeSchema,
   meResponseSchema,
   signInResponseSchema,
   walletNonceResponseSchema,
   type MeResponse,
 } from '@degenguard/validation';
-import type { z } from 'zod';
 
 import { ApiError } from './api';
-
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
-
-async function fetchOk(method: Method, path: string, body?: object): Promise<Response> {
-  let response: Response;
-  try {
-    response = await fetch(path, {
-      method,
-      ...(body
-        ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
-        : {}),
-    });
-  } catch {
-    throw new ApiError('ERR_PROVIDER_UNAVAILABLE');
-  }
-  if (!response.ok) {
-    const failure = errorEnvelopeSchema.safeParse(await response.json().catch(() => null));
-    throw new ApiError(failure.success ? failure.data.error.code : 'ERR_INTERNAL');
-  }
-  return response;
-}
-
-async function call<S extends z.ZodType>(
-  method: Method,
-  path: string,
-  schema: S,
-  body?: object,
-): Promise<z.output<S>> {
-  const response = await fetchOk(method, path, body);
-  const parsed = schema.safeParse(await response.json().catch(() => null));
-  if (!parsed.success) throw new ApiError('ERR_INTERNAL');
-  return parsed.data;
-}
-
-/** For calls that answer with no body. */
-async function send(method: Method, path: string, body?: object): Promise<void> {
-  await fetchOk(method, path, body);
-}
+import { call, send } from './http';
 
 /** The signed-in account, or null for a guest. */
 export async function getMe(): Promise<MeResponse | null> {
