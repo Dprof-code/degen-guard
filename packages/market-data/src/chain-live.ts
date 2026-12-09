@@ -59,6 +59,7 @@ export function createLiveSolanaRpc(options: Shared & { url: string; timeoutMs?:
     fetch: options.fetch,
     timeoutMs: options.timeoutMs,
     limiter: limiter(options, 'solana', SOLANA_RATE),
-    onFailure: (failure) => log({ provider: 'solana_rpc', endpoint: 'getAccountInfo', ...failure }),
+    onFailure: ({ method, ...failure }) =>
+      log({ provider: 'solana_rpc', endpoint: method ?? 'getAccountInfo', ...failure }),
   });
 }
