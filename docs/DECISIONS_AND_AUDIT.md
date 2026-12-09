@@ -149,6 +149,7 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | O-3 | Which hackathon **track** are you entering? | Affects demo emphasis only. | A consumer-facing track whose lens is "usable by someone new to crypto". |
 | O-4 | **Answered 9 Dec [CONFIRMED]:** the issuer allowlist also covers a Token-2022 permanent delegate. | Without it PYUSD would score Exitability 0. | Listed issuers get `ISSUER_CONTROLS` (info); every other token keeps `PERMANENT_DELEGATE` (critical). Its S1 sub-score for listed issuers is 60, like the authorities **[PROVISIONAL]**. No scoring code exists yet, so the methodology stays `2026.12-v1`. |
 | O-5 | **Answered 9 Dec [CONFIRMED]:** Entry confidence is limited to `medium` until there is liquidity history. | The §6.2 formula alone gave a first analysis `high`, against the sentence beneath it. | Applied when the 1 h liquidity change is missing: confidence value at most 0.79 **[PROVISIONAL]**. No score has been stored, so the version stays `2026.12-v1`. |
+| O-6 | No score or flag looks at a large price fall over 24 h. A recorded token down 95 % in a day scores Safety 89 ("Few warning signs found") with no flag. Add a `high` flag for a large 24 h fall? | A beginner would be told a collapsed token shows few warning signs. | No change: the methodology is applied as written. Decide before the golden outputs (Task 2.6). |
 
 ### 5.3 Decided during Task 1.1 **[PROVISIONAL]**
 
@@ -238,6 +239,16 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-53 | The stale share in §6.2 is measured over the inputs used, each counted by its weight in the score. Coverage and confidence are rounded to 4 decimals before the 0.50 and label thresholds. |
 | D-54 | A computed sub-indicator is `stale` if any observation behind it is stale, takes their oldest `observedAt`, and has source `derived` when they differ. Holder growth compares the latest point of the holder series with the point 24 h earlier, never with `holderCount`. |
 
+### 5.13 Decided during Task 2.3 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-55 | A top holder is a pool when CoinGecko labels it `LP` (seen in recordings) or its address is the primary pool; the burn account is the incinerator. Top-10 comes from `top_holders`; without it S2 uses CoinGecko's `top_10` as `estimated`, and the holder flags stay silent. |
+| D-56 | The allowlist holds the USDC, USDT and PYUSD mints only. |
+| D-57 | `LIQUIDITY_COLLAPSE`: this reading and the snapshot before it are both at most 50 % of the earlier peak within 1 h. `LIQUIDITY_DROP`: at most 75 % of the 15 min peak. `DATA_STALE`: half or more of the inputs a factor used are stale. |
+| D-58 | Several Token-2022 extensions score as the worst one. A configured transfer fee of 0 counts as "≤ 100 bps". |
+| D-59 | An override is listed only when it changes a score, and only OV-2 sets a score that had no estimate. The first-analysis confidence limit (O-5) applies to Entry only. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -305,6 +316,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 2.3: O-5 answered; added D-55 to D-59 and O-6. |
 | 2026-12-09 | Task 2.2: added D-53, D-54 and O-5. |
 | 2026-12-09 | Task 2.1: added D-49 to D-52. |
 | 2026-12-09 | Task 1.9: added D-47 and D-48. |
