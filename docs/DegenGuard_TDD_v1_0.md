@@ -427,6 +427,7 @@ CREATE TABLE system_settings (
 | ERR_PROVIDER_UNAVAILABLE | 503 | Upstream market data unavailable; partial results may be in `details`. |
 | ERR_DATA_BUDGET_EXHAUSTED | 503 | Daily data budget reached; cached data only. |
 | ERR_LIMIT_REACHED | 409 | User cap reached (watchlists, presets, alerts). |
+| ERR_CONFLICT | 409 | The request clashes with the current state (a replay is already running; stop it first). |
 | ERR_SIGNATURE_INVALID | 401 | SIWS signature/message invalid. |
 | ERR_NONCE_EXPIRED | 401 | SIWS nonce missing/expired/used. |
 | ERR_CODE_INVALID | 401 | Email code wrong or expired. |
