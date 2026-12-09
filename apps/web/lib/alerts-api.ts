@@ -16,11 +16,18 @@ export type { AlertDefinition, AlertEventView, NotificationView };
 
 const encode = encodeURIComponent;
 
-export const createAlert = async (body: Pick<CreateAlert, 'mint' | 'type' | 'params'>) =>
-  (await call('POST', '/api/v1/alerts', z.object({ alert: alertSchema }), body)).alert;
+export const createAlert = async (
+  body: Pick<CreateAlert, 'mint' | 'type' | 'params'> & { positionId?: string },
+) => (await call('POST', '/api/v1/alerts', z.object({ alert: alertSchema }), body)).alert;
 
-export const getAlerts = async (): Promise<AlertDefinition[]> =>
-  (await call('GET', '/api/v1/alerts', z.object({ data: z.array(alertSchema) }))).data;
+export const getAlerts = async (mint?: string): Promise<AlertDefinition[]> =>
+  (
+    await call(
+      'GET',
+      `/api/v1/alerts${mint ? `?mint=${encode(mint)}` : ''}`,
+      z.object({ data: z.array(alertSchema) }),
+    )
+  ).data;
 
 export const setAlertStatus = async (id: string, status: 'ACTIVE' | 'PAUSED') =>
   (
