@@ -41,7 +41,11 @@ import {
   readTokenForRisk,
   resolveAlertEvents,
   saveRuleStep,
+  findInsight,
+  readAlertEventSource,
+  readBoolSetting,
   readNumberSetting,
+  saveInsight,
   readTierTokens,
   readTokenWatchers,
   saveThesis,
@@ -94,6 +98,8 @@ import {
   TELEGRAM_UPDATE_JOB,
   TIER_SCHEDULE,
   type Tier,
+  AI,
+  EXPLAIN_ALERT_JOB,
 } from '@degenguard/shared';
 import { loadEnv } from '@degenguard/shared/env';
 import {
@@ -104,6 +110,13 @@ import {
   screenCandidateJobSchema,
   telegramUpdateJobSchema,
 } from '@degenguard/validation';
+import {
+  AiUnavailableError,
+  createClaudeClient,
+  explain,
+  redisBudget,
+  type Limits as AiLimits,
+} from '@degenguard/ai';
 import { Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { pino } from 'pino';
@@ -132,6 +145,7 @@ import {
 import { MEGAFILTER_QUERY, runSweep, sweepSource, type SweepDeps } from './discovery/sweep.js';
 import { createQueues } from './queues.js';
 import { evaluateRisk, type EvaluateDeps } from './risk/evaluate.js';
+import { explainAlertJob, type ExplainAlertDeps } from './ai/explain-alert.js';
 import { fanoutJobId, fanoutRiskEvent, type FanoutDeps } from './risk/fanout.js';
 
 const env = loadEnv();
@@ -276,8 +290,39 @@ const enqueueDelivery = async (eventId: string, kind: DeliveryKind, severity: Se
   );
 };
 
+// The explanation runs beside delivery and never gates it (FR-AI-05).
+const aiQueue = createQueues(redis)['ai-insights'];
+const enqueueExplain = (eventId: string) =>
+  aiQueue.add(
+    EXPLAIN_ALERT_JOB,
+    { alertEventId: eventId },
+    {
+      jobId: `${EXPLAIN_ALERT_JOB}-${eventId}`,
+      priority: 6,
+      attempts: 2,
+      removeOnComplete: true,
+      removeOnFail: 200,
+    },
+  );
+const enqueueDeliveryAndExplain = async (
+  eventId: string,
+  kind: DeliveryKind,
+  severity: Severity,
+) => {
+  await enqueueDelivery(eventId, kind, severity);
+  if (kind !== 'ALERT') return;
+  try {
+    await enqueueExplain(eventId);
+  } catch (error) {
+    log.warn(
+      { eventId, err: error instanceof Error ? error.message : 'unknown' },
+      'explain not queued',
+    );
+  }
+};
+
 const userAlertDeps: UserAlertDeps = {
-  enqueueDelivery,
+  enqueueDelivery: enqueueDeliveryAndExplain,
   ...sourcesCache,
   readHistory: (mint) => readLiquidityHistory(prisma, mint, clockNow()),
   readToken: (mint) => readTokenForRisk(prisma, mint),
@@ -332,7 +377,7 @@ const fanoutDeps: FanoutDeps = {
   readEvent: (id) => readRiskEvent(prisma, id),
   fanOut: (id, message, now) => fanOutRiskEvent(prisma, id, message, now),
   resolve: (id) => resolveAlertEvents(prisma, id),
-  enqueueDelivery,
+  enqueueDelivery: enqueueDeliveryAndExplain,
   now: clockNow,
 };
 
@@ -564,6 +609,59 @@ const maintenanceWorker = new Worker(
     log.info({ jobId: job.id, ...result }, 'tiers assigned');
   },
   { connection: redis, concurrency: 1 },
+);
+// MONITORING §6: two at a time, one retry, 20 s timeout. Without a key nothing is explained.
+const claude =
+  env.ANTHROPIC_API_KEY === undefined
+    ? null
+    : createClaudeClient({ apiKey: env.ANTHROPIC_API_KEY });
+const budget = redisBudget(redis);
+const readAiLimits = async (): Promise<AiLimits> => ({
+  enabled: claude !== null && (await readBoolSetting(prisma, 'ai.enabled')),
+  userRequestsPerHour: await readNumberSetting(prisma, 'ai.user_requests_per_hour'),
+  guestRequestsPerHour: AI.guestRequestsPerHour,
+  dailyTokenBudget: await readNumberSetting(prisma, 'ai.daily_token_budget'),
+});
+const explainDeps: ExplainAlertDeps = {
+  enabled: async () => (await readAiLimits()).enabled,
+  readSource: (eventId) => readAlertEventSource(prisma, eventId),
+  hasInsight: async (eventId, evidenceHash, promptVersion) =>
+    (await findInsight(prisma, {
+      subjectType: 'alert_event',
+      subjectId: eventId,
+      evidenceHash,
+      promptVersion,
+    })) !== null,
+  explain: async (pack) => {
+    if (claude === null) throw new AiUnavailableError('AI is not configured.');
+    return explain(
+      { client: claude, budget, limits: await readAiLimits(), now: () => new Date() },
+      pack,
+      { kind: 'system', id: 'worker' },
+    );
+  },
+  save: (source, result) =>
+    saveInsight(prisma, {
+      subjectType: 'alert_event',
+      subjectId: source.eventId,
+      model: result.model,
+      promptVersion: result.promptVersion,
+      evidenceHash: result.evidenceHash,
+      origin: result.origin,
+      body: result.body,
+      inputTokens: result.inputTokens,
+      outputTokens: result.outputTokens,
+      isSimulated: source.isSimulated,
+    }),
+};
+const aiWorker = new Worker(
+  'ai-insights',
+  async (job) => {
+    if (job.name !== EXPLAIN_ALERT_JOB) throw new Error(`unknown job ${job.name}`);
+    const outcome = await explainAlertJob(explainDeps, job.data);
+    log.info({ jobId: job.id, ...outcome }, 'alert explained');
+  },
+  { connection: redis, concurrency: 2 },
 );
 // MONITORING §6: four at a time each.
 const riskWorker = new Worker(
@@ -802,6 +900,7 @@ async function shutdown(signal: string) {
       discoveryWorker,
       riskWorker,
       alertWorker,
+      aiWorker,
       notificationsWorker,
     ]
       .filter((w): w is Worker => w !== null)
