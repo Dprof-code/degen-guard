@@ -40,6 +40,7 @@ Deleting a token deletes its pools, snapshots, candles, quotes and scores (used 
 | Table | Key columns | Notes |
 |---|---|---|
 | `token_scores` | `token_id`, `kind`, `value`, `status`, `confidence`, `coverage`, `label`, `flags`, `overrides_json`, `method`, `position_size_usd`, `scoring_version`, `inputs_hash`, `snapshot_refs_json`, `as_of` | One row per score per analysis; never updated. `method` and `position_size_usd` are set for Exitability. |
+| `trading_theses` | `token_id`, `state`, `reasons`, `entry_zone_json`, `confirmations_json`, `invalidations_json`, `reference_levels_json`, `rationale_json`, `baseline_json`, `low_entry_streak`, `scoring_version`, `inputs_hash`, `created_at`, `updated_at`, `expires_at` | One row per setup, updated as its state moves. |
 | `score_components` | `token_score_id`, `factor_code`, `weight`, `value`, `contribution`, `coverage`, `inputs_json` | One row per factor. |
 
 ### System
@@ -67,6 +68,7 @@ Values mirror `packages/shared`; a test fails if they differ.
 | `ExitMethod` | `jupiter_quote`, `jupiter_quote_via_sol`, `amm_estimate`, `bonding_curve` |
 | `ScoreKind` | `entry`, `safety`, `exitability` |
 | `ScoreStatus` | `OK`, `INSUFFICIENT_DATA` |
+| `ThesisState` | `ACTIVE`, `CONFIRMED`, `WEAKENING`, `INVALIDATED`, `EXPIRED`, `BLOCKED`, `NO_SETUP` |
 
 ## 4. Indexes
 

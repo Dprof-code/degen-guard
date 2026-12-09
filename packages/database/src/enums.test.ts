@@ -13,6 +13,7 @@ describe('Prisma enums', () => {
     'ExitMethod',
     'ScoreKind',
     'ScoreStatus',
+    'ThesisState',
   ] as const)('%s matches packages/shared', (name) => {
     expect(Object.values($Enums[name])).toEqual([...shared[name]]);
   });

@@ -82,6 +82,18 @@ enum ScoreStatus {
   @@map("score_status")
 }
 
+enum ThesisState {
+  ACTIVE
+  CONFIRMED
+  WEAKENING
+  INVALIDATED
+  EXPIRED
+  BLOCKED
+  NO_SETUP
+
+  @@map("thesis_state")
+}
+
 model Token {
   id          String        @id @default(uuid(7)) @db.Uuid
   mint        String        @unique
@@ -100,6 +112,7 @@ model Token {
   holderSnapshots   HolderSnapshot[]
   exitQuotes        ExitQuote[]
   scores            TokenScore[]
+  theses            TradingThesis[]
 
   @@map("tokens")
 }
@@ -289,6 +302,32 @@ model ScoreComponent {
 
   @@index([tokenScoreId])
   @@map("score_components")
+}
+
+/// One row per setup; its state, zone note and confirmations move over time.
+model TradingThesis {
+  id                  String      @id @default(uuid(7)) @db.Uuid
+  tokenId             String      @map("token_id") @db.Uuid
+  state               ThesisState
+  reasons             String[]
+  entryZoneJson       Json?       @map("entry_zone_json")
+  confirmationsJson   Json        @map("confirmations_json")
+  invalidationsJson   Json        @map("invalidations_json")
+  referenceLevelsJson Json        @map("reference_levels_json")
+  rationaleJson       Json        @map("rationale_json")
+  baselineJson        Json        @map("baseline_json")
+  lowEntryStreak      Int         @default(0) @map("low_entry_streak")
+  scoringVersion      String      @map("scoring_version")
+  inputsHash          String      @map("inputs_hash")
+  createdAt           DateTime    @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  expiresAt           DateTime    @map("expires_at") @db.Timestamptz(3)
+  isSimulated         Boolean     @default(false) @map("is_simulated")
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, createdAt(sort: Desc)])
+  @@map("trading_theses")
 }
 
 model ProviderError {
