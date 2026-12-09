@@ -32,6 +32,8 @@ export type AuthDeps = {
   isProduction: boolean;
   adminEmails: string[];
   appUrl: string;
+  /** What `/me` shows for the Telegram connection. Absent: not linked. */
+  telegramLink?: (userId: string) => Promise<{ status: string; username: string | null } | null>;
   /** Absent when Telegram is not set up; the Telegram routes then answer 503. */
   telegramBotToken?: string;
 };
@@ -191,6 +193,12 @@ export const authRoutes =
       const auth = requireUser(request);
       const profile = await deps.store.getProfile(auth.user.id);
       if (!profile) throw new AppError('ERR_UNAUTHENTICATED', 'Please sign in to continue.');
+      const telegramState = async (userId: string) => {
+        const link = deps.telegramLink ? await deps.telegramLink(userId) : null;
+        return link
+          ? { linked: true, status: link.status, username: link.username }
+          : { linked: false, status: null, username: null };
+      };
       return {
         user: {
           id: profile.user.id,
@@ -205,8 +213,7 @@ export const authRoutes =
           verifiedAt: identity.verifiedAt.toISOString(),
         })),
         settings: profile.settings,
-        // Filled in with the Telegram link (Task 4.1).
-        telegram: { linked: false, status: null, username: null },
+        telegram: await telegramState(auth.user.id),
       };
     });
 

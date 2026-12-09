@@ -1,4 +1,9 @@
-import { createPrismaClient, readNumberSetting } from '@degenguard/database';
+import {
+  createPrismaClient,
+  readNumberSetting,
+  readTelegramLink,
+  unlinkTelegram,
+} from '@degenguard/database';
 import { loadEnv } from '@degenguard/shared/env';
 import { Redis } from 'ioredis';
 
@@ -9,6 +14,7 @@ import { redisKeyValue } from './auth/kv.js';
 import { prismaAuthStore } from './auth/prisma-store.js';
 import { prismaWatchStore } from './watch/prisma-store.js';
 import { prismaAlertStore } from './alerts/prisma-store.js';
+import { createTelegramQueue } from './telegram-queue.js';
 import { TIER_INTERVAL_KEYS, tierIntervals } from './tier-intervals.js';
 
 // Caddy and the compose health check expect this port.
@@ -21,6 +27,8 @@ const prisma = createPrismaClient(env.DATABASE_URL);
 const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, commandTimeout: 2_000 });
 
 const analyze = createAnalyzeQueue(redis);
+const telegramQueue = createTelegramQueue(redis);
+const kv = redisKeyValue(redis);
 
 // Without a Resend key, local runs write the code to a git-ignored file instead.
 function chooseMail(): EmailTransport {
@@ -43,14 +51,42 @@ const app = await buildApp({
   },
   auth: {
     store: prismaAuthStore(prisma),
-    kv: redisKeyValue(redis),
+    kv,
     mail: chooseMail(),
     now: () => new Date(),
     isProduction,
     adminEmails: env.ADMIN_EMAILS,
     appUrl: env.APP_URL,
     ...(env.TELEGRAM_BOT_TOKEN === undefined ? {} : { telegramBotToken: env.TELEGRAM_BOT_TOKEN }),
+    telegramLink: async (userId) => {
+      const link = await readTelegramLink(prisma, userId);
+      return link ? { status: link.status, username: link.username } : null;
+    },
   },
+  telegram: {
+    kv,
+    store: {
+      read: async (userId) => {
+        const link = await readTelegramLink(prisma, userId);
+        return link ? { status: link.status, username: link.username } : null;
+      },
+      unlink: (userId) => unlinkTelegram(prisma, userId),
+    },
+    now: () => new Date(),
+    ...(env.TELEGRAM_BOT_USERNAME === undefined ? {} : { botUsername: env.TELEGRAM_BOT_USERNAME }),
+  },
+  ...(env.TELEGRAM_MODE === 'webhook' &&
+  env.TELEGRAM_BOT_TOKEN !== undefined &&
+  env.TELEGRAM_WEBHOOK_SECRET !== undefined &&
+  env.TELEGRAM_WEBHOOK_PATH_SECRET !== undefined
+    ? {
+        telegramWebhook: {
+          secret: env.TELEGRAM_WEBHOOK_SECRET,
+          pathSecret: env.TELEGRAM_WEBHOOK_PATH_SECRET,
+          enqueue: (update: unknown) => telegramQueue.enqueue(update as { update_id: number }),
+        },
+      }
+    : {}),
   tokens: {
     readRedis: (key) => redis.get(key),
     markPending: (key) => redis.set(key, '1', 'EX', 60),
