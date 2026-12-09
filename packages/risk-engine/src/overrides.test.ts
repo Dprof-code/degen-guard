@@ -83,6 +83,23 @@ describe('applyOverrides', () => {
 });
 
 describe('assessToken', () => {
+  it('does not call a token that fell 95 % in a day low in warning signs', () => {
+    const set = observations();
+    const { safety, flags } = assessToken({
+      ...set,
+      priceChange: { ...set.priceChange, h24: observed(-95) },
+    });
+
+    expect(flags.map((f) => f.code)).toEqual(['PRICE_COLLAPSE']);
+    expect(safety).toMatchObject({ value: 54, label: 'Caution' });
+    expect(safety.overrides).toMatchObject([
+      {
+        code: 'OV-5',
+        reason: 'Safety capped at 54 because the price fell by 70 % or more in 24 hours.',
+      },
+    ]);
+  });
+
   it('cannot be lifted by momentum: both scores are capped', () => {
     const { entry, safety } = assessToken(observations({ mintAuthority: observed('active') }));
 

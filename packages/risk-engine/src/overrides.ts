@@ -51,6 +51,7 @@ const BECAUSE: Partial<Record<FlagCode, string>> = {
   LIQUIDITY_COLLAPSE: 'liquidity has collapsed within the last hour',
   DOMINANT_HOLDER: 'one holder owns half or more of the supply',
   HIGH_TRANSFER_FEE: 'transfers are charged more than 5 %',
+  PRICE_COLLAPSE: 'the price fell by 70 % or more in 24 hours',
   AUTHORITY_UNVERIFIED: 'we could not check who controls the token',
 };
 

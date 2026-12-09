@@ -315,6 +315,7 @@ const flags = {
   dominantHolderPct: 50,
   concentratedTop10Pct: 70,
   highTransferFeeBps: 500,
+  priceCollapsePct: 70,
   newPoolHours: 24,
   abnormalSellingBelow: 30,
   staleShare: 0.5,

@@ -55,6 +55,12 @@ describe('flags', () => {
     ],
     ['AUTHORITY_UNVERIFIED', { mintAuthority: missing() }],
     ['DATA_DISAGREEMENT', { disagreements: ['mintAuthority'] }],
+    [
+      'PRICE_COLLAPSE',
+      {
+        priceChange: { m15: observed(0), h1: observed(0), h6: observed(0), h24: observed(-70) },
+      },
+    ],
   ])('raises %s', (code, changes) => {
     expect(codes(changes)).toContain(code);
   });
@@ -65,6 +71,12 @@ describe('flags', () => {
     ['a top ten of exactly 70 %', { topHolders: holders(40, 30) }],
     ['a pool exactly a day old', { poolCreatedAt: observed(ago(24 * 60)) }],
     ['unknown liquidity', { liquidityUsd: missing() }],
+    [
+      'a 69 % fall over the day',
+      {
+        priceChange: { m15: observed(0), h1: observed(0), h6: observed(0), h24: observed(-69) },
+      },
+    ],
   ])('stays quiet for %s', (_, changes) => {
     expect(codes(changes)).toEqual([]);
   });

@@ -38,6 +38,10 @@ const CATALOGUE: Record<FlagCode, { severity: Severity; message: string }> = {
     severity: 'high',
     message: 'Every transfer of this token is charged more than 5 %.',
   },
+  PRICE_COLLAPSE: {
+    severity: 'high',
+    message: 'The price has fallen by 70 % or more over the last 24 hours.',
+  },
   CONCENTRATED_HOLDERS: {
     severity: 'warning',
     message: 'The ten largest holders own more than 70 % of the supply.',
@@ -122,6 +126,7 @@ export function evaluateFlags(
   const holders = holderShares(set);
   const age = poolAgeHours(set);
   const launch = usable(set.launchpad);
+  const dayChange = usable(set.priceChange.h24);
   const selling = scores.find((s) => s.kind === 'safety')?.factors.find((f) => f.code === 'S4');
   const delegate = controls?.permanentDelegate === true;
 
@@ -134,6 +139,7 @@ export function evaluateFlags(
     LIQUIDITY_COLLAPSE: collapsed(set, liquidity),
     DOMINANT_HOLDER: holders !== null && holders.largest >= limits.dominantHolderPct,
     HIGH_TRANSFER_FEE: (controls?.transferFeeBps ?? 0) > limits.highTransferFeeBps,
+    PRICE_COLLAPSE: dayChange !== null && dayChange <= -limits.priceCollapsePct,
     CONCENTRATED_HOLDERS: holders !== null && holders.top10 > limits.concentratedTop10Pct,
     NEW_POOL: age !== null && age < limits.newPoolHours,
     BONDING_CURVE: launch?.isLaunchpad === true && launch.completed === false,
