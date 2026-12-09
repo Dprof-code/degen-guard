@@ -6,6 +6,9 @@ import { computeBudget } from '@degenguard/shared';
 // MONITORING §3.3 rows one to three: discovery, candidate screening, qualified analysis.
 const DISCOVERY_CALLS_PER_DAY = 390 + 400 + 240;
 
+// Pools refreshed per token: up to TOP_POOL_COUNT (5), but most tokens have two or three.
+const POOLS_PER_TOKEN = 2.5;
+
 const url = process.env['DATABASE_URL'];
 if (!url) throw new Error('DATABASE_URL is not set');
 const prisma = createPrismaClient(url);
@@ -31,6 +34,7 @@ try {
       2: { pools: await setting('tiers.t2_pool_refresh_s') },
       3: { pools: await setting('tiers.t3_pool_refresh_s') },
     },
+    poolsPerToken: POOLS_PER_TOKEN,
     discoveryCallsPerDay: DISCOVERY_CALLS_PER_DAY,
   });
 

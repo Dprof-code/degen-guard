@@ -32,6 +32,11 @@ export type BudgetInput = {
   caps: Record<Tier, number>;
   /** Overrides for `TIER_SCHEDULE`, such as the pool intervals from settings. */
   schedule?: Partial<Record<Tier, Partial<TierSchedule>>>;
+  /**
+   * Pools refreshed for each token: its liquidity and volume sum the deepest pools
+   * (SCORING §2.2), and pools/multi takes 50 addresses per call.
+   */
+  poolsPerToken: number;
   /** Discovery and screening calls per day (§3.3 rows one to three). */
   discoveryCallsPerDay: number;
 };
@@ -48,7 +53,9 @@ export function computeBudget(input: BudgetInput) {
       if (every === null || cap <= 0) continue;
       const refreshes = DAY_S / every;
       const perRefresh =
-        kind === 'pools' ? Math.ceil(cap / POOLS_PER_CALL) : cap * CALLS_PER_REFRESH[kind];
+        kind === 'pools'
+          ? Math.ceil((cap * input.poolsPerToken) / POOLS_PER_CALL)
+          : cap * CALLS_PER_REFRESH[kind];
       lines.push({ tier, kind, callsPerDay: Math.round(refreshes * perRefresh) });
     }
   }
