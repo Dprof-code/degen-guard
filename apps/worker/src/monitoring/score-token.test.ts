@@ -12,6 +12,7 @@ function setup(options: { sources?: Sources | null; exitQuotes?: ExitQuotes | nu
   const written: Sources[] = [];
   const analyzed: string[] = [];
   const evaluated: [string, boolean][] = [];
+  const alertsAsked: string[] = [];
   const deps: ScoreTokenDeps = {
     readSources: () =>
       Promise.resolve(options.sources === undefined ? sourcesFor(A, ['a1']) : options.sources),
@@ -22,9 +23,10 @@ function setup(options: { sources?: Sources | null; exitQuotes?: ExitQuotes | nu
     exitQuotes: options.exitQuotes ?? null,
     enqueueAnalyze: (mint) => Promise.resolve(analyzed.push(mint)),
     enqueueEvaluate: (mint, confirming) => Promise.resolve(evaluated.push([mint, confirming])),
+    enqueueUserAlerts: (mint) => Promise.resolve(alertsAsked.push(mint)),
     now: () => NOW,
   };
-  return { deps, calls, written, analyzed, evaluated };
+  return { deps, calls, written, analyzed, evaluated, alertsAsked };
 }
 
 describe('scoreToken', () => {
@@ -54,6 +56,12 @@ describe('scoreToken', () => {
       [A, false],
       [A, true],
     ]);
+  });
+
+  it('asks for the user alerts of the token to be evaluated after scoring', async () => {
+    const { deps, alertsAsked } = setup();
+    await scoreToken(deps, { mint: A, fresh: ['pools'] });
+    expect(alertsAsked).toEqual([A]);
   });
 
   it('does not evaluate a token it could not score', async () => {

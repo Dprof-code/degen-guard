@@ -370,7 +370,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.8 — [Worker+API] User alerts: evaluation, dedup, cooldown, lifecycle (FR-ALERT-06…12)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done
 - **Dependencies:** Task 3.7
 
 **What to do:** Models alert_events, notifications. Per-type Zod params (MONITORING §8). Edge-triggering, re-arm hysteresis, `once`/`repeat`, unknown-on-missing. Dedup key with unique constraint, cooldown, escalation → SUPERSEDED, lifecycle transitions, 24 h expiry job. Message templates with banned-word lint test. API: `/alerts` CRUD, `/alerts/events`, `/alerts/events/{id}`, `/ack`, `/notifications`, `/notifications/read`.

@@ -185,9 +185,18 @@ importers:
 
   packages/alerts:
     dependencies:
+      '@degenguard/indicators':
+        specifier: workspace:*
+        version: link:../indicators
+      '@degenguard/scoring':
+        specifier: workspace:*
+        version: link:../scoring
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../shared
+      '@degenguard/validation':
+        specifier: workspace:*
+        version: link:../validation
 
   packages/database:
     dependencies:

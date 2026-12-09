@@ -25,3 +25,5 @@ export const fanoutJobSchema = z.object({
   riskEventId: z.string(),
   kind: z.enum(['opened', 'escalated', 'resolved']),
 });
+
+export const evaluateAlertsJobSchema = z.object({ mint: z.string() });

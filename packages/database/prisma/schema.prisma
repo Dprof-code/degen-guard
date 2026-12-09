@@ -166,6 +166,7 @@ model User {
   watchlists      Watchlist[]
   alerts          Alert[]
   alertEvents     AlertEvent[]
+  notifications   Notification[]
 
   @@map("users")
 }
@@ -258,6 +259,9 @@ model Alert {
   status                 AlertStatus @default(ACTIVE)
   armed                  Boolean     @default(true)
   epoch                  Int         @default(0)
+  /// Evaluations in a row where the condition was false; two resolve open events.
+  clearStreak            Int         @default(0) @map("clear_streak")
+  lastFiredAt            DateTime?   @map("last_fired_at") @db.Timestamptz(3)
   lastConditionValue     String?     @map("last_condition_value")
   lastEvaluatedAt        DateTime?   @map("last_evaluated_at") @db.Timestamptz(3)
   createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -673,12 +677,28 @@ model AlertEvent {
   updatedAt        DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   isSimulated      Boolean         @default(false) @map("is_simulated")
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  alert     Alert?     @relation(fields: [alertId], references: [id], onDelete: SetNull)
-  riskEvent RiskEvent? @relation(fields: [riskEventId], references: [id], onDelete: SetNull)
-  token     Token      @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alert        Alert?        @relation(fields: [alertId], references: [id], onDelete: SetNull)
+  riskEvent    RiskEvent?    @relation(fields: [riskEventId], references: [id], onDelete: SetNull)
+  token        Token         @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  notification Notification?
 
   @@index([userId, state, createdAt(sort: Desc)])
   @@index([riskEventId])
   @@map("alert_events")
+}
+
+/// The in-app copy of an alert event, with a read mark (TDD §6.8).
+model Notification {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  alertEventId String    @unique @map("alert_event_id") @db.Uuid
+  readAt       DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alertEvent AlertEvent @relation(fields: [alertEventId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
 }

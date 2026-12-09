@@ -28,8 +28,12 @@ describe('registerSchedulers', () => {
       queue: 'maintenance',
       every: 60_000,
     });
-    // 5 kinds for tier 1, 3 for tier 2 (no trades), 2 for tier 3, plus assign-tiers.
-    expect(ids).toHaveLength(1 + 5 + 4 + 2);
+    // 5 kinds for tier 1, 4 for tier 2 (no trades), 2 for tier 3, plus the two maintenance jobs.
+    expect(ids).toHaveLength(2 + 5 + 4 + 2);
+    expect(upserts.find((u) => u.id === 'expire-alert-events')).toMatchObject({
+      queue: 'maintenance',
+      every: 600_000,
+    });
     expect(upserts.find((u) => u.id === 'refresh-pools:t2')).toMatchObject({
       every: 120_000,
       name: 'refresh-pools',

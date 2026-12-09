@@ -246,6 +246,24 @@ export function fanOutRiskEvent(
         isSimulated: event.isSimulated,
       })),
     });
+    // Each new event gets its in-app copy (a repeated job finds the copies already there).
+    const keys = wanted.map(([userId]) =>
+      alertDedupKey({
+        source: 'risk_event',
+        sourceId: userId,
+        tokenId: event.tokenId,
+        epochOrRiskEventId: riskEventId,
+        severity,
+      }),
+    );
+    const events = await tx.alertEvent.findMany({
+      where: { dedupKey: { in: keys } },
+      select: { id: true, userId: true },
+    });
+    await tx.notification.createMany({
+      skipDuplicates: true,
+      data: events.map((e) => ({ userId: e.userId, alertEventId: e.id })),
+    });
     return { created: created.count, superseded: superseded.count };
   });
 }

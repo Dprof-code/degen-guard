@@ -1,7 +1,10 @@
 import {
   createPrismaClient,
+  expireAlertEvents,
   fanOutRiskEvent,
   persistScores,
+  readEvaluableAlerts,
+  saveAlertEvaluation,
   readLatestSnapshotRefs,
   readLatestThesis,
   readRiskEvent,
@@ -29,6 +32,7 @@ import {
 } from '@degenguard/market-data';
 import { inputsHash } from '@degenguard/risk-engine';
 import {
+  ALERT_JOBS,
   ANALYZE_JOB,
   CONFIRM_DELAY_MS,
   DEFAULT_POSITION_SIZE_USD,
@@ -47,6 +51,7 @@ import { Redis } from 'ioredis';
 import { pino } from 'pino';
 
 import { analyzeToken, publishOutcome, type AnalyzeDeps } from './analyze-token.js';
+import { evaluateUserAlerts, type UserAlertDeps } from './alerts/evaluate-user-alerts.js';
 import { assignTiersJob } from './monitoring/assign.js';
 import { confirmRisk, refreshTier, type RefreshDeps } from './monitoring/refresh.js';
 import { registerSchedulers } from './monitoring/schedule.js';
@@ -161,6 +166,33 @@ const enqueueEvaluate = (mint: string, confirming: boolean) =>
     },
   );
 
+const enqueueUserAlerts = (mint: string) =>
+  riskQueues['alert-processing'].add(
+    ALERT_JOBS.evaluateUserAlerts,
+    { mint },
+    {
+      jobId: `${ALERT_JOBS.evaluateUserAlerts}-${mint}-${String(Math.floor(Date.now() / 5_000))}`,
+      priority: 2,
+      attempts: 3,
+      backoff: { type: 'exponential', delay: 2000 },
+      removeOnComplete: true,
+      removeOnFail: 100,
+    },
+  );
+
+const userAlertDeps: UserAlertDeps = {
+  ...sourcesCache,
+  readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
+  readToken: (mint) => readTokenForRisk(prisma, mint),
+  readAlerts: (tokenId) => readEvaluableAlerts(prisma, tokenId),
+  readThesisState: async (mint, isSimulated) => {
+    const stored = await readLatestThesis(prisma, mint, isSimulated);
+    return stored?.thesis.state ?? null;
+  },
+  save: (save) => saveAlertEvaluation(prisma, save),
+  now: () => new Date(),
+};
+
 const evaluateDeps: EvaluateDeps = {
   ...sourcesCache,
   readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
@@ -248,6 +280,7 @@ const analysisWorker = new Worker(
           exitQuotes: analyzeDeps.providers?.exitQuotes ?? null,
           enqueueAnalyze,
           enqueueEvaluate,
+          enqueueUserAlerts,
           now: () => new Date(),
         },
         job.data,
@@ -293,6 +326,11 @@ const marketWorker = new Worker(
 const maintenanceWorker = new Worker(
   'maintenance',
   async (job) => {
+    if (job.name === ALERT_JOBS.expireAlertEvents) {
+      const expired = await expireAlertEvents(prisma, new Date());
+      log.info({ jobId: job.id, expired }, 'alert events expired');
+      return;
+    }
     if (job.name !== MONITORING_JOBS.assignTiers) throw new Error(`unknown job ${job.name}`);
     const result = await assignTiersJob({
       readWatchers: () => readTokenWatchers(prisma),
@@ -321,6 +359,11 @@ const riskWorker = new Worker(
 const alertWorker = new Worker(
   'alert-processing',
   async (job) => {
+    if (job.name === ALERT_JOBS.evaluateUserAlerts) {
+      const outcome = await evaluateUserAlerts(userAlertDeps, job.data);
+      log.info({ jobId: job.id, ...outcome }, 'user alerts evaluated');
+      return;
+    }
     if (job.name !== RISK_JOBS.fanoutRiskEvent) throw new Error(`unknown job ${job.name}`);
     const result = await fanoutRiskEvent(fanoutDeps, job.data);
     log.info({ jobId: job.id, ...result }, 'risk event fanned out');

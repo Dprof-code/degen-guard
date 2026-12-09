@@ -20,6 +20,8 @@ export type ScoreTokenDeps = Pick<AnalyzeDeps, 'readHistory' | 'readThesis' | 'p
     enqueueAnalyze: (mint: string) => Promise<unknown>;
     /** Asks for the system risk rules to run on what was just scored. */
     enqueueEvaluate: (mint: string, confirming: boolean) => Promise<unknown>;
+    /** Asks for the token's user alerts to be evaluated. */
+    enqueueUserAlerts: (mint: string) => Promise<unknown>;
     now: () => Date;
   };
 
@@ -86,5 +88,6 @@ export async function scoreToken(deps: ScoreTokenDeps, data: unknown): Promise<S
     only: pieces,
   });
   await deps.enqueueEvaluate(mint, confirm);
+  await deps.enqueueUserAlerts(mint);
   return 'scored';
 }

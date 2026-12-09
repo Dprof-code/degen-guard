@@ -8,6 +8,7 @@ import { outboxTransport, resendTransport, type EmailTransport } from './auth/em
 import { redisKeyValue } from './auth/kv.js';
 import { prismaAuthStore } from './auth/prisma-store.js';
 import { prismaWatchStore } from './watch/prisma-store.js';
+import { prismaAlertStore } from './alerts/prisma-store.js';
 import { TIER_INTERVAL_KEYS, tierIntervals } from './tier-intervals.js';
 
 // Caddy and the compose health check expect this port.
@@ -34,6 +35,7 @@ const app = await buildApp({
   logger: loggerOptions(env.LOG_LEVEL),
   isProduction,
   rateLimitRedis: redis,
+  alerts: { store: prismaAlertStore(prisma) },
   watch: {
     store: prismaWatchStore(prisma),
     enqueueAnalysis: analyze.enqueue,

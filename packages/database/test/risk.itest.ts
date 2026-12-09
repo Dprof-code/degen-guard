@@ -123,6 +123,7 @@ describe('risk events', () => {
     expect(events.map((e) => e.userId).sort()).toEqual([users['alice'], users['bob']].sort());
     expect(events.every((e) => e.state === 'OPEN' && e.severity === 'high')).toBe(true);
     expect(await prisma.riskEvent.count()).toBe(1);
+    expect(await prisma.notification.count()).toBe(2);
   });
 
   it('escalation supersedes the earlier events and adds new ones, now reaching Carol', async () => {

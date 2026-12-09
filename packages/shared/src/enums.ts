@@ -173,3 +173,9 @@ export const RISK_JOBS = {
 export const CONFIRM_DELAY_MS = 20_000;
 /** A risk event resolves after its condition is clear for this many evaluations in a row. */
 export const RESOLVE_AFTER_CLEAR = 2;
+
+// MONITORING §6
+export const ALERT_JOBS = {
+  evaluateUserAlerts: 'evaluate-user-alerts',
+  expireAlertEvents: 'expire-alert-events',
+} as const;
