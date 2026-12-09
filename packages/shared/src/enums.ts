@@ -136,3 +136,13 @@ export const ExitMethod = [
   'bonding_curve',
 ] as const;
 export type ExitMethod = (typeof ExitMethod)[number];
+
+export const AlertMode = ['once', 'repeat'] as const;
+export type AlertMode = (typeof AlertMode)[number];
+
+export const AlertChannel = ['web', 'telegram'] as const;
+export type AlertChannel = (typeof AlertChannel)[number];
+
+// PRD §14 / TDD FR-WATCH-01 / FR-ALERT-07: per-user caps for the hackathon build.
+export const USER_LIMITS = { watchlists: 5, tokensPerWatchlist: 50, alerts: 100 } as const;
+export const DEFAULT_WATCHLIST_NAME = 'My watchlist';

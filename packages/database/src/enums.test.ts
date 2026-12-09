@@ -15,6 +15,9 @@ describe('Prisma enums', () => {
     'ScoreStatus',
     'ThesisState',
     'UserRole',
+    'AlertType',
+    'AlertStatus',
+    'AlertMode',
     'IdentityProvider',
     'Severity',
   ] as const)('%s matches packages/shared', (name) => {

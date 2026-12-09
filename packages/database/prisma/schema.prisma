@@ -91,6 +91,39 @@ enum Severity {
   @@map("severity")
 }
 
+enum AlertType {
+  PRICE_ABOVE
+  PRICE_BELOW
+  PRICE_CHANGE
+  LIQUIDITY_BELOW
+  LIQUIDITY_CHANGE
+  VOLUME_ABOVE
+  ENTRY_ZONE
+  TARGET_HIT
+  STOP_HIT
+  SCORE_THRESHOLD
+  SAFETY_RISK
+  THESIS_STATE
+
+  @@map("alert_type")
+}
+
+enum AlertStatus {
+  ACTIVE
+  PAUSED
+  FIRED
+  DELETED
+
+  @@map("alert_status")
+}
+
+enum AlertMode {
+  once
+  repeat
+
+  @@map("alert_mode")
+}
+
 enum ScoreKind {
   entry
   safety
@@ -130,6 +163,8 @@ model User {
   settings        UserSettings?
   updatedSettings SystemSetting[]
   auditEvents     AuditEvent[]
+  watchlists      Watchlist[]
+  alerts          Alert[]
 
   @@map("users")
 }
@@ -180,6 +215,61 @@ model UserSettings {
   @@map("user_settings")
 }
 
+model Watchlist {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokens WatchlistToken[]
+
+  @@index([userId])
+  @@map("watchlists")
+}
+
+model WatchlistToken {
+  watchlistId String   @map("watchlist_id") @db.Uuid
+  tokenId     String   @map("token_id") @db.Uuid
+  addedAt     DateTime @default(now()) @map("added_at") @db.Timestamptz(3)
+
+  watchlist Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  token     Token     @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@id([watchlistId, tokenId])
+  @@index([tokenId])
+  @@map("watchlist_tokens")
+}
+
+/// A user's alert definition together with what the evaluator remembers (MONITORING §8.1).
+model Alert {
+  id                     String      @id @default(uuid(7)) @db.Uuid
+  userId                 String      @map("user_id") @db.Uuid
+  tokenId                String      @map("token_id") @db.Uuid
+  /// Linked to positions when that table exists (Task 4.4).
+  positionId             String?     @map("position_id") @db.Uuid
+  type                   AlertType
+  params                 Json
+  mode                   AlertMode   @default(repeat)
+  cooldownMinutes        Int         @default(30) @map("cooldown_minutes")
+  channels               String[]
+  minSeverityForTelegram Severity    @default(high) @map("min_severity_for_telegram")
+  status                 AlertStatus @default(ACTIVE)
+  armed                  Boolean     @default(true)
+  epoch                  Int         @default(0)
+  lastConditionValue     String?     @map("last_condition_value")
+  lastEvaluatedAt        DateTime?   @map("last_evaluated_at") @db.Timestamptz(3)
+  createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([tokenId, status])
+  @@map("alerts")
+}
+
 model Token {
   id          String        @id @default(uuid(7)) @db.Uuid
   mint        String        @unique
@@ -199,6 +289,8 @@ model Token {
   exitQuotes        ExitQuote[]
   scores            TokenScore[]
   theses            TradingThesis[]
+  watchlistTokens   WatchlistToken[]
+  alerts            Alert[]
 
   @@map("tokens")
 }
