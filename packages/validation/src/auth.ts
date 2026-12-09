@@ -1,4 +1,4 @@
-import { IdentityProvider, Severity, UserRole } from '@degenguard/shared';
+import { IdentityProvider, isSolanaAddress, Severity, UserRole } from '@degenguard/shared';
 import { z } from 'zod';
 
 // TDD §6.4. Email addresses are compared in lower case.
@@ -74,3 +74,16 @@ export const meResponseSchema = z.object({
   }),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;
+
+export const walletNonceSchema = z.object({ publicKey: z.string().refine(isSolanaAddress) });
+export const walletNonceResponseSchema = z.object({
+  nonce: z.string(),
+  message: z.string(),
+  expiresAt: z.string(),
+});
+export const walletVerifySchema = z.object({
+  publicKey: z.string().refine(isSolanaAddress),
+  message: z.string().max(1000),
+  signature: z.string().max(200),
+  link: z.boolean().default(false),
+});
