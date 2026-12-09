@@ -192,6 +192,9 @@ importers:
       '@degenguard/validation':
         specifier: workspace:*
         version: link:../validation
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
     devDependencies:
       fast-check:
         specifier: ^4.11.0
