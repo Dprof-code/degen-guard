@@ -321,6 +321,15 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-85 | With no `TELEGRAM_BOT_TOKEN`, `POST /auth/telegram/verify` answers `ERR_PROVIDER_UNAVAILABLE` (503). |
 | D-86 | `DELETE /me/identities/{id}` answers 404 for an identity that is not the caller's, and `ERR_LAST_IDENTITY` when it is their only one. |
 
+### 5.23 Decided during Task 3.4 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-87 | Wallets are found through the Wallet Standard (`@wallet-standard/app`) and asked only for `solana:signMessage`; the heavier `wallet-adapter-react` is not used. A wallet without that feature is not listed. |
+| D-88 | The Telegram tab and widget appear only when `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` is set (the bot username is public, not a secret). The widget also needs the site domain registered with the bot in BotFather, so it cannot be tried on localhost. |
+| D-89 | `proxy.ts` redirects guests (no `dg_session` cookie) from `/settings`, `/watchlist`, `/alerts`, `/positions`, `/onboarding` and `/admin` to `/login?next=…`. It checks only that the cookie exists; the API decides. `next` must be a path on this site. |
+| D-90 | Signing out from `/settings` goes to the home page; only a guest arriving on `/settings` is sent to `/login`. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -388,6 +397,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |
 | 2026-12-09 | Task 3.1: added D-77 to D-80. |
