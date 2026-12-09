@@ -4,7 +4,9 @@ import {
   findUserByTelegramId,
   hashLinkToken,
   linkTelegram,
+  readDeliveryContext,
   readOpenEvents,
+  readTelegramLink,
   readTelegramChat,
   readTokenSummary,
   setTelegramStatus,
@@ -24,6 +26,8 @@ import {
   readTierTokens,
   readTokenWatchers,
   saveThesis,
+  wasDelivered as wasEventDelivered,
+  writeDeliveryLog,
   writeTierAssignments,
 } from '@degenguard/database';
 import {
@@ -49,6 +53,16 @@ import {
   MONITORING_JOBS,
   RefreshKind,
   ANALYZE_COMMANDS_PER_MINUTE,
+  DELIVER_TELEGRAM_JOB,
+  deliveryPriority,
+  MAX_DELIVERY_ATTEMPTS,
+  TELEGRAM_CHAT_PER_SECOND,
+  TELEGRAM_DIGEST_JOB,
+  TELEGRAM_GLOBAL_PER_SECOND,
+  THROTTLE_MAX_MESSAGES,
+  THROTTLE_WINDOW_S,
+  type DeliveryKind,
+  type Severity,
   RISK_JOBS,
   TELEGRAM_LINK_REDIS_PREFIX,
   TELEGRAM_UPDATE_JOB,
@@ -58,6 +72,8 @@ import {
 import { loadEnv } from '@degenguard/shared/env';
 import {
   analyzeJobSchema,
+  deliverJobSchema,
+  digestJobSchema,
   refreshJobSchema,
   telegramUpdateJobSchema,
 } from '@degenguard/validation';
@@ -74,6 +90,9 @@ import { scoreToken } from './monitoring/score-token.js';
 import { runEvery } from './every.js';
 import { createTelegramClient } from './telegram/client.js';
 import { handleUpdate, type BotDeps } from './telegram/commands.js';
+import { deliverTelegram, sendDigest, type DeliverDeps } from './telegram/deliver.js';
+import { createRateGate } from './telegram/limiter.js';
+import { createThrottle, type CounterStore } from './telegram/throttle.js';
 import { runPolling } from './telegram/polling.js';
 import { startHeartbeat } from './heartbeat.js';
 import { createProviders } from './providers.js';
@@ -198,7 +217,28 @@ const enqueueUserAlerts = (mint: string) =>
     },
   );
 
+// Alert messages to Telegram. Without a bot token nothing is queued and alerts stay on the web.
+const notificationsQueue = createQueues(redis)['notifications'];
+const telegramEnabled = env.TELEGRAM_BOT_TOKEN !== undefined;
+const enqueueDelivery = async (eventId: string, kind: DeliveryKind, severity: Severity) => {
+  if (!telegramEnabled) return;
+  await notificationsQueue.add(
+    DELIVER_TELEGRAM_JOB,
+    { alertEventId: eventId, kind },
+    {
+      // One job for each event and kind, so a repeated evaluation does not send twice.
+      jobId: `${DELIVER_TELEGRAM_JOB}-${eventId}-${kind}`,
+      priority: deliveryPriority(severity),
+      attempts: MAX_DELIVERY_ATTEMPTS,
+      backoff: { type: 'custom' },
+      removeOnComplete: true,
+      removeOnFail: 200,
+    },
+  );
+};
+
 const userAlertDeps: UserAlertDeps = {
+  enqueueDelivery,
   ...sourcesCache,
   readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
   readToken: (mint) => readTokenForRisk(prisma, mint),
@@ -253,6 +293,7 @@ const fanoutDeps: FanoutDeps = {
   readEvent: (id) => readRiskEvent(prisma, id),
   fanOut: (id, message, now) => fanOutRiskEvent(prisma, id, message, now),
   resolve: (id) => resolveAlertEvents(prisma, id),
+  enqueueDelivery,
   now: () => new Date(),
 };
 
@@ -436,7 +477,117 @@ const botDeps: BotDeps | null = telegramClient && {
 const pollingAbort = new AbortController();
 let pollingDone: Promise<void> = Promise.resolve();
 let notificationsWorker: Worker | null = null;
+
+/** Thrown to hand a delivery back to the queue with the wait the delivery asked for. */
+class RetryLater extends Error {
+  constructor(readonly delayMs: number) {
+    super(`retry in ${String(delayMs)} ms`);
+  }
+}
+
 if (telegramClient && botDeps) {
+  const COUNTER_PREFIX = 'degenguard:telegram:count:';
+  const counters: CounterStore = {
+    incr: async (key, ttlSeconds) => {
+      const redisKey = COUNTER_PREFIX + key;
+      const count = await redis.incr(redisKey);
+      let ttlMs = await redis.pttl(redisKey);
+      // The first count starts the window; a counter that lost its expiry gets one again.
+      if (count === 1 || ttlMs < 0) {
+        await redis.expire(redisKey, ttlSeconds);
+        ttlMs = ttlSeconds * 1000;
+      }
+      return { count, ttlMs };
+    },
+    claim: async (key, ttlMs) =>
+      (await redis.set(COUNTER_PREFIX + key, '1', 'PX', Math.max(ttlMs, 1), 'NX')) === 'OK',
+    get: async (key) => Number((await redis.get(COUNTER_PREFIX + key)) ?? 0),
+    clear: async (key) => {
+      await redis.del(COUNTER_PREFIX + key);
+    },
+  };
+  const throttle = createThrottle(counters, {
+    max: THROTTLE_MAX_MESSAGES,
+    windowSeconds: THROTTLE_WINDOW_S,
+  });
+  const gate = createRateGate({
+    perSecondGlobal: TELEGRAM_GLOBAL_PER_SECOND,
+    perSecondPerKey: TELEGRAM_CHAT_PER_SECOND,
+    now: () => Date.now(),
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  });
+  const deliverDeps: DeliverDeps = {
+    load: (id) => readDeliveryContext(prisma, id),
+    wasDelivered: (id, kind) => wasEventDelivered(prisma, id, kind),
+    log: (row) => writeDeliveryLog(prisma, row),
+    send: (chatId, html) => telegramClient.sendMessage(chatId, html, { html: true }),
+    gate: (chatId) => gate(String(chatId)),
+    admit: (userId, critical) => throttle.admit(userId, critical),
+    scheduleDigest: async (userId, delayMs) => {
+      await notificationsQueue.add(
+        TELEGRAM_DIGEST_JOB,
+        { userId },
+        {
+          delay: delayMs,
+          jobId: `${TELEGRAM_DIGEST_JOB}-${userId}-${String(Date.now())}`,
+          priority: 3,
+          attempts: MAX_DELIVERY_ATTEMPTS,
+          backoff: { type: 'custom' },
+          removeOnComplete: true,
+          removeOnFail: 200,
+        },
+      );
+    },
+    markBlocked: (chatId) => setTelegramStatus(prisma, chatId, 'BLOCKED'),
+    connectionFor: async (userId) => {
+      const link = await readTelegramLink(prisma, userId);
+      return link ? { chatId: link.chatId, status: link.status } : null;
+    },
+    digestCount: (userId) => throttle.digestCount(userId),
+    clearDigest: (userId) => throttle.clearDigest(userId),
+    appUrl: env.APP_URL,
+    now: () => new Date(),
+  };
+
+  notificationsWorker = new Worker(
+    'notifications',
+    async (job) => {
+      // BullMQ counts the tries already made, so the first run is attempt 1.
+      const attempt = job.attemptsMade + 1;
+      if (job.name === TELEGRAM_UPDATE_JOB) {
+        // Webhook mode: the API queued the update and already answered Telegram.
+        await handleUpdate(botDeps, telegramUpdateJobSchema.parse(job.data).update);
+        return;
+      }
+      const outcome =
+        job.name === DELIVER_TELEGRAM_JOB
+          ? await deliverTelegram(deliverDeps, deliverJobSchema.parse(job.data), attempt)
+          : job.name === TELEGRAM_DIGEST_JOB
+            ? await sendDigest(deliverDeps, digestJobSchema.parse(job.data), attempt)
+            : null;
+      if (outcome === null) throw new Error(`unknown job ${job.name}`);
+      log.info(
+        { jobId: job.id, name: job.name, attempt, outcome: outcome.status },
+        'telegram delivery',
+      );
+      if (outcome.status === 'retry') throw new RetryLater(outcome.delayMs);
+    },
+    {
+      connection: redis,
+      concurrency: 5,
+      // MONITORING §11.2: the wait comes from the delivery (a 429 names its own).
+      settings: {
+        backoffStrategy: (_attemptsMade, _type, error) =>
+          error instanceof RetryLater ? error.delayMs : 5_000,
+      },
+    },
+  );
+  notificationsWorker.on('failed', (job, error) => {
+    // A retry is expected; only a job that ran out of tries or crashed is worth an error line.
+    if (error instanceof RetryLater) return;
+    log.error({ jobId: job?.id, name: job?.name, err: error }, 'notification job failed');
+  });
+
   if (env.TELEGRAM_MODE === 'polling') {
     pollingDone = runPolling(
       {
@@ -454,19 +605,6 @@ if (telegramClient && botDeps) {
     );
     log.info('telegram bot started (polling)');
   } else {
-    // Webhook mode: the API queued the update and already answered Telegram.
-    notificationsWorker = new Worker(
-      'notifications',
-      async (job) => {
-        if (job.name !== TELEGRAM_UPDATE_JOB) throw new Error(`unknown job ${job.name}`);
-        const { update } = telegramUpdateJobSchema.parse(job.data);
-        await handleUpdate(botDeps, update);
-      },
-      { connection: redis, concurrency: 2 },
-    );
-    notificationsWorker.on('failed', (job, error) => {
-      log.error({ jobId: job?.id, err: error }, 'telegram update failed');
-    });
     log.info('telegram bot started (webhook)');
   }
 }
