@@ -47,9 +47,14 @@ export function AccountMenu() {
         Wallet
       </Link>
       {me.user.role === 'admin' && (
-        <Link href="/admin/replay" className="text-accent underline">
-          Replay
-        </Link>
+        <>
+          <Link href="/admin/status" className="text-accent underline">
+            Status
+          </Link>
+          <Link href="/admin/replay" className="text-accent underline">
+            Replay
+          </Link>
+        </>
       )}
       <NotificationBell />
       <Link href="/settings" className="text-accent underline">

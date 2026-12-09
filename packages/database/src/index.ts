@@ -16,3 +16,4 @@ export * from './feed.js';
 export * from './positions.js';
 export * from './insights.js';
 export * from './wallet.js';
+export * from './admin.js';
