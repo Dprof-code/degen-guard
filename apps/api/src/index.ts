@@ -19,6 +19,8 @@ import { buildApp, loggerOptions } from './app.js';
 import { outboxTransport, resendTransport, type EmailTransport } from './auth/email.js';
 import { redisKeyValue } from './auth/kv.js';
 import { prismaAuthStore } from './auth/prisma-store.js';
+import { createLiveSolanaRpc } from '@degenguard/market-data';
+import { prismaWalletStore } from './wallet/prisma-store.js';
 import { prismaInsightStore } from './ai/prisma-store.js';
 import { prismaPositionStore } from './positions/prisma-store.js';
 import { prismaWatchStore } from './watch/prisma-store.js';
@@ -67,6 +69,16 @@ const app = await buildApp({
       guestRequestsPerHour: AI.guestRequestsPerHour,
       dailyTokenBudget: await readNumberSetting(prisma, 'ai.daily_token_budget'),
     }),
+  },
+  holdings: {
+    store: prismaWalletStore(prisma),
+    rpc:
+      env.SOLANA_RPC_URL === undefined
+        ? null
+        : createLiveSolanaRpc({ url: env.SOLANA_RPC_URL, redis, prisma }),
+    enqueueAnalysis: analyze.enqueue,
+    readRedis: (key) => redis.get(key),
+    analyzeAtSize: (mint, sizeUsd) => analyze.enqueue({ mint, positionSizeUsd: sizeUsd }),
   },
   positions: {
     store: prismaPositionStore(prisma),

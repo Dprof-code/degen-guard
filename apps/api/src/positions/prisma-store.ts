@@ -16,7 +16,7 @@ import type { PositionDetail, PositionView } from '@degenguard/validation';
 import { pnlOf, valueOf } from './present.js';
 import type { PositionStore } from './store.js';
 
-const base = (row: PositionRow, priceUsd: string | null): PositionView => {
+export const presentPosition = (row: PositionRow, priceUsd: string | null): PositionView => {
   const quantity = row.quantity.toString();
   const entry = row.entryPriceUsd?.toString() ?? null;
   return {
@@ -42,7 +42,7 @@ export function prismaPositionStore(prisma: PrismaClient): PositionStore {
   async function detail(row: PositionRow): Promise<PositionDetail> {
     const market = await readPositionMarket(prisma, row.tokenId, row.exitSizeUsd);
     return {
-      ...base(row, market.priceUsd),
+      ...presentPosition(row, market.priceUsd),
       priceObservedAt: market.priceObservedAt?.toISOString() ?? null,
       exit: market.exit
         ? {
@@ -86,7 +86,7 @@ export function prismaPositionStore(prisma: PrismaClient): PositionStore {
       const rows = await listPositions(prisma, userId);
       return Promise.all(
         rows.map(async (row) =>
-          base(row, (await latestTokenPrice(prisma, row.tokenId))?.priceUsd ?? null),
+          presentPosition(row, (await latestTokenPrice(prisma, row.tokenId))?.priceUsd ?? null),
         ),
       );
     },

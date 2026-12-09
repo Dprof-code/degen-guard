@@ -23,6 +23,7 @@ import { alertRoutes, type AlertDeps } from './routes/alerts.js';
 import { discoveryRoutes, type DiscoveryDeps } from './routes/discovery.js';
 import { positionRoutes, type PositionDeps } from './routes/positions.js';
 import { replayRoutes, type ReplayDeps } from './routes/replay.js';
+import { walletHoldingsRoutes, type WalletHoldingsDeps } from './routes/wallet-holdings.js';
 import { watchlistRoutes, type WatchDeps } from './routes/watchlists.js';
 import {
   telegramLinkRoutes,
@@ -49,6 +50,7 @@ export type AppOptions = {
   replay?: ReplayDeps;
   positions?: PositionDeps;
   ai?: AiDeps;
+  holdings?: WalletHoldingsDeps;
   discovery?: DiscoveryDeps;
   /** Needs `auth`: linking a chat requires a signed-in user. */
   telegram?: TelegramDeps;
@@ -127,6 +129,7 @@ export async function buildApp(options: AppOptions) {
         if (options.watch) await scope.register(watchlistRoutes(options.watch));
         if (options.alerts) await scope.register(alertRoutes(options.alerts));
         if (options.positions) await scope.register(positionRoutes(options.positions));
+        if (options.holdings) await scope.register(walletHoldingsRoutes(options.holdings));
         if (options.ai) await scope.register(aiRoutes(options.ai));
         if (options.replay) await scope.register(replayRoutes(options.replay));
         if (options.telegram) await scope.register(telegramLinkRoutes(options.telegram));
