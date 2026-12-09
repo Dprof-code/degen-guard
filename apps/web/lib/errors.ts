@@ -13,6 +13,7 @@ export const ERROR_COPY: Record<ErrorCode, string> = {
   ERR_PROVIDER_UNAVAILABLE: 'Market data is unavailable right now. Try again shortly.',
   ERR_DATA_BUDGET_EXHAUSTED: 'Today’s data allowance is used up. Try again tomorrow.',
   ERR_LIMIT_REACHED: 'You have reached the limit for this. Remove one to add another.',
+  ERR_CONFLICT: 'That is not possible right now. Stop the running replay first, then try again.',
   ERR_SIGNATURE_INVALID: 'That wallet signature could not be verified. Try signing in again.',
   ERR_NONCE_EXPIRED: 'That sign-in request expired. Start again.',
   ERR_CODE_INVALID: 'That code is wrong or expired. Request a new one.',
