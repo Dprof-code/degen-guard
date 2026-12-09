@@ -90,6 +90,23 @@ enum TelegramStatus {
   @@map("telegram_status")
 }
 
+enum NotificationKind {
+  ALERT
+  RESOLVED
+  DIGEST
+
+  @@map("notification_kind")
+}
+
+enum NotificationStatus {
+  SENT
+  RETRY
+  FAILED
+  SKIPPED
+
+  @@map("notification_status")
+}
+
 enum Severity {
   info
   warning
@@ -166,16 +183,17 @@ model User {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   lastSeenAt  DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
 
-  identities      AuthIdentity[]
-  sessions        Session[]
-  settings        UserSettings?
-  updatedSettings SystemSetting[]
-  auditEvents     AuditEvent[]
-  watchlists      Watchlist[]
-  alerts          Alert[]
-  alertEvents     AlertEvent[]
-  notifications   Notification[]
-  telegram        TelegramConnection?
+  identities       AuthIdentity[]
+  sessions         Session[]
+  settings         UserSettings?
+  updatedSettings  SystemSetting[]
+  auditEvents      AuditEvent[]
+  watchlists       Watchlist[]
+  alerts           Alert[]
+  alertEvents      AlertEvent[]
+  notifications    Notification[]
+  notificationLogs NotificationLog[]
+  telegram         TelegramConnection?
 
   @@map("users")
 }
@@ -702,15 +720,40 @@ model AlertEvent {
   updatedAt        DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   isSimulated      Boolean         @default(false) @map("is_simulated")
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  alert        Alert?        @relation(fields: [alertId], references: [id], onDelete: SetNull)
-  riskEvent    RiskEvent?    @relation(fields: [riskEventId], references: [id], onDelete: SetNull)
-  token        Token         @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alert        Alert?            @relation(fields: [alertId], references: [id], onDelete: SetNull)
+  riskEvent    RiskEvent?        @relation(fields: [riskEventId], references: [id], onDelete: SetNull)
+  token        Token             @relation(fields: [tokenId], references: [id], onDelete: Cascade)
   notification Notification?
+  deliveryLogs NotificationLog[]
 
   @@index([userId, state, createdAt(sort: Desc)])
   @@index([riskEventId])
   @@map("alert_events")
+}
+
+/// One row for each try to deliver something outside the web app (MONITORING §11.2).
+/// A skipped delivery is logged too, with the reason in `error`, so the history is complete.
+model NotificationLog {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  userId       String             @map("user_id") @db.Uuid
+  /// Empty for a digest, which covers several events.
+  alertEventId String?            @map("alert_event_id") @db.Uuid
+  channel      String
+  kind         NotificationKind
+  attempt      Int
+  status       NotificationStatus
+  httpStatus   Int?               @map("http_status")
+  error        String?
+  latencyMs    Int?               @map("latency_ms")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alertEvent AlertEvent? @relation(fields: [alertEventId], references: [id], onDelete: Cascade)
+
+  @@index([alertEventId, kind, status])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notification_logs")
 }
 
 /// The in-app copy of an alert event, with a read mark (TDD §6.8).

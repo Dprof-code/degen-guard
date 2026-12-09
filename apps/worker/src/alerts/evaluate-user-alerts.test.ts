@@ -1,6 +1,6 @@
 import type { AlertEvaluationSave, EvaluableAlert } from '@degenguard/database';
 import type { Sources } from '@degenguard/market-data';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mintOf, NOW, sourcesFor } from '../monitoring/test-support.js';
 import { evaluateUserAlerts, type UserAlertDeps } from './evaluate-user-alerts.js';
@@ -35,6 +35,7 @@ function harness(alert: EvaluableAlert) {
   const saves: AlertEvaluationSave[] = [];
   const events: AlertEvaluationSave[] = [];
   const dedup = new Set<string>();
+  const enqueueDelivery = vi.fn<UserAlertDeps['enqueueDelivery']>(() => Promise.resolve());
 
   const deps: UserAlertDeps = {
     readSources: () => Promise.resolve(state.sources),
@@ -42,6 +43,7 @@ function harness(alert: EvaluableAlert) {
     readToken: () => Promise.resolve({ id: 'token-1', symbol: 'XYZ', isSimulated: false }),
     readAlerts: () => Promise.resolve([state.alert]),
     readThesisState: () => Promise.resolve(null),
+    enqueueDelivery,
     save: (save) => {
       saves.push(save);
       let eventId: string | null = null;
@@ -61,7 +63,11 @@ function harness(alert: EvaluableAlert) {
           ...(eventId ? { lastFiredAt: save.now } : {}),
         };
       }
-      return Promise.resolve({ eventId, resolved: save.resolve ? 1 : 0 });
+      return Promise.resolve({
+        eventId,
+        resolved: save.resolve ? 1 : 0,
+        resolvedIds: save.resolve ? ['closed-event'] : [],
+      });
     },
     now: () => state.now,
   };
@@ -70,7 +76,7 @@ function harness(alert: EvaluableAlert) {
     state.sources = pricedAt(price, state.now);
     return evaluateUserAlerts(deps, { mint: MINT });
   };
-  return { deps, state, saves, events, at };
+  return { deps, state, saves, events, at, enqueueDelivery };
 }
 
 describe('evaluateUserAlerts', () => {
@@ -123,6 +129,23 @@ describe('evaluateUserAlerts', () => {
     const second = await h.at(4, '0.5');
     expect(second).toMatchObject({ resolved: 1 });
     expect(h.saves.at(-1)?.resolve).toBe(true);
+  });
+
+  it('queues a Telegram delivery for a fired event and one for its resolution', async () => {
+    const h = harness(zoneAlert());
+    await h.at(0, '0.2');
+    expect(h.enqueueDelivery).toHaveBeenCalledTimes(1);
+    expect(h.enqueueDelivery).toHaveBeenLastCalledWith('event-1', 'ALERT', 'warning');
+    await h.at(2, '0.5');
+    await h.at(4, '0.5');
+    expect(h.enqueueDelivery).toHaveBeenCalledTimes(2);
+    expect(h.enqueueDelivery).toHaveBeenLastCalledWith('closed-event', 'RESOLVED', 'high');
+  });
+
+  it('queues nothing when nothing fired or resolved', async () => {
+    const h = harness(zoneAlert());
+    await h.at(0, '0.9');
+    expect(h.enqueueDelivery).not.toHaveBeenCalled();
   });
 
   it('a repeated job for the same moment makes a single event', async () => {

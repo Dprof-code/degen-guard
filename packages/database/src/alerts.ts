@@ -64,7 +64,12 @@ export type AlertEvaluationSave = {
   now: Date;
 };
 
-export type AlertEvaluationResult = { eventId: string | null; resolved: number };
+export type AlertEvaluationResult = {
+  eventId: string | null;
+  resolved: number;
+  /** The events this call closed, so a resolution message can follow. */
+  resolvedIds: string[];
+};
 
 /** Gives every new alert event its in-app notification. Safe to run again. */
 async function notify(tx: Prisma.TransactionClient, dedupKeys: string[]) {
@@ -89,7 +94,7 @@ export function saveAlertEvaluation(
 ): Promise<AlertEvaluationResult> {
   return prisma.$transaction(async (tx) => {
     let eventId: string | null = null;
-    let resolved = 0;
+    let resolvedIds: string[] = [];
 
     if (save.fire) {
       const dedupKey = alertDedupKey({
@@ -125,12 +130,16 @@ export function saveAlertEvaluation(
     }
 
     if (save.resolve) {
-      resolved = (
-        await tx.alertEvent.updateMany({
+      resolvedIds = (
+        await tx.alertEvent.findMany({
           where: { alertId: save.alertId, state: { in: ['OPEN', 'ACKNOWLEDGED'] } },
-          data: { state: 'RESOLVED' },
+          select: { id: true },
         })
-      ).count;
+      ).map((event) => event.id);
+      await tx.alertEvent.updateMany({
+        where: { id: { in: resolvedIds } },
+        data: { state: 'RESOLVED' },
+      });
     }
 
     const fired = save.fire !== null && eventId !== null;
@@ -151,7 +160,7 @@ export function saveAlertEvaluation(
           : {}),
       },
     });
-    return { eventId, resolved };
+    return { eventId, resolved: resolvedIds.length, resolvedIds };
   });
 }
 
