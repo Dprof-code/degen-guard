@@ -278,7 +278,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.9 — [Frontend] Home + token analysis page
 
-- **Priority:** P0  |  **Est. hours:** 3  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 3  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 2.5, Task 2.7, Task 2.8
 
 **What to do:** `/` with PasteAddressBox and progress states. `/t/[mint]` per TDD §7.5: header, three score cards with factor bars + overrides, ExitSizePicker ($100/$500/$2,000/custom) + ExitEstimatePanel incl. "max size under 3 % loss", risk flags list with plain explanations, SetupPanel, GT Score reference, FreshnessPanel, MissingDataList, sources. Polls while `PENDING`.
