@@ -4,7 +4,16 @@ import { fileURLToPath } from 'node:url';
 
 import {
   createPrismaClient,
+  claimAnalysisSlot,
   expireAlertEvents,
+  expireCandidate,
+  markCandidateFailing,
+  readCandidate,
+  readLifecycleRows,
+  readPublishedTokenIds,
+  recordSweep,
+  releaseAnalysisSlot,
+  setCandidateState,
   findUserByTelegramId,
   hashLinkToken,
   linkTelegram,
@@ -59,6 +68,8 @@ import {
 import { inputsHash } from '@degenguard/risk-engine';
 import {
   ALERT_JOBS,
+  DISCOVERY,
+  DISCOVERY_JOBS,
   ANALYZE_JOB,
   CONFIRM_DELAY_MS,
   DEFAULT_POSITION_SIZE_USD,
@@ -90,6 +101,7 @@ import {
   deliverJobSchema,
   digestJobSchema,
   refreshJobSchema,
+  screenCandidateJobSchema,
   telegramUpdateJobSchema,
 } from '@degenguard/validation';
 import { Worker } from 'bullmq';
@@ -112,6 +124,12 @@ import { runPolling } from './telegram/polling.js';
 import { startHeartbeat } from './heartbeat.js';
 import { createProviders } from './providers.js';
 import { startReplayRun, stopReplayRun, type RunDeps } from './replay/start.js';
+import {
+  expireCandidatesJob,
+  screenCandidateJob,
+  type ScreenDeps,
+} from './discovery/screen-job.js';
+import { MEGAFILTER_QUERY, runSweep, sweepSource, type SweepDeps } from './discovery/sweep.js';
 import { createQueues } from './queues.js';
 import { evaluateRisk, type EvaluateDeps } from './risk/evaluate.js';
 import { fanoutJobId, fanoutRiskEvent, type FanoutDeps } from './risk/fanout.js';
@@ -435,12 +453,91 @@ const replayDeps: RunDeps | null = replay && {
   now: () => Date.now(),
 };
 
+const discoveryQueue = createQueues(redis)['discovery'];
+const governorMode = async () => {
+  const stored = await redis.get(GOVERNOR_MODE_KEY);
+  return GovernorMode.find((mode) => mode === stored) ?? 'normal';
+};
+
+const sweepDeps: SweepDeps = {
+  fetch: async (source) => {
+    const coinGecko = analyzeDeps.providers?.coinGecko;
+    if (!coinGecko) return null;
+    const result =
+      source === 'megafilter'
+        ? await coinGecko.megafilter(MEGAFILTER_QUERY)
+        : source === 'new_pools'
+          ? await coinGecko.newPools()
+          : await coinGecko.trendingPools();
+    return result.ok ? result.data.data : null;
+  },
+  governorMode,
+  record: (pools, source, now) => recordSweep(prisma, pools, source, now),
+  // One screening per candidate and sweep window, so two sweeps seeing it share a job.
+  enqueueScreen: (candidateId, now) =>
+    discoveryQueue.add(
+      DISCOVERY_JOBS.screenCandidate,
+      { candidateId },
+      {
+        jobId: `${DISCOVERY_JOBS.screenCandidate}-${candidateId}-${String(Math.floor(now.getTime() / 600_000))}`,
+        priority: 5,
+        attempts: 2,
+        removeOnComplete: true,
+        removeOnFail: 100,
+      },
+    ),
+  now: () => new Date(),
+};
+
+const screenDeps: ScreenDeps = {
+  readCandidate: (id) => readCandidate(prisma, id),
+  setState: (id, state, reasons, now) => setCandidateState(prisma, id, state, reasons, now),
+  governorMode,
+  dailyCap: () => readNumberSetting(prisma, 'discovery.max_candidates_per_day'),
+  claimSlot: (id, cap, now) => claimAnalysisSlot(prisma, id, cap, now),
+  releaseSlot: (id) => releaseAnalysisSlot(prisma, id),
+  analyze: (mint) =>
+    analyzeToken(analyzeDeps, { mint, positionSizeUsd: DEFAULT_POSITION_SIZE_USD }),
+  now: () => new Date(),
+};
+
+// MONITORING §6: priority 5, two at a time.
+const discoveryWorker = new Worker(
+  'discovery',
+  async (job) => {
+    if (job.name === DISCOVERY_JOBS.screenCandidate) {
+      const result = await screenCandidateJob(screenDeps, screenCandidateJobSchema.parse(job.data));
+      log.info({ jobId: job.id, ...result }, 'candidate screened');
+      return;
+    }
+    const source = sweepSource(job.name);
+    if (!source) throw new Error(`unknown job ${job.name}`);
+    const intervalMin =
+      source === 'trending_pools'
+        ? DISCOVERY.trendingIntervalMin
+        : await readNumberSetting(prisma, 'discovery.megafilter_interval_min');
+    const result = await runSweep(sweepDeps, source, intervalMin);
+    log.info({ jobId: job.id, source, ...result }, 'sweep finished');
+  },
+  { connection: redis, concurrency: 2 },
+);
+
 const maintenanceWorker = new Worker(
   'maintenance',
   async (job) => {
     if (job.name === ALERT_JOBS.expireAlertEvents) {
       const expired = await expireAlertEvents(prisma, new Date());
       log.info({ jobId: job.id, expired }, 'alert events expired');
+      return;
+    }
+    if (job.name === DISCOVERY_JOBS.expireCandidates) {
+      const result = await expireCandidatesJob({
+        readRows: () => readLifecycleRows(prisma),
+        setFailing: (id, since) => markCandidateFailing(prisma, id, since),
+        expire: (id, now) => expireCandidate(prisma, id, now),
+        now: () => new Date(),
+      });
+      log.info({ jobId: job.id, ...result }, 'candidates expired');
       return;
     }
     if (job.name === REPLAY_JOBS.start || job.name === REPLAY_JOBS.stop) {
@@ -455,6 +552,7 @@ const maintenanceWorker = new Worker(
     if (job.name !== MONITORING_JOBS.assignTiers) throw new Error(`unknown job ${job.name}`);
     const result = await assignTiersJob({
       readWatchers: () => readTokenWatchers(prisma),
+      readPublished: () => readPublishedTokenIds(prisma),
       readCaps: async () => ({
         1: await readNumberSetting(prisma, 'tiers.t1_cap'),
         2: await readNumberSetting(prisma, 'tiers.t2_cap'),
@@ -677,11 +775,15 @@ if (telegramClient && botDeps) {
   }
 }
 
-const scheduled = await registerSchedulers(createQueues(redis), {
-  1: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[1]),
-  2: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[2]),
-  3: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[3]),
-});
+const scheduled = await registerSchedulers(
+  createQueues(redis),
+  {
+    1: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[1]),
+    2: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[2]),
+    3: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[3]),
+  },
+  await readNumberSetting(prisma, 'discovery.megafilter_interval_min'),
+);
 
 log.info({ schedulers: scheduled.length }, 'schedules registered');
 log.info({ queues: queues.map((queue) => queue.name), dataMode: env.DATA_MODE }, 'worker started');
@@ -693,7 +795,15 @@ async function shutdown(signal: string) {
   pollingAbort.abort();
   // Lets analyses already running finish.
   await Promise.all(
-    [analysisWorker, marketWorker, maintenanceWorker, riskWorker, alertWorker, notificationsWorker]
+    [
+      analysisWorker,
+      marketWorker,
+      maintenanceWorker,
+      discoveryWorker,
+      riskWorker,
+      alertWorker,
+      notificationsWorker,
+    ]
       .filter((w): w is Worker => w !== null)
       .map((w) => w.close()),
   );

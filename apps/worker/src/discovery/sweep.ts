@@ -95,11 +95,13 @@ export async function runSweep(
   return { status: 'done', seen: candidates.length, queued: toScreen.length };
 }
 
-export const SWEEP_JOB_SOURCE = {
-  [DISCOVERY_JOBS.sweepMegafilter]: 'megafilter',
-  [DISCOVERY_JOBS.sweepNewPools]: 'new_pools',
-  [DISCOVERY_JOBS.sweepTrending]: 'trending_pools',
-} as const satisfies Record<string, CandidateSource>;
+/** The source a sweep job name stands for; null for any other job. */
+export function sweepSource(jobName: string): CandidateSource | null {
+  if (jobName === DISCOVERY_JOBS.sweepMegafilter) return 'megafilter';
+  if (jobName === DISCOVERY_JOBS.sweepNewPools) return 'new_pools';
+  if (jobName === DISCOVERY_JOBS.sweepTrending) return 'trending_pools';
+  return null;
+}
 
 /** Megafilter filters: the screen's own limits, so what comes back can qualify (FR-DISC-01). */
 export const MEGAFILTER_QUERY = {
