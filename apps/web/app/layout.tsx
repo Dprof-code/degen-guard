@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { AccountMenu } from '@/components/auth/account-menu';
 import { DisclaimerFooter } from '@/components/disclaimer-footer';
 import { Providers } from './providers';
 
@@ -25,9 +26,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/" className="font-display text-xl font-bold">
                 DegenGuard
               </Link>
-              <Link href="/glossary" className="text-accent underline">
-                Glossary
-              </Link>
+              <nav className="flex items-center gap-4" aria-label="Main">
+                <Link href="/glossary" className="text-accent underline">
+                  Glossary
+                </Link>
+                <AccountMenu />
+              </nav>
             </header>
             <main className="flex-1">{children}</main>
             <DisclaimerFooter />
