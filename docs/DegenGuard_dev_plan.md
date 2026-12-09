@@ -396,7 +396,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.1 — [Backend] Telegram webhook, linking, commands (FR-COMM-02, 03, 06, 08)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ◐ Done and checked against a stand-in Bot API; the check against real Telegram needs a bot token from the owner. The onboarding link step waits for the onboarding page.
 - **Dependencies:** Task 3.8
 
 **What to do:** Model telegram_connections. `POST /telegram/link` (32-byte token, hashed in Redis, 10 min). Webhook route with path secret + `X-Telegram-Bot-Api-Secret-Token` check, enqueue update, return 200 fast. Worker handles `/start <token>`, `/watch`, `/analyze`, `/alerts`, `/settings`, `/stop`, `/help`. `TELEGRAM_MODE=polling` for local. Link Telegram from `/settings` and `/onboarding`.
