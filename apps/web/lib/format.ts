@@ -11,7 +11,10 @@ export function formatUsd(value: string | number | null): string {
     return money(number, { notation: 'compact', maximumFractionDigits: 1 });
   }
   if (Math.abs(number) >= 1_000) return money(number, { maximumFractionDigits: 0 });
-  if (Math.abs(number) >= 1) return money(number, { maximumFractionDigits: 2 });
+  if (Math.abs(number) >= 1) {
+    // Whole amounts, such as a chosen $500, need no cents.
+    return money(number, { minimumFractionDigits: Number.isInteger(number) ? 0 : 2 });
+  }
   return money(number, { maximumSignificantDigits: 4 });
 }
 
