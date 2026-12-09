@@ -40,3 +40,9 @@ export const telegramEnvelopeSchema = z.object({
   description: z.string().optional(),
   parameters: z.object({ retry_after: z.number().optional() }).optional(),
 });
+
+export const deliverJobSchema = z.object({
+  alertEventId: z.uuid(),
+  kind: z.enum(['ALERT', 'RESOLVED']),
+});
+export const digestJobSchema = z.object({ userId: z.uuid() });
