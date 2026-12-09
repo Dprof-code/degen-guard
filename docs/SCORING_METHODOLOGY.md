@@ -316,7 +316,7 @@ type ScoreResult = {
     inputs: Array<{ key: string; raw: number | string | null; sub: number | null;
                     status: string; source: string; observedAt: string | null }>;
   }>;
-  overrides: Array<{ code: string; from: number; to: number; reason: string }>;
+  overrides: Array<{ code: string; from: number | null; to: number; reason: string }>;
   flags: string[];               // flag codes
   method?: 'jupiter_quote' | 'jupiter_quote_via_sol' | 'amm_estimate' | 'bonding_curve';
   positionSizeUsd?: number;

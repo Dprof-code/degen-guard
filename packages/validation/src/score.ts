@@ -34,7 +34,10 @@ export const scoreResultSchema = z.object({
   confidence: z.object({ value: fraction, label: confidenceLabelSchema }),
   coverage: fraction,
   factors: z.array(scoreFactorSchema),
-  overrides: z.array(z.object({ code: z.string(), from: score, to: score, reason: z.string() })),
+  overrides: z.array(
+    // `from` is null only when a rule sets a score that had no estimate (OV-2).
+    z.object({ code: z.string(), from: score.nullable(), to: score, reason: z.string() }),
+  ),
   flags: z.array(z.string()),
   method: z.enum(ExitMethod).optional(),
   positionSizeUsd: z.number().positive().optional(),
