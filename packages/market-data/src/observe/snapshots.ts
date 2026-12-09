@@ -35,6 +35,16 @@ export async function readLiquidityHistory(prisma: PrismaClient, mint: string, n
   }));
 }
 
+export type PersistPiece = 'pools' | 'token' | 'security' | 'candles' | 'holders' | 'exit';
+export const ALL_PIECES: ReadonlySet<PersistPiece> = new Set([
+  'pools',
+  'token',
+  'security',
+  'candles',
+  'holders',
+  'exit',
+]);
+
 /** The rows one refresh wrote, so a score can say what it was computed from. */
 export type SnapshotRefs = {
   poolSnapshotId?: string;
@@ -49,6 +59,8 @@ export function persistObservations(
   prisma: PrismaClient,
   set: TokenObservationSet,
   sources: Sources,
+  /** The pieces to write; a refresh of one kind leaves the others, which did not change. */
+  only: ReadonlySet<PersistPiece> = ALL_PIECES,
 ) {
   const { mint, primaryPool } = set;
   const poolsAt = sources.pools.at;
@@ -96,6 +108,7 @@ export function persistObservations(
       });
       if (isPrimary) primaryPoolId = row.id;
 
+      if (!only.has('pools')) continue;
       const full = isPrimary ? detail : undefined;
       const snapshot = await tx.poolSnapshot.create({
         data: {
@@ -117,23 +130,26 @@ export function persistObservations(
       if (isPrimary) refs.poolSnapshotId = snapshot.id;
     }
 
-    const tokenSnapshot = await tx.tokenSnapshot.create({
-      data: {
-        tokenId,
-        observedAt: poolsAt,
-        liquidityUsdTotal: usd(set.liquidityUsd.value),
-        fdvUsd: usd(set.fdvUsd.value),
-        marketCapUsd: usd(amount(sources.token?.data.data.attributes.market_cap_usd)),
-        holderCount: fits(set.holderCount.value, 9) === null ? null : set.holderCount.value,
-        distributionJson: json(set.holderDistribution.value),
-        gtScore: percent(set.gtScore.value),
-        gtDetailsJson: json(set.gtScoreDetails.value),
-        launchpadJson: json(set.launchpad.value),
-        source: 'coingecko',
-      },
-    });
+    // Liquidity history is read from token snapshots, so they follow every pool refresh.
+    if (only.has('token') || only.has('pools')) {
+      const tokenSnapshot = await tx.tokenSnapshot.create({
+        data: {
+          tokenId,
+          observedAt: poolsAt,
+          liquidityUsdTotal: usd(set.liquidityUsd.value),
+          fdvUsd: usd(set.fdvUsd.value),
+          marketCapUsd: usd(amount(sources.token?.data.data.attributes.market_cap_usd)),
+          holderCount: fits(set.holderCount.value, 9) === null ? null : set.holderCount.value,
+          distributionJson: json(set.holderDistribution.value),
+          gtScore: percent(set.gtScore.value),
+          gtDetailsJson: json(set.gtScoreDetails.value),
+          launchpadJson: json(set.launchpad.value),
+          source: 'coingecko',
+        },
+      });
 
-    refs.tokenSnapshotId = tokenSnapshot.id;
+      refs.tokenSnapshotId = tokenSnapshot.id;
+    }
 
     const security: Prisma.TokenSecuritySnapshotCreateManyInput[] = [];
     const rpc = sources.mintSecurity;
@@ -159,13 +175,13 @@ export function persistObservations(
         source: 'coingecko' as const,
       });
     }
-    if (security.length > 0) {
+    if (only.has('security') && security.length > 0) {
       const rows = await tx.tokenSecuritySnapshot.createManyAndReturn({ data: security });
       refs.securitySnapshotIds = rows.map((row) => row.id);
     }
 
     const candles = set.candles5m.value ?? [];
-    if (primaryPoolId && candles.length > 0 && sources.candles) {
+    if (only.has('candles') && primaryPoolId && candles.length > 0 && sources.candles) {
       const poolId = primaryPoolId;
       const observedAt = sources.candles.at;
       const times = candles.map((candle) => new Date(candle.ts));
@@ -195,7 +211,7 @@ export function persistObservations(
     }
 
     const holdersAt = set.topHolders.observedAt ?? set.holderCountSeries.observedAt;
-    if (holdersAt && (set.topHolders.value ?? set.holderCountSeries.value)) {
+    if (only.has('holders') && holdersAt && (set.topHolders.value ?? set.holderCountSeries.value)) {
       const holders = await tx.holderSnapshot.create({
         data: {
           tokenId,
@@ -209,7 +225,7 @@ export function persistObservations(
     }
 
     const quote = set.exitQuote.value;
-    if (quote && set.exitQuote.observedAt) {
+    if (only.has('exit') && quote && set.exitQuote.observedAt) {
       const stored = await tx.exitQuote.create({
         data: {
           tokenId,
