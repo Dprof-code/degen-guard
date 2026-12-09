@@ -326,7 +326,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.4 — [Frontend] /login + /settings connections
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 3.2, Task 3.3
 
 **What to do:** SignInTabs: EmailCodeForm, WalletSignInButton (wallet adapter `signMessage`, copy "No transaction, no fees, we never ask for your seed phrase"), TelegramLoginWidget (renders only when a domain is configured). `/settings` ConnectionsPanel to link/unlink. `proxy.ts` redirects for (app) user routes.
