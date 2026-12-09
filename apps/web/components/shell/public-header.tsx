@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { PUBLIC_NAV } from '@/lib/nav';
 import { Brand } from './brand';
+import { ConnectWalletPill } from './connect-wallet-pill';
 
 /** Guest header: simple links, one quiet sign-in, one clear call to action. */
 export function PublicHeader({ showActions }: { showActions: boolean }) {
@@ -47,9 +48,10 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
               >
                 Sign in
               </Link>
+              <ConnectWalletPill />
               <Link
                 href="/login"
-                className="bg-brand hover:bg-brand-strong rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors"
+                className="bg-brand hover:bg-brand-strong hidden rounded-lg sm:inline-block px-4 py-2 text-sm font-semibold text-white transition-colors"
               >
                 Get started
               </Link>
@@ -90,6 +92,17 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
                       {item.label}
                     </Link>
                   ))}
+                  {showActions && (
+                    <Link
+                      href="/login"
+                      onClick={() => {
+                        setOpen(false);
+                      }}
+                      className="bg-brand mt-2 flex min-h-11 items-center justify-center rounded-lg px-3 font-semibold text-white sm:hidden"
+                    >
+                      Get started
+                    </Link>
+                  )}
                   {showActions && (
                     <Link
                       href={next}
