@@ -8,7 +8,7 @@ import type { AllowlistedIssuer } from './config/allowlist.js';
 
 export type Flag = { code: FlagCode; severity: Severity; message: string };
 
-const CATALOGUE: Record<FlagCode, { severity: Severity; message: string }> = {
+export const FLAG_CATALOGUE: Record<FlagCode, { severity: Severity; message: string }> = {
   MINT_AUTHORITY_ACTIVE: {
     severity: 'critical',
     message: 'The creator can still mint new tokens, which would dilute holders.',
@@ -154,7 +154,7 @@ export function evaluateFlags(
 
   return FlagCode.filter((code) => present[code]).map((code) => ({
     code,
-    ...CATALOGUE[code],
+    ...FLAG_CATALOGUE[code],
     ...(code === 'ISSUER_CONTROLS' && issuer ? { message: issuer.reason } : {}),
   }));
 }
