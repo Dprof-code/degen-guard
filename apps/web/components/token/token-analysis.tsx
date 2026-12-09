@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ScoreCard } from '@/components/score-card';
 import { SimulationBanner } from '@/components/simulation-banner';
 import { Button } from '@/components/ui/button';
+import { WatchButton } from '@/components/watch/watch-button';
 import { analyzeToken, getExitability, isPending } from '@/lib/api';
 import { ERROR_COPY } from '@/lib/errors';
 import { waitForAnalysis } from '@/lib/wait';
@@ -63,6 +64,7 @@ export function TokenAnalysis({ mint }: { mint: string }) {
     <>
       {data.isSimulated && <SimulationBanner />}
       <TokenHeader analysis={data} />
+      <WatchButton mint={mint} />
       <CriticalBanner flags={data.flags} />
       <div className="divide-line bg-surface mt-6 divide-y rounded-xl px-4 sm:px-6">
         <ScoreCard score={data.scores.entry} />
