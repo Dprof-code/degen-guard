@@ -46,3 +46,17 @@ describe('evidenceRows', () => {
     expect(evidenceRows([1, 2])).toEqual([]);
   });
 });
+
+describe('evidenceRows for a price alert', () => {
+  it('names the metric and writes the time for people', () => {
+    const rows = evidenceRows({
+      value: 1,
+      metric: 'priceUsd',
+      threshold: '0.5',
+      observedAt: '2026-12-09T11:56:55.641Z',
+    });
+    const byLabel = Object.fromEntries(rows.map((r) => [r.label, r.value]));
+    expect(byLabel['Measured']).toBe('Price');
+    expect(byLabel['Data from']).not.toContain('2026-12-09T');
+  });
+});

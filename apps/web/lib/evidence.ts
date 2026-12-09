@@ -25,6 +25,7 @@ const LABELS: Record<string, string> = {
 };
 
 const METRIC_WORDS: Record<string, string> = {
+  priceUsd: 'Price',
   liquidityUsd: 'Liquidity',
   sellShareH1: 'Selling share',
 };
@@ -36,7 +37,7 @@ const isMoney = (evidence: Evidence) =>
 function show(key: string, value: unknown, evidence: Evidence): string {
   if (typeof value === 'string') {
     if (key === 'metric') return METRIC_WORDS[value] ?? value;
-    if (key.endsWith('ObservedAt')) {
+    if (key === 'observedAt' || key.endsWith('ObservedAt')) {
       const time = new Date(value);
       return Number.isNaN(time.getTime()) ? value : time.toLocaleString();
     }
