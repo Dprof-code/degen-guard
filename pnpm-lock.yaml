@@ -41,6 +41,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@degenguard/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@degenguard/database':
         specifier: workspace:*
         version: link:../../packages/database
