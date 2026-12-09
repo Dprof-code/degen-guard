@@ -180,6 +180,155 @@ const entry = {
   },
 };
 
+const safety = {
+  S1: {
+    name: 'Authority & token security',
+    weight: 25,
+    inputs: {
+      mintAuthority: { weight: 0.35, revoked: 100, active: 0, allowlisted: 60 },
+      freezeAuthority: { weight: 0.35, revoked: 100, active: 0, allowlisted: 60 },
+      isHoneypot: { weight: 0.1, clean: 100, honeypot: 0 },
+      token2022Extensions: {
+        weight: 0.2,
+        none: 100,
+        // Above each threshold in basis points, highest first; any other fee scores `fee`.
+        feeAbove: [
+          [500, 0],
+          [100, 30],
+        ] satisfies [number, number][],
+        fee: 70,
+        transferHook: 40,
+        permanentDelegate: 0,
+        allowlistedDelegate: 60,
+      },
+    },
+  },
+  S2: {
+    name: 'Holder concentration',
+    weight: 20,
+    inputs: {
+      top10Share: {
+        weight: 0.5,
+        pw: [
+          [15, 100],
+          [30, 85],
+          [50, 50],
+          [70, 20],
+          [90, 0],
+        ],
+      } satisfies PwInput,
+      largestHolderShare: {
+        weight: 0.3,
+        pw: [
+          [3, 100],
+          [8, 60],
+          [15, 30],
+          [30, 0],
+        ],
+      } satisfies PwInput,
+      holderCount: { weight: 0.2, logRamp: [50, 10_000] } satisfies RampInput,
+    },
+  },
+  S3: {
+    name: 'Liquidity integrity',
+    weight: 25,
+    inputs: {
+      liquidityUsd: { weight: 0.3, logRamp: [5_000, 1_000_000] } satisfies RampInput,
+      liquidityDrawdown6h: {
+        weight: 0.35,
+        pw: [
+          [0, 100],
+          [10, 80],
+          [25, 40],
+          [50, 0],
+        ],
+      } satisfies PwInput,
+      liquidityToFdv: {
+        weight: 0.2,
+        pw: [
+          [0.5, 0],
+          [2, 40],
+          [5, 80],
+          [10, 100],
+        ],
+      } satisfies PwInput,
+      lockedLiquidityPct: {
+        weight: 0.15,
+        pw: [
+          [0, 30],
+          [50, 70],
+          [90, 100],
+        ],
+      } satisfies PwInput,
+    },
+  },
+  S4: {
+    name: 'Trading behavior',
+    weight: 15,
+    inputs: {
+      sellShareShift: {
+        weight: 0.4,
+        pw: [
+          [-10, 100],
+          [0, 90],
+          [10, 60],
+          [20, 30],
+          [35, 0],
+        ],
+      } satisfies PwInput,
+      largestSellToLiquidity: {
+        weight: 0.35,
+        pw: [
+          [0.5, 100],
+          [2, 70],
+          [5, 30],
+          [10, 0],
+        ],
+      } satisfies PwInput,
+      sellerSurge: {
+        weight: 0.25,
+        pw: [
+          [1, 100],
+          [2, 70],
+          [4, 30],
+          [8, 0],
+        ],
+      } satisfies PwInput,
+    },
+  },
+  S5: {
+    name: 'Pool characteristics',
+    weight: 15,
+    inputs: {
+      poolAgeHours: { weight: 0.5, logRamp: [1, 720] } satisfies RampInput,
+      launchpad: { weight: 0.2, done: 100, onCurve: 30 },
+      poolCount: { weight: 0.3, one: 60, few: 85, many: 100, manyFrom: 4 },
+    },
+  },
+};
+
+/** §5.1 */
+const flags = {
+  liquidityCriticalUsd: 5_000,
+  liquidityCollapse: { dropPct: 50, windowMs: 3_600_000 },
+  liquidityDrop: { dropPct: 25, windowMs: 900_000 },
+  dominantHolderPct: 50,
+  concentratedTop10Pct: 70,
+  highTransferFeeBps: 500,
+  newPoolHours: 24,
+  abnormalSellingBelow: 30,
+  staleShare: 0.5,
+};
+
+/** §5.2: the highest value each score may keep. */
+const caps = {
+  critical: { safety: 24, entry: 44 },
+  cannotSell: { exitability: 0 },
+  thinLiquidity: { exitability: 24 },
+  authorityUnverified: { safety: 64 },
+  high: { safety: 54 },
+};
+
 type Labels = Record<ScoreKind, string>;
 
 export const v1 = {
@@ -218,6 +367,9 @@ export const v1 = {
     exitability: 'No estimate',
   } satisfies Labels,
   entry,
+  safety,
+  flags,
+  caps,
 };
 
 export type ScoringConfig = typeof v1;

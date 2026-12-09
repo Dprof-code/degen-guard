@@ -11,50 +11,62 @@ const doc = readFileSync(
   new URL('../../../../docs/SCORING_METHODOLOGY.md', import.meta.url),
   'utf8',
 );
-const entrySection = doc.slice(doc.indexOf('### 4.1'), doc.indexOf('### 4.2'));
-
 const number = (text: string) => Number(text.replaceAll(',', ''));
-const documentedTables = [...entrySection.matchAll(/pw: ((?:\(-?[\d.]+,-?[\d.]+\) ?)+)/g)].map(
-  (match) =>
-    [...(match[1] ?? '').matchAll(/\((-?[\d.]+),(-?[\d.]+)\)/g)].map((point): Point => [
-      Number(point[1]),
-      Number(point[2]),
-    ]),
-);
-const documentedRamps = [...entrySection.matchAll(/logRamp\(([\d,]+) → ([\d,]+)\)/g)].map((m) => [
-  number(m[1] ?? ''),
-  number(m[2] ?? ''),
-]);
 
 type Input = { weight: number; pw?: readonly Point[]; logRamp?: readonly [number, number] };
 type FactorConfig = { name: string; weight: number; inputs: Record<string, Input> };
 
-const factors = Object.entries<FactorConfig>(v1.entry);
-const inputs = factors.flatMap(([, factor]) => Object.entries(factor.inputs));
-const tables = inputs.flatMap(([key, input]) => (input.pw ? [{ key, points: input.pw }] : []));
-const ramps = inputs.flatMap(([, input]) => (input.logRamp ? [[...input.logRamp]] : []));
+const sections = [
+  { score: 'Entry', from: '### 4.1', to: '### 4.2', config: v1.entry, tableCount: 12 },
+  {
+    score: 'Safety',
+    from: '### 4.2',
+    to: 'Authority resolution',
+    config: v1.safety,
+    tableCount: 8,
+  },
+].map((section) => {
+  const text = doc.slice(doc.indexOf(section.from), doc.indexOf(section.to));
+  const factors = Object.entries<FactorConfig>(section.config);
+  const inputs = factors.flatMap(([, factor]) => Object.entries(factor.inputs));
+  return { ...section, text, factors, inputs };
+});
 
-describe('Entry config against SCORING §4.1', () => {
+describe.each(sections)('$score config against the document', (section) => {
+  const { text, factors, inputs, tableCount } = section;
+  const tables = inputs.flatMap(([, input]) => (input.pw ? [input.pw] : []));
+  const ramps = inputs.flatMap(([, input]) => (input.logRamp ? [[...input.logRamp]] : []));
+
   it('has the documented breakpoint tables', () => {
-    expect(documentedTables).toHaveLength(12);
-    expect(tables.map((t) => t.points)).toEqual(documentedTables);
+    const documented = [...text.matchAll(/pw: ((?:\(-?[\d.]+,-?[\d.]+\) ?)+)/g)].map((match) =>
+      [...(match[1] ?? '').matchAll(/\((-?[\d.]+),(-?[\d.]+)\)/g)].map((point): Point => [
+        Number(point[1]),
+        Number(point[2]),
+      ]),
+    );
+    expect(documented).toHaveLength(tableCount);
+    expect(tables).toEqual(documented);
   });
 
   it('has the documented log ramps', () => {
-    expect(ramps).toEqual(documentedRamps);
+    const documented = [...text.matchAll(/logRamp\(([\d,]+) → ([\d,]+)\)/g)].map((m) => [
+      number(m[1] ?? ''),
+      number(m[2] ?? ''),
+    ]);
+    expect(ramps).toEqual(documented);
   });
 
   it('has the documented factor and sub-indicator weights', () => {
     expect(factors.map(([code, f]) => [code, f.name, f.weight])).toEqual(
-      [...entrySection.matchAll(/\*\*(E\d) ([^*]+)\*\* \| (\d+)/g)].map((m) => [
+      [...text.matchAll(/\*\*([ES]\d) ([^*]+)\*\* \| (\d+)/g)].map((m) => [
         m[1],
         m[2],
         Number(m[3]),
       ]),
     );
-    const weights = entrySection
+    const weights = text
       .split('\n')
-      .filter((line) => line.startsWith('|') && /pw:|logRamp|→ 100/.test(line))
+      .filter((line) => line.startsWith('|') && /pw:|logRamp|→ \d/.test(line))
       .map((line) => Number(line.split('|').at(-3)?.trim()));
     expect(inputs.map(([, input]) => input.weight)).toEqual(weights);
   });
@@ -65,7 +77,11 @@ describe('Entry config against SCORING §4.1', () => {
   });
 });
 
-describe.each(tables)('$key breakpoints', ({ points }) => {
+const allTables = sections.flatMap(({ inputs }) =>
+  inputs.flatMap(([key, input]) => (input.pw ? [{ key, points: input.pw }] : [])),
+);
+
+describe.each(allTables)('$key breakpoints', ({ points }) => {
   it('are sorted by input', () => {
     const xs = points.map(([x]) => x);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
@@ -89,11 +105,13 @@ describe.each(tables)('$key breakpoints', ({ points }) => {
 describe('liquidity', () => {
   it('never scores lower for being deeper', () => {
     const amount = fc.double({ min: 0, max: 1e12, noNaN: true });
-    const ramp = v1.entry.E3.inputs.liquidityUsd.logRamp;
+    const ramps = [v1.entry.E3.inputs.liquidityUsd, v1.safety.S3.inputs.liquidityUsd];
     fc.assert(
       fc.property(amount, amount, (a, b) => {
         const [less, more] = a < b ? [a, b] : [b, a];
-        return (logRamp(more, ...ramp) ?? 0) >= (logRamp(less, ...ramp) ?? 0);
+        return ramps.every(
+          ({ logRamp: ramp }) => (logRamp(more, ...ramp) ?? 0) >= (logRamp(less, ...ramp) ?? 0),
+        );
       }),
     );
   });
