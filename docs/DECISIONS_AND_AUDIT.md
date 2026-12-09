@@ -288,6 +288,14 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-72 | The web app forwards `/api/*` to `API_ORIGIN` (default `http://127.0.0.1:4000`), a server-side, non-secret setting. `proxy.ts` sits at the app root, where Next.js 16 looks for it. |
 | D-73 | shadcn-style components are written by hand on Radix, only the ones used. Fonts are installed packages, so builds need no font service. Light theme only. |
 
+### 5.19 Decided during Task 2.9 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-74 | The token page asks for the default $500 analysis, then polls `GET /tokens/{mint}` every 2 s for up to 60 s while it is pending. A "not found" after pending means the job ended without a result and is shown as data unavailable. Other sizes use `GET /tokens/{mint}/exitability`. |
+| D-75 | Quotes stop at the $25,000 bucket, so a maximum of `25000` is shown as "$25,000 or more". |
+| D-76 | Entry uses one blue scale and Safety and Exitability a red-to-green scale, so a strong setup never looks like a go signal. Every colour is paired with words. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -355,6 +363,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 2.9: added D-74 to D-76. |
 | 2026-12-09 | Task 2.8: added D-72 and D-73. |
 | 2026-12-09 | Task 2.7: added D-69 to D-71. |
 | 2026-12-09 | Task 2.6: added D-67 and D-68. |
