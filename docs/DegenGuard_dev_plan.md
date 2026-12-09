@@ -337,7 +337,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.5 — [Backend+Frontend] Watchlists (FR-WATCH-01, 02, 03)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 3.1
 
 **What to do:** Models watchlists, watchlist_tokens, alerts (definition + evaluation-state columns). Watchlist CRUD + add/remove token (default `SAFETY_RISK` alert, analysis if needed). `/watchlist` page and WatchButton on token page (sign-in prompt for guests).
