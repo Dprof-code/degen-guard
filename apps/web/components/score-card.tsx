@@ -5,6 +5,7 @@ import { AsOf } from './as-of';
 import { ConfidenceChip } from './confidence-chip';
 import { ScoreGauge } from './score-gauge';
 import { ScoreLabel } from './score-label';
+import { Term } from './term';
 
 const TITLES: Record<ScoreResult['kind'], { title: string; question: string }> = {
   entry: { title: 'Entry', question: 'Is there a setup right now?' },
@@ -47,7 +48,7 @@ export function ScoreCard({ score, children }: Props) {
     <section aria-labelledby={`${score.kind}-title`} className="py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 id={`${score.kind}-title`} className="text-2xl font-bold">
-          {title}
+          <Term id={score.kind}>{title}</Term>
         </h2>
         <p className="text-muted">{question}</p>
       </div>
