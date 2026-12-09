@@ -18,5 +18,5 @@ export function SignInForm({ next }: { next: string }) {
     router.refresh();
   }
 
-  return <EmailCodeForm onDone={done} />;
+  return <EmailCodeForm wide onDone={done} />;
 }

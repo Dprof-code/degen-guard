@@ -21,20 +21,29 @@ const PILL =
  * links one; once a wallet is linked it shows the address and opens the wallet page.
  * A wallet is only ever asked to sign a message.
  */
-export function ConnectWalletPill({ className }: { className?: string }) {
+export function ConnectWalletPill({
+  className,
+  variant = 'pill',
+}: {
+  className?: string;
+  /** "form" is a full-width button for the sign-in page. */
+  variant?: 'pill' | 'form';
+}) {
   const { data: me } = useMe();
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 
+  const form = variant === 'form';
+  const style = cn(PILL, form && 'h-12 w-full justify-center text-base', className);
   const linked = me?.identities.find((identity) => identity.provider === 'wallet');
   if (linked) {
     return (
       <Link
         href="/wallet"
         aria-label={`Wallet ${shortAddress(linked.subject)}, open wallet page`}
-        className={cn(PILL, className)}
+        className={style}
       >
         <span aria-hidden className="bg-good-fg size-2 rounded-full" />
         <span className="font-mono">{shortAddress(linked.subject)}</span>
@@ -44,9 +53,9 @@ export function ConnectWalletPill({ className }: { className?: string }) {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger aria-label="Connect wallet" className={cn(PILL, className)}>
+      <Dialog.Trigger aria-label="Connect wallet" className={style}>
         <Icon name="wallet" className="text-lg" />
-        <span className="hidden sm:inline">Connect wallet</span>
+        <span className={form ? undefined : 'hidden sm:inline'}>Connect wallet</span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
