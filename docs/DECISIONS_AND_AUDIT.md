@@ -313,6 +313,14 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-82 | A nonce is taken once: it is deleted as soon as it is read, even if the signature then fails. It is bound to the public key it was issued for. A missing nonce or one past its expiry is `ERR_NONCE_EXPIRED`. One IP may ask for 30 nonces an hour. |
 | D-83 | Ed25519 verification uses Node's built-in `crypto` (no extra dependency), with the raw key wrapped as SPKI. |
 
+### 5.22 Decided during Task 3.3 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-84 | Telegram payloads are checked over every field Telegram sent (so new widget fields do not break the check). `auth_date` more than 60 s in the future is refused as well as one over 24 h old. |
+| D-85 | With no `TELEGRAM_BOT_TOKEN`, `POST /auth/telegram/verify` answers `ERR_PROVIDER_UNAVAILABLE` (503). |
+| D-86 | `DELETE /me/identities/{id}` answers 404 for an identity that is not the caller's, and `ERR_LAST_IDENTITY` when it is their only one. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -380,6 +388,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |
 | 2026-12-09 | Task 3.1: added D-77 to D-80. |
 | 2026-12-09 | Task 2.9: added D-74 to D-76. |
