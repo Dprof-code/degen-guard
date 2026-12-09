@@ -211,7 +211,7 @@ Packages are created only when they contain code (handoff §7.4). `quotes` and `
 | `cg.daily_credit_budget` | int | 15000 |
 | `cg.rate_limit_fraction` | decimal | 0.8 |
 | `cg.websocket_enabled` | bool | false |
-| `tiers.t1_cap` / `t2_cap` / `t3_cap` | int | 10 / 40 / 30 |
+| `tiers.t1_cap` / `t2_cap` / `t3_cap` | int | 10 / 30 / 30 |
 | `tiers.t1_pool_refresh_s` / `t2` / `t3` | int | 30 / 120 / 600 |
 | `discovery.megafilter_interval_min` | int | 10 |
 | `discovery.max_candidates_per_day` | int | 200 |

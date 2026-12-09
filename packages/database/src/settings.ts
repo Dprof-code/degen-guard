@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS: readonly SettingSeed[] = [
   },
   bool('cg.websocket_enabled', false, 'Use the CoinGecko WebSocket for tier 1 prices'),
   int('tiers.t1_cap', 10, 'Maximum tokens in monitoring tier 1'),
-  int('tiers.t2_cap', 40, 'Maximum tokens in monitoring tier 2'),
+  int('tiers.t2_cap', 30, 'Maximum tokens in monitoring tier 2'),
   int('tiers.t3_cap', 30, 'Maximum tokens in monitoring tier 3'),
   int('tiers.t1_pool_refresh_s', 30, 'Tier 1 pool refresh interval in seconds'),
   int('tiers.t2_pool_refresh_s', 120, 'Tier 2 pool refresh interval in seconds'),
