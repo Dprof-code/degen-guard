@@ -11,3 +11,4 @@ export * from './bot.js';
 export * from './delivery.js';
 export * from './replay.js';
 export * from './discovery.js';
+export * from './feed.js';
