@@ -15,7 +15,8 @@ export class AiQuotaError extends Error {
   readonly code = 'ERR_AI_QUOTA';
 }
 
-export type Actor = { kind: 'user' | 'guest'; id: string };
+/** `system` is the worker explaining an alert event: it counts toward the daily budget only. */
+export type Actor = { kind: 'user' | 'guest' | 'system'; id: string };
 
 export type Limits = {
   enabled: boolean;
@@ -44,6 +45,7 @@ export async function guard(
   if ((await store.tokensToday(dayKey(now))) >= limits.dailyTokenBudget) {
     throw new AiQuotaError('The daily AI budget is used up.');
   }
+  if (actor.kind === 'system') return;
   const allowed = actor.kind === 'user' ? limits.userRequestsPerHour : limits.guestRequestsPerHour;
   const count = await store.hit(`ai:${actor.kind}:${actor.id}`, 3600);
   if (count > allowed)
@@ -64,6 +66,36 @@ export function memoryBudget(): BudgetStore & { counts: Map<string, number> } {
     addTokens(day, n) {
       tokens.set(day, (tokens.get(day) ?? 0) + n);
       return Promise.resolve();
+    },
+  };
+}
+
+/** The few Redis commands the counters need, so this package does not depend on a Redis client. */
+export type RedisLike = {
+  incr: (key: string) => Promise<number>;
+  incrby: (key: string, by: number) => Promise<number>;
+  expire: (key: string, seconds: number) => Promise<unknown>;
+  get: (key: string) => Promise<string | null>;
+};
+
+const DAY_SECONDS = 2 * 86_400;
+
+export function redisBudget(redis: RedisLike): BudgetStore {
+  return {
+    async hit(key, windowSec) {
+      const count = await redis.incr(key);
+      // The window starts at the first request, so the counter cleans itself up.
+      if (count === 1) await redis.expire(key, windowSec);
+      return count;
+    },
+    async tokensToday(day) {
+      return Number((await redis.get(`ai:tokens:${day}`)) ?? 0);
+    },
+    async addTokens(day, tokens) {
+      if (tokens <= 0) return;
+      const key = `ai:tokens:${day}`;
+      const total = await redis.incrby(key, tokens);
+      if (total === tokens) await redis.expire(key, DAY_SECONDS);
     },
   };
 }

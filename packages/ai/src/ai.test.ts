@@ -368,3 +368,34 @@ describe('createClaudeClient', () => {
     ).rejects.toBeInstanceOf(AiProviderError);
   });
 });
+
+describe('redisBudget', () => {
+  it('counts hits with a window set once, and adds tokens by day', async () => {
+    const { redisBudget } = await import('./budget.js');
+    const store = new Map<string, number>();
+    const expired: [string, number][] = [];
+    const budget = redisBudget({
+      incr: (k) => Promise.resolve(store.set(k, (store.get(k) ?? 0) + 1).get(k) ?? 0),
+      incrby: (k, n) => Promise.resolve(store.set(k, (store.get(k) ?? 0) + n).get(k) ?? 0),
+      expire: (k, s) => Promise.resolve(expired.push([k, s])),
+      get: (k) => Promise.resolve(store.has(k) ? String(store.get(k)) : null),
+    });
+    expect(await budget.hit('ai:user:u', 3600)).toBe(1);
+    expect(await budget.hit('ai:user:u', 3600)).toBe(2);
+    expect(expired).toEqual([['ai:user:u', 3600]]);
+    expect(await budget.tokensToday('2026-12-09')).toBe(0);
+    await budget.addTokens('2026-12-09', 150);
+    await budget.addTokens('2026-12-09', 50);
+    expect(await budget.tokensToday('2026-12-09')).toBe(200);
+  });
+
+  it('lets the system actor past the hourly limit but not the daily budget', async () => {
+    const { client } = fakeClient([JSON.stringify(good())]);
+    const d = deps(client, { userRequestsPerHour: 1 });
+    const system = { kind: 'system' as const, id: 'worker' };
+    await explain(d, drain(), system);
+    await explain(d, drain(), system);
+    await d.budget.addTokens('2026-12-09', DEFAULT_LIMITS.dailyTokenBudget);
+    await expect(explain(d, drain(), system)).rejects.toBeInstanceOf(AiQuotaError);
+  });
+});
