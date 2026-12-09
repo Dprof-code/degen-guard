@@ -6,7 +6,7 @@ import type {
 } from '@degenguard/database';
 import { buildObservationSet, type Sources } from '@degenguard/market-data';
 import { assessToken } from '@degenguard/risk-engine';
-import type { ThesisState } from '@degenguard/shared';
+import type { DeliveryKind, Severity, ThesisState } from '@degenguard/shared';
 import { evaluateAlertsJobSchema } from '@degenguard/validation';
 
 export type UserAlertDeps = {
@@ -18,6 +18,8 @@ export type UserAlertDeps = {
   readAlerts: (tokenId: string) => Promise<EvaluableAlert[]>;
   readThesisState: (mint: string, isSimulated: boolean) => Promise<ThesisState | null>;
   save: (save: AlertEvaluationSave) => Promise<AlertEvaluationResult>;
+  /** Queues the Telegram message for an event, or for its resolution. */
+  enqueueDelivery: (eventId: string, kind: DeliveryKind, severity: Severity) => Promise<unknown>;
   now: () => Date;
 };
 
@@ -95,6 +97,12 @@ export async function evaluateUserAlerts(
       resolve: step.resolve,
       now,
     });
+    // After the save, so a message is only queued for an event that exists. A repeated job
+    // queues the same delivery again, which the queue and the delivery both ignore.
+    if (result.eventId) {
+      await deps.enqueueDelivery(result.eventId, 'ALERT', evaluation.severity);
+    }
+    for (const id of result.resolvedIds) await deps.enqueueDelivery(id, 'RESOLVED', 'high');
     totals.evaluated += 1;
     if (step.skipped) totals.unknown += 1;
     if (result.eventId) totals.fired += 1;
