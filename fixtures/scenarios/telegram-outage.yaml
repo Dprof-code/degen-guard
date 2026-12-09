@@ -1,0 +1,12 @@
+name: telegram-outage
+description: A liquidity drain happens while the Telegram bot API is down, then recovers. The alert arrives after retries.
+base: fixtures/recordings/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx/20261209T020425Z
+token_label: OUTAGE-SIM
+speed: 10
+steps:
+  - at: "00:15:00"
+    fail: [telegram]
+  - at: "00:16:00"
+    multiply: { liquidityUsd: 0.55 }
+  - at: "00:23:00"
+    recover: [telegram]

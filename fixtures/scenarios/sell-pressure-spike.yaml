@@ -1,0 +1,8 @@
+name: sell-pressure-spike
+description: Sellers pile in and the price drops. Raises a high sell-pressure alert.
+base: fixtures/recordings/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx/20261209T020425Z
+token_label: SELL-SIM
+speed: 10
+steps:
+  - at: "00:16:00"
+    set: { sellShareH1: 0.78, sellerSurge: 3.4, priceChangeH1: -22 }
