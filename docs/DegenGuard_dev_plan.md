@@ -175,7 +175,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 1.9 — [Data] Fixture recorder (FR-DATA-10)
 
-- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 1.8
 
 **What to do:** `scripts/record.ts` polls the live providers on the T1 schedule for N minutes and writes raw responses + fetch timestamps under `fixtures/recordings/<mint>/<startIso>/`. Strips headers/keys. Start recordings now (they run in the background) for the 6 golden-fixture profiles in SCORING §10 plus 2 demo candidates.
