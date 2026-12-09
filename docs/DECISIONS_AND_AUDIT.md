@@ -558,6 +558,7 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-225 | [PROVISIONAL] The root layout renders one of two shells in the same tree: guests get a public header (Discover, Screener, How it works, Glossary, Sign in, Get started); signed-in people get a sidebar, a utility bar with address search, alerts and account menu, and on phones a four-item bottom bar plus a drawer. The shell chooses by `GET /auth/me`; while that loads, the public header is shown without its sign-in buttons. |
 | D-226 | [PROVISIONAL] The home page `/` has two faces from one route: the landing page for guests (and while the session loads, so search engines see it) and an overview for signed-in people. The overview shows only what the API returns: watchlist, positions, alerts, the discovery feed and tokens checked on this device. No portfolio total is computed. |
 | D-227 | [PROVISIONAL] Icons are an inline SVG set (`components/ui/icon.tsx`), not a package. "Recently checked" is kept in this browser's localStorage only and never sent anywhere. |
+| D-229 | [PROVISIONAL] Updates D-224: the web app has a light variation. Light values override the same `--color-*` tokens under `:root[data-theme='light']`; dark is the default. The choice is saved in localStorage (`dg_theme`) and applied by an inline script before first paint. A test checks that light overrides every dark colour token. |
 | D-228 | [PROVISIONAL] Data gaps found, not invented: the analysis response has no token logo URL (a generated initials mark is used and is not data), no per-flag evidence or observed time (findings show the message and severity only), no price series (no chart is drawn), and no overall provider status endpoint for non-admins (no live status indicator in the utility bar). |
 
 ---
@@ -642,6 +643,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 5.6: added D-217 and D-218. |
 | 2026-12-09 | Task 5.7: added D-219 to D-223. |
 | 2026-12-09 | UI redesign: added D-224 to D-228; D-73 light-theme clause superseded. |
+| 2026-12-10 | Light mode: added D-229. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |
