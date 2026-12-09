@@ -451,7 +451,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.6 — [Backend+Frontend] Feed + screener (FR-DISC-05, 06)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done (9 Dec). Presets and insights are not part of it (D-184).
 - **Dependencies:** Task 4.5
 
 **What to do:** `/discovery/feed` and `/discovery/screener` endpoints (TDD §6.6) with tabs, sorts, filters, `hideCritical` default, trade-off labels, cursor pagination. `/discover` and `/screener` pages.
