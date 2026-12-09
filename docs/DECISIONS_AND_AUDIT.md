@@ -341,6 +341,20 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-95 | When a token leaves the user's last list, its default `SAFETY_RISK` alert is set to `DELETED`, so an unwatched token stops alerting. Other alert types are never removed by this. |
 | D-96 | `GET /watchlists` returns `latestFlag: null` and `tier: null` until the risk engine (3.7) and tier assigner (3.6) exist, and an `isSimulated` flag on each token. Scores are the newest stored ones, `null` when none. |
 
+### 5.25 Decided during Task 3.6 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-97 | A tier that is full passes its overflow to the next tier down and the row is marked `capacity_limited`. A token that fits no tier is not monitored (no `token_monitoring` row). |
+| D-98 | The latest responses of a monitored token are kept in Redis (`sources:v1:<mint>`, 3 days) after every full analysis. A refresh fetches one kind of data, merges it into that copy, and asks `score-token` to score again. A token with no copy is sent to a full analysis first. |
+| D-99 | `refresh-pools` fetches every top pool of every token in the tier (not only the primary one) with `pools/multi` in batches of 50, because liquidity and volume are summed over the top pools. A token is updated only when all its pools came back. |
+| D-100 | Governor gating: tier 1 always runs; tiers 2 and 3 follow the policy factors in `governorPolicy` (null pauses the tier, 2 runs every other tick, chosen from the clock so no state is kept). |
+| D-101 | `score-token` takes a new Jupiter exit quote when the cached one is over 60 s old, and writes only the stored rows its refresh fetched. Trades refreshes write nothing, they only feed the scores. |
+| D-102 | Each repeating job has a stable scheduler id (`refresh-pools:t2`, `assign-tiers`), so a restart updates schedules in place. Verified live: 11 market-data schedulers and 1 maintenance scheduler before and after a restart. |
+| D-103 | The budget script counts 2.5 pools per token and 2 calls for each token-info and holders refresh. At full caps it reports 16,278 calls/day against 15,000 (109 %). See owner question below. |
+
+**Owner question (from Task 3.6):** at full caps (10 / 40 / 30) the plan needs about 109 % of the daily credit budget, so the acceptance line "budget output ≤ configured budget" holds only below full caps. Options: lower the tier 2 cap to about 30, move tier 2 candles from 30 min to 60 min, or accept governor slowdown of tiers 2 and 3 at full load. Also open: tier 2 candles every 30 min are older than the 10 min candle freshness window.
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -409,6 +423,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
 | 2026-12-09 | Task 3.5: added D-91 to D-96. |
+| 2026-12-09 | Task 3.6: added D-97 to D-103 and the budget owner question. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |
