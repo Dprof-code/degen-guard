@@ -267,7 +267,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.8 — [Frontend] Next.js 16 bootstrap + beginner UX kit
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 1.4
 
 **What to do:** Next.js 16 App Router, Tailwind, shadcn/ui, TanStack Query, route groups per TDD §7.1, `proxy.ts` stub, `/api/:path*` rewrite. Typed fetch helper using `packages/validation` schemas. Components: `ScoreCard`, `ScoreLabel`, `ConfidenceChip`, `AsOf`, `SeverityBadge`, `Term` (glossary tooltip), `SimulationBanner`, `DisclaimerFooter`, error-code → friendly-copy map.
