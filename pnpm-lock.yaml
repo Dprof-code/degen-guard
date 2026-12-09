@@ -47,6 +47,9 @@ importers:
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@degenguard/solana':
+        specifier: workspace:*
+        version: link:../../packages/solana
       '@degenguard/validation':
         specifier: workspace:*
         version: link:../../packages/validation
