@@ -445,6 +445,23 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-162 | Admin endpoints: `GET /admin/replay/scenarios`, `GET /admin/replay/runs`, `POST /admin/replay/{scenario}/start`, `POST /admin/replay/{runId}/stop`, `DELETE /admin/replay/{runId}/data`. Start, stop and purge write an `audit_events` row. Scenario files are read from `fixtures/scenarios`; a file whose name disagrees with its `name` is not offered. |
 | D-163 | The simulation banner already shows on token, watchlist and alert views from `isSimulated`. Exclusion of simulated data from feed, screener and ledger is **not tested yet**, because those queries do not exist; Tasks 4.6 and later must filter `is_simulated = false` and add the test. |
 
+### 5.32 Decided during Task 4.5 **[PROVISIONAL]**
+
+| ID | Decision |
+| --- | --- |
+| D-164 | Discovery thresholds, all provisional: eligibility screen as TDD FR-DISC-02 (liquidity ≥ $20,000, 24 h volume ≥ $25,000, pool age ≥ 1 h); the Megafilter sweep asks for the same liquidity and volume minimums, pools no older than 72 h (`pool_created_hour_max`) and `sort=h24_volume_usd_desc`; trending sweeps every 15 min; Megafilter and new pools every `discovery.megafilter_interval_min`. Constants live in `packages/shared/src/discovery.ts`. |
+| D-165 | One `discovery_candidates` row per token (unique `token_id`), so a repeated sweep never makes duplicates. It keeps the last sweep's liquidity, volume and pool age as nullable columns: a figure the provider left out stays null and is rejected as `*_UNKNOWN`, never treated as zero or as a pass. The row carries `is_simulated` (always false for discovery) and `failing_since` for expiry. |
+| D-166 | Reason codes stored in `reasons_json`: `LIQUIDITY_BELOW_MIN`, `LIQUIDITY_UNKNOWN`, `VOLUME_BELOW_MIN`, `VOLUME_UNKNOWN`, `POOL_TOO_NEW`, `POOL_AGE_UNKNOWN`, `HONEYPOT`, `NOT_SUPPORTED`. |
+| D-167 | CoinGecko's honeypot check is not available for Solana in Megafilter (§3.1), so the screen cannot reject a honeypot up front. A candidate is rejected with `HONEYPOT` when its analysis raises the HONEYPOT flag, after a slot was used. |
+| D-168 | A sweep records the token and pool and the candidate, then queues one `screen-candidate` job per candidate that is DISCOVERED, REJECTED, QUALIFIED or EXPIRED (one job per candidate per 10-minute window). `screen-candidate` screens, and when the candidate qualifies and the governor and the daily cap allow, analyzes it. Analyzed and published candidates are left to monitoring. The sweep never calls the analysis itself. |
+| D-169 | The daily cap `discovery.max_candidates_per_day` (default 200) counts analyses started per UTC day. It is claimed under a Postgres advisory lock so parallel jobs cannot pass it, and given back when the analysis did not run (provider down or budget out). A `not_supported` answer keeps the slot, since the provider was asked. The setting's label says "screened"; it is applied to analyses, the costly step. |
+| D-170 | Publish rule (FR-DISC-03): Entry and Safety both have a value and both are at least `medium` confidence. Otherwise the candidate stays ANALYZED. The feed's critical-flag filter is applied on read (Task 4.6), not here. |
+| D-171 | Expiry (FR-DISC-04), `expire-candidates` every 10 min: a candidate whose figures fail the screen for 6 h is EXPIRED; a REJECTED one expires 6 h after its rejection. Figures come from the latest pool snapshot for ANALYZED and PUBLISHED tokens (monitoring keeps it current) and from the last sweep otherwise. Figures older than 6 h count as failing, so a published token that falls out of tier 3 expires after 6 h unless a sweep sees it again. An expired token can qualify again when a sweep returns it. |
+| D-172 | PUBLISHED candidates get tier 3 with reason `discovery_published`, capped by `tiers.t3_cap`. A published token that is also watched keeps its higher tier and gains the reason. Tokens beyond the cap are not monitored. |
+| D-173 | The credit governor applies to discovery as MONITORING §3.2 says: from 70 % of the budget sweeps run every second interval, from 85 % new candidates are not analyzed, from 95 % sweeps stop. |
+| D-174 | Live check (9 Dec, hackathon key): after the three sweeps ran twice, 81 candidates for 81 distinct tokens, 37 analyzed and published, 44 rejected (all for pool age or low figures), 37 of 200 daily slots used, and tier 3 full at 30. The second round of sweeps added 21 new tokens and no duplicates. The worker was returned to replay mode afterwards so tier 3 stops spending credits. |
+| D-175 | Not done in this task: the feed, screener and ledger queries do not exist yet, so the test that they exclude simulated rows (D-163) still waits for Task 4.6. Discovery candidates are never simulated, and replayed tokens never get a candidate. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -518,6 +535,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 3.8: added D-114 to D-124. |
 | 2026-12-09 | Task 4.1: added D-125 to D-137. |
 | 2026-12-09 | Task 4.2: added D-138 to D-145. |
+| 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
