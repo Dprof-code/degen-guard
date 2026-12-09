@@ -77,13 +77,13 @@ Governor state is exposed at `GET /api/v1/system/status` and shown on an admin p
 | Candidate screening: ≤ 200 candidates/day × 2 calls | ~400 |
 | Qualified full analysis: ≤ 60/day × 4 extra calls | ~240 |
 | **Tier 1** (≤ 10 tokens): pools/multi every 30 s (1 call), candles every 5 min, trades every 5 min, token info every 30 min | ~9,100 |
-| **Tier 2** (≤ 40 tokens): pools/multi every 2 min (2 calls), candles every 30 min, token info every 2 h | ~3,850 |
+| **Tier 2** (≤ 30 tokens): pools/multi every 2 min (2 calls), candles every 30 min, token info every 2 h | ~3,850 |
 | **Tier 3** (≤ 30 tokens): pools/multi every 10 min, token info every 6 h | ~270 |
 | **Total** | **~14,250** |
 
 These numbers are recomputed by `scripts/budget.ts` from the live config so the doc and code cannot drift.
 
-**Measured by `pnpm budget` (Task 3.6, 2026-12-09), caps 10 / 40 / 30, 2.5 pools per token:** tier 1 = 10,080 calls/day, tier 2 = 4,640, tier 3 = 528 (monitoring 15,248), discovery and screening = 1,030. **Total 16,278 calls/day, 109 % of the 15,000 budget at full caps.** The table above undercounts because a token's liquidity and volume sum its deepest pools (SCORING §2.2), so every refresh must fetch each token's pools, and token info and holders cost two calls each. Below full caps the total fits (for example 5 / 20 / 15 tokens is well under budget). At full caps the credit governor (§3.2) slows tiers 3 and 2 before the limit is reached. Tier 1 is never slowed.
+**Measured by `pnpm budget` (Task 3.6, 2026-12-09), caps 10 / 30 / 30, 2.5 pools per token:** tier 1 = 10,080 calls/day, tier 2 = 3,840, tier 3 = 528 (monitoring 14,448), discovery and screening = 1,030. **Total 15,478 calls/day, 103 % of the 15,000 budget at full caps** (it was 109 % with a tier 2 cap of 40). The table above undercounts because a token's liquidity and volume sum its deepest pools (SCORING §2.2), so every refresh must fetch each token's pools, and token info and holders cost two calls each. Below full caps the total fits (for example 5 / 20 / 15 tokens is well under budget; at 10 / 30 / 30 the plan is about 480 calls a day over, roughly six tier 2 tokens). At full caps the credit governor (§3.2) slows tiers 3 and 2 before the limit is reached. Tier 1 is never slowed.
 
 ---
 
