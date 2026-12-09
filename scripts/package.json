@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "verify:providers": "tsx --env-file=../.env verify-providers.ts && tsx --env-file=../.env verify-chain.ts",
-    "verify:chain": "tsx --env-file=../.env verify-chain.ts"
+    "verify:chain": "tsx --env-file=../.env verify-chain.ts",
+    "record": "tsx --env-file=../.env record.ts"
   },
   "dependencies": {
     "@degenguard/database": "workspace:*",
