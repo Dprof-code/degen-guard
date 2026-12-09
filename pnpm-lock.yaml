@@ -180,6 +180,12 @@ importers:
         specifier: ^4.23.15
         version: 4.23.15
 
+  packages/alerts:
+    dependencies:
+      '@degenguard/shared':
+        specifier: workspace:*
+        version: link:../shared
+
   packages/database:
     dependencies:
       '@degenguard/shared':
