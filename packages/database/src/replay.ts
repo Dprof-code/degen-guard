@@ -54,6 +54,12 @@ export async function markReplayStopped(prisma: PrismaClient, id: string, now: D
   return count > 0;
 }
 
+/** Deletes a replayed token and everything under it. Real tokens are never touched. */
+export async function purgeSimulatedToken(prisma: PrismaClient, simMint: string) {
+  const { count } = await prisma.token.deleteMany({ where: { mint: simMint, isSimulated: true } });
+  return count;
+}
+
 export type PurgeResult =
   | { ok: true; tokens: number }
   | { ok: false; reason: 'not_found' | 'still_running' | 'nothing_to_purge' };
@@ -76,9 +82,7 @@ export async function purgeReplayData(
   });
   if (playing > 0) return { ok: false, reason: 'still_running' };
 
-  const { count } = await prisma.token.deleteMany({
-    where: { mint: run.simMint, isSimulated: true },
-  });
+  const count = await purgeSimulatedToken(prisma, run.simMint);
   await prisma.replayRun.updateMany({
     where: { simMint: run.simMint },
     data: { purgedAt: now },
