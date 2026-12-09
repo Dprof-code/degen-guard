@@ -1,0 +1,16 @@
+import type { ComponentProps } from 'react';
+
+import { cn } from '@/lib/cn';
+
+export function Input({ className, ...props }: ComponentProps<'input'>) {
+  return (
+    <input
+      className={cn(
+        'border-line bg-surface min-h-11 w-full rounded-lg border px-3 text-base',
+        'placeholder:text-muted aria-invalid:border-critical',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
