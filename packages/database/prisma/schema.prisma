@@ -165,6 +165,7 @@ model User {
   auditEvents     AuditEvent[]
   watchlists      Watchlist[]
   alerts          Alert[]
+  alertEvents     AlertEvent[]
 
   @@map("users")
 }
@@ -262,8 +263,9 @@ model Alert {
   createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token       Token        @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  alertEvents AlertEvent[]
 
   @@index([userId, status])
   @@index([tokenId, status])
@@ -292,6 +294,9 @@ model Token {
   watchlistTokens   WatchlistToken[]
   alerts            Alert[]
   monitoring        TokenMonitoring?
+  riskRuleStates    RiskRuleState[]
+  riskEvents        RiskEvent[]
+  alertEvents       AlertEvent[]
 
   @@map("tokens")
 }
@@ -586,4 +591,94 @@ model TokenMonitoring {
 
   @@index([tier])
   @@map("token_monitoring")
+}
+
+enum RiskEventState {
+  clear
+  candidate
+  active
+  resolved
+
+  @@map("risk_event_state")
+}
+
+enum AlertEventState {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+  SUPERSEDED
+  EXPIRED
+
+  @@map("alert_event_state")
+}
+
+/// Where each system risk rule stands for each token (MONITORING §7).
+/// Only `active` rules have a risk event; a candidate that does not hold leaves nothing.
+model RiskRuleState {
+  tokenId     String         @map("token_id") @db.Uuid
+  ruleCode    String         @map("rule_code")
+  state       RiskEventState @default(clear)
+  severity    Severity?
+  clearStreak Int            @default(0) @map("clear_streak")
+  /// What the rule remembers between evaluations (earlier holders, authorities, flags).
+  memo        Json?
+  riskEventId String?        @map("risk_event_id") @db.Uuid
+  updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@id([tokenId, ruleCode])
+  @@map("risk_rule_states")
+}
+
+/// Token-level. Fans out to users as alert events (MONITORING §7).
+model RiskEvent {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  tokenId          String         @map("token_id") @db.Uuid
+  ruleCode         String         @map("rule_code")
+  severity         Severity
+  state            RiskEventState @default(active)
+  evidenceJson     Json           @map("evidence_json")
+  snapshotRefsJson Json           @map("snapshot_refs_json")
+  firstDetectedAt  DateTime       @map("first_detected_at") @db.Timestamptz(3)
+  lastUpdatedAt    DateTime       @map("last_updated_at") @db.Timestamptz(3)
+  resolvedAt       DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  isSimulated      Boolean        @default(false) @map("is_simulated")
+
+  token       Token        @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  alertEvents AlertEvent[]
+
+  @@index([tokenId, ruleCode, state])
+  @@index([state, firstDetectedAt(sort: Desc)])
+  @@map("risk_events")
+}
+
+/// What one user is told about (PRD §14). Never updated in place except for its state.
+model AlertEvent {
+  id               String          @id @default(uuid(7)) @db.Uuid
+  userId           String          @map("user_id") @db.Uuid
+  alertId          String?         @map("alert_id") @db.Uuid
+  riskEventId      String?         @map("risk_event_id") @db.Uuid
+  tokenId          String          @map("token_id") @db.Uuid
+  severity         Severity
+  state            AlertEventState @default(OPEN)
+  title            String
+  plainSummary     String          @map("plain_summary")
+  evidenceJson     Json            @map("evidence_json")
+  suggestedAction  String          @map("suggested_action")
+  dedupKey         String          @unique @map("dedup_key")
+  sourceObservedAt DateTime?       @map("source_observed_at") @db.Timestamptz(3)
+  detectedAt       DateTime        @map("detected_at") @db.Timestamptz(3)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  isSimulated      Boolean         @default(false) @map("is_simulated")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alert     Alert?     @relation(fields: [alertId], references: [id], onDelete: SetNull)
+  riskEvent RiskEvent? @relation(fields: [riskEventId], references: [id], onDelete: SetNull)
+  token     Token      @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([userId, state, createdAt(sort: Desc)])
+  @@index([riskEventId])
+  @@map("alert_events")
 }
