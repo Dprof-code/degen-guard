@@ -273,6 +273,14 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-67 | A quote that returns more than the size (seen as −0.4 % and −0.6 % in recordings) is shown as 0 % loss. |
 | D-68 | Golden fixtures replay a recording's first response of each kind through the real clients and normalizers, and live in `fixtures/golden/` (all 8 recordings). |
 
+### 5.17 Decided during Task 2.7 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-69 | A critical flag gives `BLOCKED` (for a new or a live setup); the other invalidations give `INVALIDATED`. Both and `EXPIRED` are final; the next evaluation may create a new setup. |
+| D-70 | `WEAKENING` does not recover. Missing inputs neither confirm nor cancel; a missing Entry score keeps the low-Entry run as it is. The 5-min close is the last finished candle. |
+| D-71 | Only real setups are stored; `NO_SETUP` and a never-created `BLOCKED` are computed each time. `GET /tokens/{mint}/thesis` returns the thesis of the latest analysis. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -340,6 +348,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 2.7: added D-69 to D-71. |
 | 2026-12-09 | Task 2.6: added D-67 and D-68. |
 | 2026-12-09 | Task 2.5: added D-65 and D-66. |
 | 2026-12-09 | Task 2.4: added D-60 to D-64; O-6 answered. |
