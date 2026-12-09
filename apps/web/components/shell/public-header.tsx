@@ -9,12 +9,14 @@ import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { PUBLIC_NAV } from '@/lib/nav';
 import { Brand } from './brand';
+import { ThemeToggle, useTheme } from './theme-toggle';
 import { ConnectWalletPill } from './connect-wallet-pill';
 
 /** Guest header: simple links, one quiet sign-in, one clear call to action. */
 export function PublicHeader({ showActions }: { showActions: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [theme, toggleTheme] = useTheme();
   const next = `/login?next=${encodeURIComponent(pathname)}`;
 
   return (
@@ -40,6 +42,7 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle className="hidden sm:grid" />
           {showActions && <ConnectWalletPill />}
           {showActions && pathname !== '/login' && (
             <>
@@ -86,6 +89,14 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
                       {item.label}
                     </Link>
                   ))}
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="hover:bg-raised flex min-h-11 items-center gap-2 rounded-lg px-3 text-left font-medium"
+                  >
+                    <Icon name={theme === 'dark' ? 'sun' : 'moon'} />{' '}
+                    {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                  </button>
                   {showActions && (
                     <Link
                       href={next}

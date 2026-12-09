@@ -44,6 +44,36 @@ html {
   color-scheme: dark;
 }
 
+/* Light variation: same token names, so every component switches without changes. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-paper: #f3f5fa;
+  --color-surface: #ffffff;
+  --color-raised: #eceff7;
+  --color-ink: #0e1628;
+  --color-muted: #4a5875;
+  --color-line: #d8deeb;
+  --color-line-strong: #b4bed4;
+
+  --color-brand: #5848dc;
+  --color-brand-strong: #4a3bc4;
+  --color-accent: #4a3bc4;
+
+  --color-critical: #c62d36;
+  --color-high: #b04a0a;
+  --color-caution: #946a00;
+  --color-fair: #17707b;
+  --color-good: #17804f;
+  --color-critical-fg: #b3261e;
+  --color-high-fg: #a14608;
+  --color-caution-fg: #775500;
+  --color-fair-fg: #126068;
+  --color-good-fg: #146c43;
+
+  --shadow-panel: 0 1px 2px rgb(15 23 42 / 0.06), 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);
@@ -79,7 +109,7 @@ h3 {
 .hatched {
   background-image: repeating-linear-gradient(
     135deg,
-    rgb(233 238 248 / 0.5) 0 2px,
+    color-mix(in srgb, var(--color-ink) 50%, transparent) 0 2px,
     transparent 2px 6px
   );
 }
@@ -87,8 +117,16 @@ h3 {
 /* A faint grid behind the landing hero: structure, not decoration of data. */
 .grid-backdrop {
   background-image:
-    linear-gradient(to right, rgb(154 167 194 / 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(154 167 194 / 0.07) 1px, transparent 1px);
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-muted) 14%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-muted) 14%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
 }
