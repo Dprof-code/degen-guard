@@ -16,7 +16,8 @@ export type NewInsight = {
   promptVersion: string;
   evidenceHash: string;
   origin: 'model' | 'fallback';
-  body: InsightBody;
+  /** An explanation body, or an answer to a question. */
+  body: object;
   inputTokens: number;
   outputTokens: number;
   isSimulated: boolean;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { InsightCard } from '@/components/ai/insight-card';
@@ -91,6 +92,11 @@ export function TokenAnalysis({ mint }: { mint: string }) {
       </div>
       <RiskFlags flags={data.flags} />
       <InsightCard subject="token" id={mint} />
+      <p className="mt-3">
+        <Link href={`/t/${mint}/ask`} className="text-accent underline">
+          Ask a question about this token
+        </Link>
+      </p>
       <SetupPanel thesis={data.thesis} />
       <DataDetails analysis={data} />
       <Button

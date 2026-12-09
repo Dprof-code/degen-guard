@@ -513,6 +513,16 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-205 | [PROVISIONAL] Web: the token page has an "Explain this" button (no automatic call, to spare the budget); the alert event page loads its explanation on its own. Both show "Explanation unavailable" when AI is off or down, "No explanations left for now" over quota, and say when the answer is a template. |
 | D-206 | Verified here: with no key, a live `POST /ai/explain` returned 503 `ERR_AI_UNAVAILABLE` and the worker started the `ai-insights` worker. Not verified: any real Claude call, and an alert firing live with AI off (the dev database had no alert events; covered by tests only). |
 
+### 5.37 Task 5.3: ask about this token
+
+| ID | Decision |
+| --- | --- |
+| D-207 | [PROVISIONAL] `POST /ai/ask` needs a session and uses `claude-sonnet-5-5` (D-4) with prompt `ask-v1`. It reads the same token evidence as the explanation. The answer is checked like an explanation (numbers, banned words, cited keys), retried once, then replaced by the plain picture. A number the user typed in the question (such as $2,000) may be repeated; no other number may be new. |
+| D-208 | [PROVISIONAL] Two questions are answered by a fixed reply with no model call and no budget spent: a request for advice (should I, worth it, buy now, moon, recommend…) and an off-topic question (none of a list of data words such as liquidity, price, score, sell, pool, risk). Both are keyword rules, so an unusual wording can be misjudged either way. "Can I sell $500 without much loss?" is treated as a data question. |
+| D-209 | [PROVISIONAL] Evidence holds the sell estimate only for the size it was made for (`exit.sizeUsd`). A question about another size is answered with that and a statement that the other size has not been checked. Making a quote at the asked size is not done. |
+| D-210 | [PROVISIONAL] Each ask is stored in `market_insights` for audit (subject `<mint>#ask`, model, prompt version, evidence hash; refusals and fallbacks as origin `fallback`). Answers are not reused between asks. |
+| D-211 | [PROVISIONAL] `/t/[mint]/ask` redirects guests to sign in, limits the box to 300 characters with a counter, and lists the cited keys as plain names; unknown keys appear as written. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -590,6 +600,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 4.7: added D-186 to D-193. |
 | 2026-12-09 | Task 5.1: added D-194 to D-200. |
 | 2026-12-09 | Task 5.2: added D-201 to D-206. |
+| 2026-12-09 | Task 5.3: added D-207 to D-211. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |

@@ -68,9 +68,14 @@ const textOf = (body: InsightBody | AskAnswerBody): string[] =>
  * Rejects an answer with a number that is not in the evidence (FR-AI-03), words the product
  * never uses (FR-AI-04), or a cited key that does not exist.
  */
-export function checkAnswer(body: InsightBody | AskAnswerBody, pack: EvidencePack): CheckResult {
+export function checkAnswer(
+  body: InsightBody | AskAnswerBody,
+  pack: EvidencePack,
+  /** The user's question: a number they typed, such as "$2,000", may be repeated back. */
+  asked?: string,
+): CheckResult {
   const problems: string[] = [];
-  const evidence = evidenceNumbers(pack);
+  const evidence = [...evidenceNumbers(pack), ...numbersIn(asked ?? '').map((n) => n.value)];
   const texts = textOf(body);
 
   const unknown = new Set<string>();

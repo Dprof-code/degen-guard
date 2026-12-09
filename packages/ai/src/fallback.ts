@@ -79,7 +79,13 @@ export function fallbackInsight(pack: EvidencePack): InsightBody {
 }
 
 const ADVICE =
-  /\b(should i|shall i|do you recommend|is it (?:a )?(?:good|smart|wise|worth)|worth (?:it|buying)|buy|sell|ape|hold|moon|pump|to the moon)\b/i;
+  /\b(should i|shall i|recommend|(?:good|smart|wise|bad) (?:buy|idea|investment|entry)|worth (?:it|buying|holding)|(?:buy|sell) now|ape|moon|pump|financial advice)\b/i;
+
+/** Words a question about a token's data would use. A question with none of them is off topic. */
+const TOPIC =
+  /(liquidity|price|volume|score|safety|entry|exit|sell|sold|pool|holder|flag|risk|position|size|\$\s?\d|token|coin|market|age|old|new|trade|slippage|loss|cost|supply|authority|mint|freeze|dex|momentum|data|stale|fresh|update)/i;
+
+export const isOffTopic = (question: string): boolean => !TOPIC.test(question);
 
 /** True when the question asks what to do rather than what the data shows. */
 export const looksLikeAdviceRequest = (question: string): boolean => ADVICE.test(question);
@@ -92,6 +98,26 @@ export function adviceRefusal(pack: EvidencePack): AskAnswerBody {
   const base = fallbackInsight(pack);
   return {
     answer: `DegenGuard does not give trading advice, so it cannot tell you what to do. What it can show is the current picture: ${base.summary} ${base.whyItMatters}`,
+    evidenceRefs: base.evidenceRefs,
+    uncertainty: base.uncertainty,
+  };
+}
+
+/** The answer to a question that is not about this token's data. No model call (FR-AI-07). */
+export function offTopicRefusal(pack: EvidencePack): AskAnswerBody {
+  const base = fallbackInsight(pack);
+  return {
+    answer: `This assistant only answers questions about this token's data, such as its liquidity, price, scores and risks. Here is the current picture: ${base.summary}`,
+    evidenceRefs: base.evidenceRefs,
+    uncertainty: base.uncertainty,
+  };
+}
+
+/** Used when the model's answer fails the checks twice: the plain picture, said as such. */
+export function askFallback(pack: EvidencePack): AskAnswerBody {
+  const base = fallbackInsight(pack);
+  return {
+    answer: `A checked answer to that question could not be written. Here is the current picture instead: ${base.summary}`,
     evidenceRefs: base.evidenceRefs,
     uncertainty: base.uncertainty,
   };

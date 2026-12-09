@@ -499,7 +499,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 5.3 — [AI] Ask about this token (FR-AI-07)
 
-- **Priority:** P1  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P1  |  **Est. hours:** 1.5  |  **Status:** ☑ Done
 - **Dependencies:** Task 5.1
 
 **What to do:** `POST /ai/ask` with Sonnet model, 300-char question cap, evidence-cited answer, off-topic refusal template. `/t/[mint]/ask` page.

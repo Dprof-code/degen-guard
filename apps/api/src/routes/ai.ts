@@ -1,4 +1,5 @@
 import {
+  ask,
   alertEventPack,
   AiQuotaError,
   AiUnavailableError,
@@ -10,10 +11,16 @@ import {
   type Limits,
 } from '@degenguard/ai';
 import { isSolanaAddress, PROMPT_VERSION } from '@degenguard/shared';
-import { explainRequestSchema, explainResponseSchema } from '@degenguard/validation';
+import {
+  askRequestSchema,
+  askResponseSchema,
+  explainRequestSchema,
+  explainResponseSchema,
+} from '@degenguard/validation';
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
 
 import type { InsightStore } from '../ai/store.js';
+import { requireUser } from '../auth/session.js';
 import { AppError } from '../errors.js';
 
 export type AiDeps = {
@@ -139,6 +146,52 @@ export const aiRoutes =
           },
           cached: false,
         };
+      },
+    );
+
+    app.post(
+      '/ai/ask',
+      { schema: { body: askRequestSchema, response: { 200: askResponseSchema } } },
+      async (request) => {
+        const auth = requireUser(request);
+        const { mint, question } = request.body;
+        if (!isSolanaAddress(mint)) {
+          throw new AppError('ERR_INVALID_MINT', 'That is not a valid Solana token address.');
+        }
+        const limits = await deps.readLimits();
+        if (!limits.enabled || deps.client === null) throw unavailable();
+        const source = await deps.store.tokenSource(mint);
+        if (!source) throw notFound();
+
+        let result;
+        try {
+          result = await ask(
+            { client: deps.client, budget: deps.budget, limits, now },
+            tokenPack(source.input),
+            question,
+            { kind: 'user', id: auth.user.id },
+          );
+        } catch (error) {
+          if (error instanceof AiQuotaError) {
+            throw new AppError('ERR_AI_QUOTA', 'You have used the explanations available for now.');
+          }
+          if (error instanceof AiUnavailableError) throw unavailable();
+          throw error;
+        }
+        // Kept for audit: model, prompt version and evidence hash go with every output (PRD §11.3).
+        await deps.store.save({
+          subjectType: 'token',
+          subjectId: `${mint}#ask`,
+          model: result.model,
+          promptVersion: result.promptVersion,
+          evidenceHash: result.evidenceHash,
+          origin: result.origin === 'model' ? 'model' : 'fallback',
+          body: result.body,
+          inputTokens: result.inputTokens,
+          outputTokens: result.outputTokens,
+          isSimulated: source.isSimulated,
+        });
+        return { ...result.body, model: result.model };
       },
     );
 
