@@ -1,4 +1,4 @@
-import { createPrismaClient, readNumberSetting } from '@degenguard/database';
+import { createPrismaClient, persistScores, readNumberSetting } from '@degenguard/database';
 import {
   createRedisUsageStore,
   persistObservations,
@@ -7,6 +7,7 @@ import {
   saveCoinGeckoUsage,
   utcDay,
 } from '@degenguard/market-data';
+import { inputsHash } from '@degenguard/risk-engine';
 import { ANALYZE_JOB } from '@degenguard/shared';
 import { loadEnv } from '@degenguard/shared/env';
 import { analyzeJobSchema } from '@degenguard/validation';
@@ -52,7 +53,16 @@ const analyzeDeps: AnalyzeDeps = {
     return credits >= (await readNumberSetting(prisma, 'cg.daily_credit_budget'));
   },
   readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
-  persist: (set, sources) => persistObservations(prisma, set, sources),
+  persist: async (set, sources, { analysis, positionSizeUsd }) => {
+    const { tokenId, refs } = await persistObservations(prisma, set, sources);
+    await persistScores(prisma, {
+      tokenId,
+      scores: Object.values(analysis.scores),
+      inputsHash: inputsHash(set, positionSizeUsd),
+      snapshotRefs: refs,
+      isSimulated: set.isSimulated,
+    });
+  },
   store: (key, value, ttlSeconds) => redis.set(key, value, 'EX', ttlSeconds),
   remove: (key) => redis.del(key),
 };

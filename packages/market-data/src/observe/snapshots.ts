@@ -35,6 +35,15 @@ export async function readLiquidityHistory(prisma: PrismaClient, mint: string, n
   }));
 }
 
+/** The rows one refresh wrote, so a score can say what it was computed from. */
+export type SnapshotRefs = {
+  poolSnapshotId?: string;
+  tokenSnapshotId?: string;
+  securitySnapshotIds?: string[];
+  holderSnapshotId?: string;
+  exitQuoteId?: string;
+};
+
 /** Writes one refresh of one token. Everything lands, or nothing does. */
 export function persistObservations(
   prisma: PrismaClient,
@@ -59,6 +68,7 @@ export function persistObservations(
       update: { ...identity, observedAt: poolsAt },
     });
     const tokenId = token.id;
+    const refs: SnapshotRefs = {};
 
     // Only pools where this token is the base side: their prices are this token's.
     const own = sources.pools.data.filter(
@@ -87,7 +97,7 @@ export function persistObservations(
       if (isPrimary) primaryPoolId = row.id;
 
       const full = isPrimary ? detail : undefined;
-      await tx.poolSnapshot.create({
+      const snapshot = await tx.poolSnapshot.create({
         data: {
           poolId: row.id,
           observedAt: (isPrimary ? sources.pool?.at : undefined) ?? poolsAt,
@@ -104,9 +114,10 @@ export function persistObservations(
           source: 'coingecko',
         },
       });
+      if (isPrimary) refs.poolSnapshotId = snapshot.id;
     }
 
-    await tx.tokenSnapshot.create({
+    const tokenSnapshot = await tx.tokenSnapshot.create({
       data: {
         tokenId,
         observedAt: poolsAt,
@@ -121,6 +132,8 @@ export function persistObservations(
         source: 'coingecko',
       },
     });
+
+    refs.tokenSnapshotId = tokenSnapshot.id;
 
     const security: Prisma.TokenSecuritySnapshotCreateManyInput[] = [];
     const rpc = sources.mintSecurity;
@@ -146,7 +159,10 @@ export function persistObservations(
         source: 'coingecko' as const,
       });
     }
-    if (security.length > 0) await tx.tokenSecuritySnapshot.createMany({ data: security });
+    if (security.length > 0) {
+      const rows = await tx.tokenSecuritySnapshot.createManyAndReturn({ data: security });
+      refs.securitySnapshotIds = rows.map((row) => row.id);
+    }
 
     const candles = set.candles5m.value ?? [];
     if (primaryPoolId && candles.length > 0 && sources.candles) {
@@ -180,7 +196,7 @@ export function persistObservations(
 
     const holdersAt = set.topHolders.observedAt ?? set.holderCountSeries.observedAt;
     if (holdersAt && (set.topHolders.value ?? set.holderCountSeries.value)) {
-      await tx.holderSnapshot.create({
+      const holders = await tx.holderSnapshot.create({
         data: {
           tokenId,
           observedAt: new Date(holdersAt),
@@ -189,11 +205,12 @@ export function persistObservations(
           source: 'coingecko',
         },
       });
+      refs.holderSnapshotId = holders.id;
     }
 
     const quote = set.exitQuote.value;
     if (quote && set.exitQuote.observedAt) {
-      await tx.exitQuote.create({
+      const stored = await tx.exitQuote.create({
         data: {
           tokenId,
           sizeUsd: quote.sizeUsd,
@@ -204,8 +221,9 @@ export function persistObservations(
           source: 'jupiter',
         },
       });
+      refs.exitQuoteId = stored.id;
     }
 
-    return tokenId;
+    return { tokenId, refs };
   });
 }

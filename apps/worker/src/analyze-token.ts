@@ -5,7 +5,11 @@ import {
   analysisKeys,
   type TokenObservationSet,
 } from '@degenguard/shared';
-import { analyzeJobSchema, type AnalysisOutcome } from '@degenguard/validation';
+import {
+  analyzeJobSchema,
+  type AnalysisOutcome,
+  type AnalysisResponse,
+} from '@degenguard/validation';
 
 import { toAnalysisResponse } from './analysis-response.js';
 
@@ -20,7 +24,11 @@ export type AnalyzeDeps = {
   providers: Providers | null;
   budgetExhausted: () => Promise<boolean>;
   readHistory: (mint: string) => Promise<History>;
-  persist: (set: TokenObservationSet, sources: Sources) => Promise<unknown>;
+  persist: (
+    set: TokenObservationSet,
+    sources: Sources,
+    scored: { analysis: AnalysisResponse; positionSizeUsd: string },
+  ) => Promise<unknown>;
   store: (key: string, value: string, ttlSeconds: number) => Promise<unknown>;
   remove: (key: string) => Promise<unknown>;
 };
@@ -62,11 +70,9 @@ async function run(
   });
   if (collected.outcome !== 'ok') return collected;
 
-  await deps.persist(collected.set, collected.sources);
-  return {
-    outcome: 'ok',
-    analysis: toAnalysisResponse(collected.set, collected.used, positionSizeUsd),
-  };
+  const analysis = toAnalysisResponse(collected.set, collected.used, positionSizeUsd);
+  await deps.persist(collected.set, collected.sources, { analysis, positionSizeUsd });
+  return { outcome: 'ok', analysis };
 }
 
 export async function analyzeToken(deps: AnalyzeDeps, data: unknown): Promise<AnalysisOutcome> {
