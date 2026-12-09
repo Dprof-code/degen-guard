@@ -502,6 +502,17 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-199 | [PROVISIONAL] "Should I …?" questions are answered by a fixed refusal that states the current scores and what is missing, with no model call (`adviceRefusal`). The ask endpoint that uses it is Task 5.3. |
 | D-200 | [PROVISIONAL] The Anthropic call is plain `fetch` to the Messages API with the key in a header; no SDK dependency. Not verified against the live API in this task (no live call made; tests use a fake). |
 
+### 5.36 Task 5.2: explanations in the product
+
+| ID | Decision |
+| --- | --- |
+| D-201 | [PROVISIONAL] `ai.enabled`, `ai.user_requests_per_hour` and `ai.daily_token_budget` are read from the `system_settings` table on every request (so the admin switch applies at once). Guest limit stays a constant (3 per IP per hour). With no `ANTHROPIC_API_KEY` AI counts as off: the API answers `ERR_AI_UNAVAILABLE` and the worker skips the job. |
+| D-202 | [PROVISIONAL] `explain-alert` (queue `ai-insights`, priority 6, 2 attempts, 2 at a time) is queued after the delivery job for `ALERT` events, from both risk fan-out and user alerts, inside a try/catch: a queue failure only logs. It runs as actor `system` (daily budget, no hourly cap). Off, over budget or provider down means "skipped", not a failure; only unexpected errors retry. The 20 s limit is the client's per-request timeout. |
+| D-203 | [PROVISIONAL] `POST /ai/explain` runs in the API request (no polling). Guests may ask for `token` only; `alert_event` and `score_change` need a session, and an event that is not the caller's is 404. A stored answer for the same subject, evidence hash and prompt version is returned with `cached: true` before any budget is spent. A template (fallback) answer is reused for 15 minutes and then asked again. |
+| D-204 | [PROVISIONAL] A score change is stored as a `token` insight with subject id `<mint>#<scoreKind>`; it needs two stored readings of that score, else 404. Flags in evidence carry the value `active`, because scores do not store a flag's severity. |
+| D-205 | [PROVISIONAL] Web: the token page has an "Explain this" button (no automatic call, to spare the budget); the alert event page loads its explanation on its own. Both show "Explanation unavailable" when AI is off or down, "No explanations left for now" over quota, and say when the answer is a template. |
+| D-206 | Verified here: with no key, a live `POST /ai/explain` returned 503 `ERR_AI_UNAVAILABLE` and the worker started the `ai-insights` worker. Not verified: any real Claude call, and an alert firing live with AI off (the dev database had no alert events; covered by tests only). |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -578,6 +589,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 4.6: added D-176 to D-185. |
 | 2026-12-09 | Task 4.7: added D-186 to D-193. |
 | 2026-12-09 | Task 5.1: added D-194 to D-200. |
+| 2026-12-09 | Task 5.2: added D-201 to D-206. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |
