@@ -53,7 +53,9 @@ export const feedRowSchema = z.object({
   topPick: z.boolean(),
   /** True when a critical flag applies. Shown only when `hideCritical=false`. */
   critical: z.boolean(),
-  topFlag: z.object({ code: z.string(), severity: z.enum(Severity) }).nullable(),
+  topFlag: z
+    .object({ code: z.string(), severity: z.enum(Severity), message: z.string() })
+    .nullable(),
   liquidityUsd: z.string().nullable(),
   volume24hUsd: z.string().nullable(),
   poolAgeHours: z.number().nullable(),

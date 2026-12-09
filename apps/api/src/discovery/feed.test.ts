@@ -101,7 +101,8 @@ describe('critical risks', () => {
   it('reports the most severe flag as the top flag', () => {
     const row = buildFeed([source('x', { flags: ['NEW_POOL', 'PRICE_COLLAPSE'] })], query(), NOW)
       .data[0];
-    expect(row?.topFlag).toEqual({ code: 'PRICE_COLLAPSE', severity: 'high' });
+    expect(row?.topFlag).toMatchObject({ code: 'PRICE_COLLAPSE', severity: 'high' });
+    expect(row?.topFlag?.message).toContain('fallen');
   });
 });
 

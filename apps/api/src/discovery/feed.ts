@@ -19,8 +19,10 @@ function topFlag(scores: FeedSource['scores']): FeedRow['topFlag'] {
   let best: FeedRow['topFlag'] = null;
   for (const code of FlagCode) {
     if (!codes.has(code) || !known(code)) continue;
-    const severity = FLAG_CATALOGUE[code].severity;
-    if (!best || SEVERITY_RANK[severity] > SEVERITY_RANK[best.severity]) best = { code, severity };
+    const { severity, message } = FLAG_CATALOGUE[code];
+    if (!best || SEVERITY_RANK[severity] > SEVERITY_RANK[best.severity]) {
+      best = { code, severity, message };
+    }
   }
   return best;
 }
