@@ -296,6 +296,15 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-75 | Quotes stop at the $25,000 bucket, so a maximum of `25000` is shown as "$25,000 or more". |
 | D-76 | Entry uses one blue scale and Safety and Exitability a red-to-green scale, so a strong setup never looks like a go signal. Every colour is paired with words. |
 
+### 5.20 Decided during Task 3.1 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-77 | Sign-in codes are 6 digits, valid 10 minutes, stored in Redis as a hash bound to the address. Five wrong guesses delete the code and lock the address for 10 minutes. A new code can be requested after 30 seconds; one IP may request 10 an hour. |
+| D-78 | The Origin check covers every state-changing account route, not the open token check (`POST /tokens/analyze`), which changes nothing for the caller. |
+| D-79 | With no `RESEND_API_KEY`, local runs write the code to `.local-outbox/last-email.txt` (git-ignored, never the logs). Production refuses to start without Resend. |
+| D-80 | A session's expiry is pushed forward at most once an hour while it is in use. Logout revokes the row and clears the cookie. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -363,6 +372,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 3.1: added D-77 to D-80. |
 | 2026-12-09 | Task 2.9: added D-74 to D-76. |
 | 2026-12-09 | Task 2.8: added D-72 and D-73. |
 | 2026-12-09 | Task 2.7: added D-69 to D-71. |
