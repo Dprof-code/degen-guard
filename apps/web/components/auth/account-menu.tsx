@@ -40,6 +40,9 @@ export function AccountMenu() {
       <Link href="/watchlist" className="text-accent underline">
         Watchlist
       </Link>
+      <Link href="/positions" className="text-accent underline">
+        Positions
+      </Link>
       {me.user.role === 'admin' && (
         <Link href="/admin/replay" className="text-accent underline">
           Replay

@@ -16,6 +16,7 @@ import { buildApp, loggerOptions } from './app.js';
 import { outboxTransport, resendTransport, type EmailTransport } from './auth/email.js';
 import { redisKeyValue } from './auth/kv.js';
 import { prismaAuthStore } from './auth/prisma-store.js';
+import { prismaPositionStore } from './positions/prisma-store.js';
 import { prismaWatchStore } from './watch/prisma-store.js';
 import { prismaAlertStore } from './alerts/prisma-store.js';
 import { prismaReplayStore } from './replay/prisma-store.js';
@@ -49,6 +50,12 @@ const app = await buildApp({
   isProduction,
   rateLimitRedis: redis,
   alerts: { store: prismaAlertStore(prisma) },
+  positions: {
+    store: prismaPositionStore(prisma),
+    enqueueAnalysis: analyze.enqueue,
+    readRedis: (key) => redis.get(key),
+    analyzeAtSize: (mint, sizeUsd) => analyze.enqueue({ mint, positionSizeUsd: sizeUsd }),
+  },
   discovery: { readSources: (now) => readFeedSources(prisma, now), now: () => new Date() },
   replay: {
     store: prismaReplayStore(prisma, {

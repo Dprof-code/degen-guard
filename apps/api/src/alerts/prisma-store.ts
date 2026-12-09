@@ -12,6 +12,7 @@ type AlertRow = {
   channels: string[];
   minSeverityForTelegram: AlertDefinition['minSeverityForTelegram'];
   status: AlertDefinition['status'];
+  positionId: string | null;
   armed: boolean;
   epoch: number;
   lastConditionValue: string | null;
@@ -33,6 +34,7 @@ const presentAlert = (row: AlertRow): AlertDefinition => ({
   channels: row.channels.filter((c): c is 'web' | 'telegram' => c === 'web' || c === 'telegram'),
   minSeverityForTelegram: row.minSeverityForTelegram,
   status: row.status,
+  positionId: row.positionId,
   armed: row.armed,
   epoch: row.epoch,
   lastConditionValue: row.lastConditionValue,
@@ -84,11 +86,20 @@ export function prismaAlertStore(prisma: PrismaClient): AlertStore {
     tokenByMint: (mint) => prisma.token.findUnique({ where: { mint }, select: { id: true } }),
     alertCount: (userId) => prisma.alert.count({ where: { userId, status: { not: 'DELETED' } } }),
 
+    async ownsPosition(userId, positionId, tokenId) {
+      const found = await prisma.position.findFirst({
+        where: { id: positionId, userId, tokenId, status: 'OPEN' },
+        select: { id: true },
+      });
+      return found !== null;
+    },
+
     async create(userId, tokenId, alert) {
       const row = await prisma.alert.create({
         data: {
           userId,
           tokenId,
+          positionId: alert.positionId ?? null,
           type: alert.type,
           params: alert.params as object,
           mode: alert.mode,

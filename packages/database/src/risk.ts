@@ -189,7 +189,7 @@ export function fanOutRiskEvent(
     if (event?.state !== 'active') return { created: 0, superseded: 0, eventIds: [] as string[] };
     const severity = event.severity;
 
-    const [alerts, watchers] = await Promise.all([
+    const [alerts, watchers, holders] = await Promise.all([
       tx.alert.findMany({
         where: { tokenId: event.tokenId, type: 'SAFETY_RISK', status: 'ACTIVE' },
         select: { id: true, userId: true, params: true },
@@ -198,10 +198,18 @@ export function fanOutRiskEvent(
         where: { tokenId: event.tokenId },
         select: { watchlist: { select: { userId: true } } },
       }),
+      // People holding the token hear about its risks too (FR-ALERT-05).
+      tx.position.findMany({
+        where: { tokenId: event.tokenId, status: 'OPEN' },
+        select: { userId: true },
+      }),
     ]);
     const recipients = new Map<string, { alertId: string | null; min: Severity }>();
     for (const { watchlist } of watchers) {
       recipients.set(watchlist.userId, { alertId: null, min: DEFAULT_MIN_SEVERITY });
+    }
+    for (const { userId } of holders) {
+      recipients.set(userId, { alertId: null, min: DEFAULT_MIN_SEVERITY });
     }
     for (const alert of alerts) {
       recipients.set(alert.userId, { alertId: alert.id, min: minSeverityOf(alert.params) });

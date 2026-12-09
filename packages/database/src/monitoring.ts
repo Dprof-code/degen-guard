@@ -1,12 +1,21 @@
 // Monitoring tiers (MONITORING §4): who is watched, and the tier each token is in.
 import type { PrismaClient } from './generated/prisma/client.js';
 
-export type WatchReason = 'watchlist' | 'alert';
-export type TokenWatchers = { tokenId: string; reasons: WatchReason[]; users: number };
+export type WatchReason = 'watchlist' | 'alert' | 'position';
+export type TokenWatchers = {
+  tokenId: string;
+  reasons: WatchReason[];
+  users: number;
+  /** Total USD size of open positions in the token, when there are any. */
+  positionValueUsd?: number;
+};
 
-/** Tokens on any watchlist or with an active alert, with the number of users behind each. */
+/**
+ * Tokens on any watchlist, with an active alert or in an open position, with the number of
+ * users behind each. A position puts the token in tier 1 (MONITORING §4).
+ */
 export async function readTokenWatchers(prisma: PrismaClient): Promise<TokenWatchers[]> {
-  const [listed, alerts] = await Promise.all([
+  const [listed, alerts, positions] = await Promise.all([
     prisma.watchlistToken.findMany({
       where: { token: { isSimulated: false } },
       select: { tokenId: true, watchlist: { select: { userId: true } } },
@@ -15,22 +24,32 @@ export async function readTokenWatchers(prisma: PrismaClient): Promise<TokenWatc
       where: { status: 'ACTIVE', token: { isSimulated: false } },
       select: { tokenId: true, userId: true },
     }),
+    prisma.position.findMany({
+      where: { status: 'OPEN', token: { isSimulated: false } },
+      select: { tokenId: true, userId: true, exitSizeUsd: true },
+    }),
   ]);
 
-  const found = new Map<string, { reasons: Set<WatchReason>; users: Set<string> }>();
+  const found = new Map<string, { reasons: Set<WatchReason>; users: Set<string>; value: number }>();
   const note = (tokenId: string, userId: string, reason: WatchReason) => {
-    const entry = found.get(tokenId) ?? { reasons: new Set(), users: new Set() };
+    const entry = found.get(tokenId) ?? { reasons: new Set(), users: new Set(), value: 0 };
     entry.reasons.add(reason);
     entry.users.add(userId);
     found.set(tokenId, entry);
   };
   for (const row of listed) note(row.tokenId, row.watchlist.userId, 'watchlist');
   for (const row of alerts) note(row.tokenId, row.userId, 'alert');
+  for (const row of positions) {
+    note(row.tokenId, row.userId, 'position');
+    const entry = found.get(row.tokenId);
+    if (entry) entry.value += Number(row.exitSizeUsd?.toString() ?? 0);
+  }
 
-  return [...found].map(([tokenId, { reasons, users }]) => ({
+  return [...found].map(([tokenId, { reasons, users, value }]) => ({
     tokenId,
     reasons: [...reasons],
     users: users.size,
+    ...(value > 0 ? { positionValueUsd: value } : {}),
   }));
 }
 

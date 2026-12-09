@@ -477,6 +477,19 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-184 | Not done in this task: saved presets (FR-DISC-07, P1), preset notifications (FR-DISC-08, P2), `GET /discovery/insights` and the landing-page `FeedPreview`. |
 | D-185 | Live check (9 Dec): of 37 published tokens, the feed hid 10 critical ones by default and showed all 37 with `hideCritical=false`. None of the live tokens carried a trade-off label: a critical flag already caps Entry at 44 (OV-1), and no non-critical token had Entry ≥ 65 with Safety < 65. That label is covered by tests, not by live data. |
 
+### 5.34 Task 4.7: manual positions
+
+| ID | Decision |
+| --- | --- |
+| D-186 | [PROVISIONAL] `positions` table per PRD §9 data model: id, user, token, source (manual/wallet), wallet_pubkey, quantity, entry_price_usd (nullable), opened_at (nullable), note, status (OPEN/CLOSED). Added `exit_size_usd` (quantity × deepest-pool price when last set) so exit quotes and the size-specific exitability score have a size to use. DELETE closes (status CLOSED, keeps the row) and removes the position's linked alerts. |
+| D-187 | [PROVISIONAL] Entry price and quantity must be above zero; "unknown" is null, never 0. PnL is null without an entry price or a current price. Money travels as decimal strings; Decimal arithmetic only. |
+| D-188 | [PROVISIONAL] Limit of 50 open positions per user (`USER_LIMITS.positions`); the docs set none. |
+| D-189 | [PROVISIONAL] `readTokenWatchers` adds reason `position` (tier 1, MONITORING §4) with the summed `exit_size_usd` as `positionValueUsd`, which already decides who stays in a full tier 1. Replayed tokens are excluded. Live check: a tier-3 token became tier 1 about 8 s after a position was added (limit 60 s). |
+| D-190 | [PROVISIONAL] Risk events also fan out to users holding an open position (FR-ALERT-05), at the default minimum severity. |
+| D-191 | [PROVISIONAL] Adding or resizing a position asks for an analysis at that USD size (best effort, queue failure does not undo the save), so the exitability score and exit quote exist for exactly the position size. The page shows them only when made for that size. Background monitoring still quotes at its own size; refreshing the position-size quote on every tier-1 pass is not done. |
+| D-192 | [PROVISIONAL] `POST /alerts` takes an optional `positionId` (TARGET_HIT or STOP_HIT only, own open position in the same token, else 404/422); alerts expose `positionId`. Shortcuts on the position page use a USD price (`priceUsd`); the `pnlPct` form of these alerts has no UI yet. |
+| D-193 | [PROVISIONAL] Wallet import (FR-WATCH-06/07, `source=wallet`) is not part of this task; the column exists for it. Position value uses the last stored pool price, not a live one, and the page shows its age. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -551,6 +564,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 4.1: added D-125 to D-137. |
 | 2026-12-09 | Task 4.2: added D-138 to D-145. |
 | 2026-12-09 | Task 4.6: added D-176 to D-185. |
+| 2026-12-09 | Task 4.7: added D-186 to D-193. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |

@@ -8,6 +8,8 @@ export type NewAlert = {
   cooldownMinutes: number;
   channels: ('web' | 'telegram')[];
   minSeverityForTelegram: Severity;
+  /** Set for target and stop alerts made from a position. */
+  positionId?: string;
 };
 
 export type AlertPatch = {
@@ -29,6 +31,8 @@ export type EventFilter = {
 /** What the alert routes need from the database. Every call is scoped by the user. */
 export type AlertStore = {
   tokenByMint: (mint: string) => Promise<{ id: string } | null>;
+  /** True when the position is this user's, open, and in this token. */
+  ownsPosition: (userId: string, positionId: string, tokenId: string) => Promise<boolean>;
   /** Alerts the user has that are not deleted. */
   alertCount: (userId: string) => Promise<number>;
   create: (userId: string, tokenId: string, alert: NewAlert) => Promise<AlertDefinition>;

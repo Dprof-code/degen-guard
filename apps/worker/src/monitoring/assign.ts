@@ -16,15 +16,23 @@ export type AssignDeps = {
 };
 
 /**
- * `assign-tiers`, every minute (MONITORING §4). Watched tokens and tokens with an active
- * alert are tier 2 and published discovery tokens are tier 3; later tasks add positions and risk events.
+ * `assign-tiers`, every minute (MONITORING §4). Tokens in an open position are tier 1,
+ * watched tokens and tokens with an active alert are tier 2 and published discovery tokens are
+ * tier 3; a later task adds risk events.
  */
 export async function assignTiersJob(deps: AssignDeps) {
   const watchers = await deps.readWatchers();
   const candidates = new Map<string, TierCandidate>(
     watchers.map((watcher) => [
       watcher.tokenId,
-      { tokenId: watcher.tokenId, reasons: [...watcher.reasons], users: watcher.users },
+      {
+        tokenId: watcher.tokenId,
+        reasons: [...watcher.reasons],
+        users: watcher.users,
+        ...(watcher.positionValueUsd === undefined
+          ? {}
+          : { positionValueUsd: watcher.positionValueUsd }),
+      },
     ]),
   );
   // A published token that someone also watches keeps its higher tier; the reason is added.

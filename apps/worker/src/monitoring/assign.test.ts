@@ -89,3 +89,34 @@ describe('assignTiersJob with published discovery tokens', () => {
     );
   });
 });
+
+describe('assignTiersJob with positions', () => {
+  it('puts a token in an open position in tier 1', async () => {
+    const { deps, write } = setup([
+      { tokenId: 'p', reasons: ['position'], users: 1, positionValueUsd: 500 },
+    ]);
+    await assignTiersJob(deps);
+    expect(write).toHaveBeenCalledWith(
+      [{ tokenId: 'p', tier: 1, reasons: ['position'], capacityLimited: false }],
+      NOW,
+    );
+  });
+
+  it('keeps the largest positions in tier 1 when it is full, and drops the rest to tier 2', async () => {
+    const { deps, write } = setup(
+      [
+        { tokenId: 'small', reasons: ['position'], users: 1, positionValueUsd: 100 },
+        { tokenId: 'big', reasons: ['position'], users: 1, positionValueUsd: 9000 },
+      ],
+      { 1: 1, 2: 40, 3: 30 },
+    );
+    await assignTiersJob(deps);
+    expect(write).toHaveBeenCalledWith(
+      [
+        { tokenId: 'big', tier: 1, reasons: ['position'], capacityLimited: false },
+        { tokenId: 'small', tier: 2, reasons: ['position'], capacityLimited: true },
+      ],
+      NOW,
+    );
+  });
+});

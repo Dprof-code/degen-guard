@@ -163,7 +163,7 @@ function EventsList() {
 
 function DefinitionsList() {
   const queryClient = useQueryClient();
-  const alerts = useQuery({ queryKey: ALERTS_KEY, queryFn: getAlerts });
+  const alerts = useQuery({ queryKey: ALERTS_KEY, queryFn: () => getAlerts() });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ALERTS_KEY });
   const toggle = useMutation({
     mutationFn: (alert: AlertDefinition) =>
