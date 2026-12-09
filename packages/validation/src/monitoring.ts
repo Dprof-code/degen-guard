@@ -27,3 +27,21 @@ export const fanoutJobSchema = z.object({
 });
 
 export const evaluateAlertsJobSchema = z.object({ mint: z.string() });
+
+const BASE58_MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/** A replay run of a scenario file, or of a recording as it was. Exactly one of the two. */
+export const startReplayJobSchema = z
+  .object({
+    scenario: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9-]*$/)
+      .optional(),
+    mint: z.string().regex(BASE58_MINT).optional(),
+    speed: z.number().positive().max(100).optional(),
+  })
+  .refine((job) => (job.scenario === undefined) !== (job.mint === undefined), {
+    message: 'Give either a scenario or a mint',
+  });
+
+export const stopReplayJobSchema = z.object({ simMint: z.string().startsWith('SIM-') });
