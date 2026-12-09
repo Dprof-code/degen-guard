@@ -1,0 +1,77 @@
+{
+  "sequence": 129,
+  "provider": "coingecko",
+  "kind": "token_info",
+  "request": {
+    "path": "/onchain/networks/solana/tokens/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump/info",
+    "query": {}
+  },
+  "fetchedAt": "2026-12-09T02:34:28.448Z",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "solana_CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump",
+      "type": "token",
+      "attributes": {
+        "address": "CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump",
+        "name": "Hearing Rumors",
+        "symbol": "RUMORS",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/62z6sv6734l41asknthss67wbbgx",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/mkd9q3niehoksfmbajyq05mii299",
+          "small": "https://assets.geckoterminal.com/vx588x1lgc3l5a89v9blig5t155g",
+          "large": "https://assets.geckoterminal.com/62z6sv6734l41asknthss67wbbgx"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [
+          "https://x.com/search?q=hearing%2520rumors&src=recent_search_click&f=live"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "esotericpigeon/status/2130418147664752658",
+        "description": "Deployed using https://j7tracker.io",
+        "gt_score": 71.94805194805195,
+        "gt_score_details": {
+          "pool": 54.286,
+          "transaction": 100,
+          "creation": 0,
+          "info": 60,
+          "holders": 78.75
+        },
+        "gt_verified": false,
+        "categories": [
+          "Pump Fun"
+        ],
+        "gt_category_ids": [
+          "pump-fun"
+        ],
+        "holders": {
+          "count": 2491,
+          "distribution_percentage": {
+            "top_10": "23.5338",
+            "11_20": "10.4097",
+            "21_40": "12.6431",
+            "rest": "53.4134"
+          },
+          "last_updated": "2026-12-09T02:34:29Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "FR8JyXWmjUAf7RatNiVtXc4cUFKfJg79Tb6ZA66B2Npi",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-08T21:46:55.000Z",
+          "migrated_destination_pool_address": "FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb"
+        }
+      }
+    }
+  }
+}

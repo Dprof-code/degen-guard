@@ -1,0 +1,97 @@
+{
+  "sequence": 36,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "750459583045405",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:10:05.093Z",
+  "status": 200,
+  "body": {
+    "inputMint": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+    "inAmount": "750459583045405",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "3260315690",
+    "otherAmountThreshold": "1630157845",
+    "swapMode": "ExactIn",
+    "slippageBps": 5000,
+    "platformFee": null,
+    "priceImpactPct": "0.6741171265114944167695663343",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "75CVa2qZ5d4frk4hv1mhG8iQtRUn1JyVjT6SJFUNDt8k",
+          "label": "Pump.fun",
+          "inputMint": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "750459583045405",
+          "outAmount": "54519292690",
+          "updateContextSlot": "479222250"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "50977392878",
+          "outAmount": "3048497270",
+          "updateContextSlot": "479222611"
+        },
+        "percent": 94,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+          "label": "Raydium",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "2193832944",
+          "outAmount": "131196491",
+          "updateContextSlot": "479222601"
+        },
+        "percent": 4,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8yb6CZ6aLUFoSqfk4CQ5MT84myFACAGrAngTxJNsue8S",
+          "label": "Meteora DLMM",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "1348066868",
+          "outAmount": "80621929",
+          "updateContextSlot": "479222292"
+        },
+        "percent": 2,
+        "bps": null
+      }
+    ],
+    "contextSlot": 479222611,
+    "timeTaken": 0.008479687,
+    "swapUsdValue": "3259.45421520940009534247",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb": "Not found",
+        "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "3231582993",
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "3260195157"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0
+  }
+}

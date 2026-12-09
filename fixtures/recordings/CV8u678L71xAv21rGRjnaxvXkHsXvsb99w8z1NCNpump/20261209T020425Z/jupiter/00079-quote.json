@@ -1,0 +1,75 @@
+{
+  "sequence": 79,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "1748950247139",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:20:33.900Z",
+  "status": 200,
+  "body": {
+    "inputMint": "CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump",
+    "inAmount": "1748950247139",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "452788506",
+    "otherAmountThreshold": "226394253",
+    "swapMode": "ExactIn",
+    "slippageBps": 5000,
+    "platformFee": null,
+    "priceImpactPct": "0.0369525596406095747078636092",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb",
+          "label": "Pump.fun Amm",
+          "inputMint": "CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "1748950247139",
+          "outAmount": "7601657507",
+          "updateContextSlot": "479225540"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "7601657507",
+          "outAmount": "452788506",
+          "updateContextSlot": "479225543"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 479225543,
+    "timeTaken": 0.001063389,
+    "swapUsdValue": "452.662016718024823314150",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "452704059",
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "452774418",
+        "CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump": "Not found"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0,
+    "additionalIntermediateTokens": [
+      "DTFnA2b1LYsUCjxqLDU4CvR6VzDw3sfuJwanbuAdpump",
+      "EVkSxMu9DuzWTF9z4r6QwrPBK2EaVpf53rhPDy11NSBx"
+    ]
+  }
+}

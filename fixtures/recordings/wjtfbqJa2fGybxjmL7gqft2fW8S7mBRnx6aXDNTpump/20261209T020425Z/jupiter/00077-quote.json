@@ -1,0 +1,71 @@
+{
+  "sequence": 77,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "58201150712431",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:20:23.456Z",
+  "status": 200,
+  "body": {
+    "inputMint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+    "inAmount": "58201150712431",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "90248270",
+    "otherAmountThreshold": "45124135",
+    "swapMode": "ExactIn",
+    "slippageBps": 5000,
+    "platformFee": null,
+    "priceImpactPct": "0.0789423958698344045688256983",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
+          "label": "Pump.fun Amm",
+          "inputMint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "58201150712431",
+          "outAmount": "1514792592",
+          "updateContextSlot": "479225442"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "1514792592",
+          "outAmount": "90248270",
+          "updateContextSlot": "479225493"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 479225493,
+    "timeTaken": 0.001077809,
+    "swapUsdValue": "90.22305858513294089925",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k": "1514792592",
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "90225447",
+        "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "90172404"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0
+  }
+}

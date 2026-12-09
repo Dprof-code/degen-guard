@@ -1,0 +1,71 @@
+{
+  "sequence": 73,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "39639694286310",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:19:40.522Z",
+  "status": 200,
+  "body": {
+    "inputMint": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+    "inAmount": "39639694286310",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "443124698",
+    "otherAmountThreshold": "221562349",
+    "swapMode": "ExactIn",
+    "slippageBps": 5000,
+    "platformFee": null,
+    "priceImpactPct": "0.114328272195767249698477693",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "75CVa2qZ5d4frk4hv1mhG8iQtRUn1JyVjT6SJFUNDt8k",
+          "label": "Pump.fun",
+          "inputMint": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "39639694286310",
+          "outAmount": "7438089823",
+          "updateContextSlot": "479224598"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+          "label": "Whirlpool",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "7438089823",
+          "outAmount": "443124698",
+          "updateContextSlot": "479225295"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 479225295,
+    "timeTaken": 0.001013562,
+    "swapUsdValue": "443.012657072000400037354",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "443124698",
+        "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb": "Not found",
+        "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "442350878"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0
+  }
+}

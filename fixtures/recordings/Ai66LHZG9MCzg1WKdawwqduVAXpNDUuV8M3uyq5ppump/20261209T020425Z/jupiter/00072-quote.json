@@ -1,0 +1,75 @@
+{
+  "sequence": 72,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "12811518430",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:19:50.879Z",
+  "status": 200,
+  "body": {
+    "inputMint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+    "inAmount": "12811518430",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "248149181",
+    "otherAmountThreshold": "124074591",
+    "swapMode": "ExactIn",
+    "slippageBps": 5000,
+    "platformFee": null,
+    "priceImpactPct": "0.0057575362688032589489791535",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3",
+          "label": "Pump.fun Amm",
+          "inputMint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "12811518430",
+          "outAmount": "4164300636",
+          "updateContextSlot": "479225321"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "4164300636",
+          "outAmount": "248149181",
+          "updateContextSlot": "479225342"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 479225342,
+    "timeTaken": 0.001537323,
+    "swapUsdValue": "248.086438244637759507013",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "246960231",
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "248048710",
+        "HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3": "4164300636"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0,
+    "additionalIntermediateTokens": [
+      "APa2jK3ZRK9XhuKHGXSFNDohfU5RfZZKajiv26qSvX2X",
+      "Fc3z41QViQQwyU3pAHU8ntyi7KnX4UDqVDEmNremSLam"
+    ]
+  }
+}

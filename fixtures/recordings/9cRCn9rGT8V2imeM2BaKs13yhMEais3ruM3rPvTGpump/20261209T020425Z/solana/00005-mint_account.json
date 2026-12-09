@@ -1,0 +1,68 @@
+{
+  "sequence": 5,
+  "provider": "solana",
+  "kind": "mint_account",
+  "request": {
+    "method": "getAccountInfo",
+    "params": [
+      "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      {
+        "encoding": "jsonParsed",
+        "commitment": "confirmed"
+      }
+    ]
+  },
+  "fetchedAt": "2026-12-09T02:04:28.527Z",
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "slot": 479221030,
+        "apiVersion": "4.5.0-rc.1"
+      },
+      "value": {
+        "lamports": 26201510966,
+        "data": {
+          "program": "spl-token-2022",
+          "parsed": {
+            "info": {
+              "decimals": 6,
+              "extensions": [
+                {
+                  "extension": "metadataPointer",
+                  "state": {
+                    "authority": null,
+                    "metadataAddress": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+                  }
+                },
+                {
+                  "extension": "tokenMetadata",
+                  "state": {
+                    "additionalMetadata": [],
+                    "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+                    "name": "The Black Bull",
+                    "symbol": "ANSEM",
+                    "updateAuthority": null,
+                    "uri": "https://meta.uxento.io/data/7f4c8448-c38e-4c34-aa37-a28cff9806d0"
+                  }
+                }
+              ],
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "997351012007036"
+            },
+            "type": "mint"
+          },
+          "space": 401
+        },
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 401
+      }
+    },
+    "id": 1
+  }
+}

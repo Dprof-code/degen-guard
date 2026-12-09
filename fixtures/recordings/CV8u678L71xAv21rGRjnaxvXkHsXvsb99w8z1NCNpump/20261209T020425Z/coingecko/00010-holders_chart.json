@@ -1,0 +1,87 @@
+{
+  "sequence": 10,
+  "provider": "coingecko",
+  "kind": "holders_chart",
+  "request": {
+    "path": "/onchain/networks/solana/tokens/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump/holders_chart",
+    "query": {
+      "days": "7"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:04:32.322Z",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "f9df69eb-2aa5-452f-a279-15fcce72cb05",
+      "type": "token_holders_snapshot",
+      "attributes": {
+        "token_holders_list": [
+          [
+            "2026-12-08T22:21:54.598Z",
+            1372
+          ],
+          [
+            "2026-12-08T22:37:41.931Z",
+            1372
+          ],
+          [
+            "2026-12-08T22:54:34.935Z",
+            1662
+          ],
+          [
+            "2026-12-08T23:10:15.234Z",
+            1670
+          ],
+          [
+            "2026-12-08T23:25:22.245Z",
+            1670
+          ],
+          [
+            "2026-12-08T23:41:34.828Z",
+            2241
+          ],
+          [
+            "2026-12-08T23:58:38.859Z",
+            2244
+          ],
+          [
+            "2026-12-09T00:14:38.932Z",
+            2253
+          ],
+          [
+            "2026-12-09T00:29:59.872Z",
+            2253
+          ],
+          [
+            "2026-12-09T00:45:05.432Z",
+            2189
+          ],
+          [
+            "2026-12-09T01:00:12.838Z",
+            2329
+          ],
+          [
+            "2026-12-09T01:16:51.154Z",
+            2350
+          ],
+          [
+            "2026-12-09T01:33:54.736Z",
+            2369
+          ],
+          [
+            "2026-12-09T01:50:18.350Z",
+            2369
+          ]
+        ]
+      }
+    },
+    "meta": {
+      "token": {
+        "name": "Hearing Rumors",
+        "symbol": "RUMORS",
+        "coingecko_coin_id": null,
+        "address": "CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump"
+      }
+    }
+  }
+}

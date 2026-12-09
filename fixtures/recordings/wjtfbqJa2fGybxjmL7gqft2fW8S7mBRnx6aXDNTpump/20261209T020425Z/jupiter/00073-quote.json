@@ -1,0 +1,71 @@
+{
+  "sequence": 73,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "291005753562157",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:19:48.236Z",
+  "status": 200,
+  "body": {
+    "inputMint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+    "inAmount": "291005753562157",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "362358713",
+    "otherAmountThreshold": "181179357",
+    "swapMode": "ExactIn",
+    "slippageBps": 5000,
+    "platformFee": null,
+    "priceImpactPct": "0.2541181116202555343173298236",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
+          "label": "Pump.fun Amm",
+          "inputMint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "291005753562157",
+          "outAmount": "6080835616",
+          "updateContextSlot": "479225246"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "6080835616",
+          "outAmount": "362358713",
+          "updateContextSlot": "479225330"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 479225330,
+    "timeTaken": 0.001032878,
+    "swapUsdValue": "362.267093176829456012449",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k": "6080835616",
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "362207697",
+        "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "361712733"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0
+  }
+}

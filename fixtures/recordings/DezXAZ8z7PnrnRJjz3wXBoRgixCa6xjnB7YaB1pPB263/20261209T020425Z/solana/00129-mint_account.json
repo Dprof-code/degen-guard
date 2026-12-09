@@ -1,0 +1,48 @@
+{
+  "sequence": 129,
+  "provider": "solana",
+  "kind": "mint_account",
+  "request": {
+    "method": "getAccountInfo",
+    "params": [
+      "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      {
+        "encoding": "jsonParsed",
+        "commitment": "confirmed"
+      }
+    ]
+  },
+  "fetchedAt": "2026-12-09T02:34:28.459Z",
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "slot": 479229440,
+        "apiVersion": "4.5.0-rc.1"
+      },
+      "value": {
+        "lamports": 1092343898134,
+        "data": {
+          "program": "spl-token",
+          "parsed": {
+            "info": {
+              "decimals": 5,
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "8799426208801852995"
+            },
+            "type": "mint"
+          },
+          "space": 82
+        },
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 82
+      }
+    },
+    "id": 1
+  }
+}

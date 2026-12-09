@@ -1,0 +1,40 @@
+{
+  "mint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+  "tier": 1,
+  "minutes": 30,
+  "startedAt": "2026-12-09T02:04:25.365Z",
+  "schedule": {
+    "pools": 30,
+    "candles": 300,
+    "trades": 300,
+    "security": 1800,
+    "holders": 3600,
+    "quotes": 300
+  },
+  "endedAt": "2026-12-09T02:35:49.521Z",
+  "outcome": "ok",
+  "primaryPool": "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
+  "pools": [
+    "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
+    "Cgzbv6g16oVgnX96y9bqUhdFBSUXM9quTuQCqhnCNmNQ",
+    "6CLghepiRFVaKofphLyTcme7bhneQGot869S5CXGy4vL",
+    "BqykjiySNd7cudga4vCeGXgAWZrNvZi79BsKjhPpVMSj",
+    "EsE1JryvaAMtmo7S8K4zfKGoi5vnLy6rrG2x5B3SCjXY"
+  ],
+  "missedPolls": 0,
+  "saved": {
+    "token_pools": 1,
+    "pool": 1,
+    "pools_multi": 61,
+    "token": 2,
+    "mint_account": 2,
+    "token_info": 2,
+    "quote": 56,
+    "top_holders": 1,
+    "ohlcv": 7,
+    "holders_chart": 1,
+    "trades": 7
+  },
+  "non200": 3,
+  "problems": []
+}

@@ -1,0 +1,24 @@
+{
+  "sequence": 94,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "16395456735024210",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:24:41.658Z",
+  "status": 400,
+  "body": {
+    "error": "The route plan does not consume all the amount, please lower your amount",
+    "errorCode": "ROUTE_PLAN_DOES_NOT_CONSUME_ALL_THE_AMOUNT",
+    "meta": {
+      "partialInAmount": "16231502167673968",
+      "partialOutAmount": "371346848"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "sequence": 128,
+  "provider": "solana",
+  "kind": "mint_account",
+  "request": {
+    "method": "getAccountInfo",
+    "params": [
+      "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+      {
+        "encoding": "jsonParsed",
+        "commitment": "confirmed"
+      }
+    ]
+  },
+  "fetchedAt": "2026-12-09T02:34:28.207Z",
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "slot": 479229439,
+        "apiVersion": "4.5.0-rc.1"
+      },
+      "value": {
+        "lamports": 90551292737,
+        "data": {
+          "program": "spl-token-2022",
+          "parsed": {
+            "info": {
+              "decimals": 6,
+              "extensions": [
+                {
+                  "extension": "metadataPointer",
+                  "state": {
+                    "authority": null,
+                    "metadataAddress": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump"
+                  }
+                },
+                {
+                  "extension": "tokenMetadata",
+                  "state": {
+                    "additionalMetadata": [],
+                    "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+                    "name": "Catecoin",
+                    "symbol": "CATE",
+                    "updateAuthority": null,
+                    "uri": "https://m.rapidlaunch.io/m/Tsg4I9WHC"
+                  }
+                }
+              ],
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "964138891375238"
+            },
+            "type": "mint"
+          },
+          "space": 366
+        },
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 366
+      }
+    },
+    "id": 1
+  }
+}

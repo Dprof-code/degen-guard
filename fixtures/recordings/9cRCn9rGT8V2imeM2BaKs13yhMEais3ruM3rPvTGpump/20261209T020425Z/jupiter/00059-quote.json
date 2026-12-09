@@ -1,0 +1,75 @@
+{
+  "sequence": 59,
+  "provider": "jupiter",
+  "kind": "quote",
+  "request": {
+    "path": "/swap/v1/quote",
+    "query": {
+      "inputMint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "4930931019",
+      "slippageBps": "5000"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:15:36.365Z",
+  "status": 200,
+  "body": {
+    "inputMint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+    "inAmount": "4930931019",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "99571602",
+    "otherAmountThreshold": "49785801",
+    "swapMode": "ExactIn",
+    "slippageBps": 5000,
+    "platformFee": null,
+    "priceImpactPct": "0.0057118822339831480273012472",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+          "label": "Pump.fun Amm",
+          "inputMint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "4930931019",
+          "outAmount": "1669655948",
+          "updateContextSlot": "479223999"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "1669655948",
+          "outAmount": "99571602",
+          "updateContextSlot": "479224153"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 479224153,
+    "timeTaken": 0.00181129,
+    "swapUsdValue": "99.544303323112661984256",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "6e7V9eegCHw997T72MxgwwJipZ6GJyZF8NvjkzT1rvpN": "1667445532",
+        "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "99467132",
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "99511437"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0,
+    "additionalIntermediateTokens": [
+      "BhdiWph9bmU1eNMC3gkGyt73zWM6912vxcQ4VEXARKp7",
+      "6LuwyvmTMyJiQRZQPneZCfr2gehSSAvQbMWgXCjopump"
+    ]
+  }
+}

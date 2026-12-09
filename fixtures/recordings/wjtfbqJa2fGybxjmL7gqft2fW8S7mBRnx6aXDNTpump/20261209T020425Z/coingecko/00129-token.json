@@ -1,0 +1,359 @@
+{
+  "sequence": 129,
+  "provider": "coingecko",
+  "kind": "token",
+  "request": {
+    "path": "/onchain/networks/solana/tokens/wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+    "query": {
+      "include": "top_pools"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:34:28.408Z",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "solana_wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+      "type": "token",
+      "attributes": {
+        "address": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+        "name": "Satoshi Inu",
+        "symbol": "SATINU",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/r60oon065rb3ysuwkq1rmjvmh7vq",
+        "coingecko_coin_id": null,
+        "total_supply": "997007658172846.0",
+        "normalized_total_supply": "997007658.172846",
+        "price_usd": "0.000001529507386",
+        "fdv_usd": "1524.9305768995",
+        "total_reserve_in_usd": "1423.81131553251199976591373898",
+        "volume_usd": {
+          "h24": "1018727.78918535"
+        },
+        "market_cap_usd": null,
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-07T04:47:45.000Z",
+          "migrated_destination_pool_address": "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k"
+        }
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
+              "type": "pool"
+            },
+            {
+              "id": "solana_Cgzbv6g16oVgnX96y9bqUhdFBSUXM9quTuQCqhnCNmNQ",
+              "type": "pool"
+            },
+            {
+              "id": "solana_6CLghepiRFVaKofphLyTcme7bhneQGot869S5CXGy4vL",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.0000015295073858250954449838582721470794478073969819476960545740306",
+          "base_token_price_native_currency": "0.0000000250451057570643",
+          "quote_token_price_usd": "59.401806364985040565526197935673104907444420142",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.00000002504510576",
+          "quote_token_price_base_token": "39927960.7640681",
+          "address": "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k",
+          "name": "SATINU / SOL",
+          "pool_created_at": "2026-12-07T04:47:44Z",
+          "token_price_usd": "0.0000015295073858250954449838582721470794478073969819476960545740306",
+          "fdv_usd": "1485.2953192773",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "0.03",
+            "m15": "-10.83",
+            "m30": "-99.2",
+            "h1": "-99.17",
+            "h6": "-99.41",
+            "h24": "-99.96"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 1,
+              "sells": 2987,
+              "buyers": 1,
+              "sellers": 2987,
+              "unique_traders": 2988
+            },
+            "m15": {
+              "buys": 3,
+              "sells": 6280,
+              "buyers": 3,
+              "sellers": 6280,
+              "unique_traders": 6283
+            },
+            "m30": {
+              "buys": 97,
+              "sells": 11627,
+              "buyers": 69,
+              "sellers": 11609,
+              "unique_traders": 11622
+            },
+            "h1": {
+              "buys": 135,
+              "sells": 11721,
+              "buyers": 92,
+              "sellers": 11648,
+              "unique_traders": 11662
+            },
+            "h6": {
+              "buys": 22561,
+              "sells": 24066,
+              "buyers": 2432,
+              "sellers": 12132,
+              "unique_traders": 12164
+            },
+            "h24": {
+              "buys": 141101,
+              "sells": 92972,
+              "buyers": 9295,
+              "sellers": 13858,
+              "unique_traders": 14027
+            }
+          },
+          "volume_usd": {
+            "m5": "1.8789309236",
+            "m15": "84.5865243794",
+            "m30": "20610.0625296875",
+            "h1": "21654.6614806071",
+            "h6": "139434.07239777",
+            "h24": "1018291.00768232"
+          },
+          "reserve_in_usd": "1818.4513"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_Cgzbv6g16oVgnX96y9bqUhdFBSUXM9quTuQCqhnCNmNQ",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00041176191274229158445824951733928156184339013507819029646555712",
+          "base_token_price_native_currency": "0.00000686454506587839",
+          "quote_token_price_usd": "0.0044641792266378367792320191171054237274814686587681584537049472",
+          "quote_token_price_native_currency": "0.0000744230064391434",
+          "base_token_price_quote_token": "0.0922368686",
+          "quote_token_price_base_token": "10.8416516644",
+          "address": "Cgzbv6g16oVgnX96y9bqUhdFBSUXM9quTuQCqhnCNmNQ",
+          "name": "SATINU / SYNTA",
+          "pool_created_at": "2026-12-08T07:01:39Z",
+          "token_price_usd": "0.00041176191274229158445824951733928156184339013507819029646555712",
+          "fdv_usd": "430169.059090392",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "0",
+            "m30": "0",
+            "h1": "0",
+            "h6": "0",
+            "h24": "-73.97"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m30": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h1": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h6": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h24": {
+              "buys": 117,
+              "sells": 140,
+              "buyers": 43,
+              "sellers": 51,
+              "unique_traders": 72
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "0.0",
+            "m30": "0.0",
+            "h1": "0.0",
+            "h6": "0.0",
+            "h24": "436.4567377646"
+          },
+          "reserve_in_usd": "25.7542"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_2D3JWxRfGoSK7MQiCYrKw5Szrxe3en71XEq3NGhgC2La",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_6CLghepiRFVaKofphLyTcme7bhneQGot869S5CXGy4vL",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.0000018610982693083897428005091426141802850874517585633031024088474",
+          "base_token_price_native_currency": "0.0000000311407930032474",
+          "quote_token_price_usd": "0.0000018871837881441892943150303090747023133454624460941259806207888",
+          "quote_token_price_native_currency": "0.0000000315772684735888",
+          "base_token_price_quote_token": "0.9861775419",
+          "quote_token_price_base_token": "1.0140161964",
+          "address": "6CLghepiRFVaKofphLyTcme7bhneQGot869S5CXGy4vL",
+          "name": "SATINU / Bonk",
+          "pool_created_at": "2026-12-07T22:43:18Z",
+          "token_price_usd": "0.0000018610982693083897428005091426141802850874517585633031024088474",
+          "fdv_usd": "1855.5292268052",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "0",
+            "m30": "-98.98",
+            "h1": "-98.98",
+            "h6": "-99.3",
+            "h24": "-99.94"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m30": {
+              "buys": 1,
+              "sells": 8,
+              "buyers": 1,
+              "sellers": 3,
+              "unique_traders": 4
+            },
+            "h1": {
+              "buys": 1,
+              "sells": 8,
+              "buyers": 1,
+              "sellers": 3,
+              "unique_traders": 4
+            },
+            "h6": {
+              "buys": 3,
+              "sells": 10,
+              "buyers": 3,
+              "sellers": 5,
+              "unique_traders": 8
+            },
+            "h24": {
+              "buys": 88,
+              "sells": 68,
+              "buyers": 41,
+              "sellers": 34,
+              "unique_traders": 69
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "0.0",
+            "m30": "0.0154679459",
+            "h1": "0.0154679459",
+            "h6": "0.02319922479",
+            "h24": "0.3247652662"
+          },
+          "reserve_in_usd": "0.006"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "sequence": 5,
+  "provider": "solana",
+  "kind": "mint_account",
+  "request": {
+    "method": "getAccountInfo",
+    "params": [
+      "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+      {
+        "encoding": "jsonParsed",
+        "commitment": "confirmed"
+      }
+    ]
+  },
+  "fetchedAt": "2026-12-09T02:04:28.113Z",
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "slot": 479221029,
+        "apiVersion": "4.5.0-rc.1"
+      },
+      "value": {
+        "lamports": 2758440,
+        "data": {
+          "program": "spl-token-2022",
+          "parsed": {
+            "info": {
+              "decimals": 6,
+              "extensions": [
+                {
+                  "extension": "metadataPointer",
+                  "state": {
+                    "authority": null,
+                    "metadataAddress": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump"
+                  }
+                },
+                {
+                  "extension": "tokenMetadata",
+                  "state": {
+                    "additionalMetadata": [],
+                    "mint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+                    "name": "Satoshi Inu",
+                    "symbol": "SATINU",
+                    "updateAuthority": null,
+                    "uri": "https://ipfs.io/ipfs/bafkreic6ejctaoasplehnvosfqc2swysvcnet5c3udwprhtj46lpa42wly"
+                  }
+                }
+              ],
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "997007656591856"
+            },
+            "type": "mint"
+          },
+          "space": 415
+        },
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 415
+      }
+    },
+    "id": 1
+  }
+}

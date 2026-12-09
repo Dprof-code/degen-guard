@@ -1,0 +1,77 @@
+{
+  "sequence": 5,
+  "provider": "coingecko",
+  "kind": "token_info",
+  "request": {
+    "path": "/onchain/networks/solana/tokens/G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb/info",
+    "query": {}
+  },
+  "fetchedAt": "2026-12-09T02:04:28.269Z",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "solana_G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+      "type": "token",
+      "attributes": {
+        "address": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+        "name": "Kittle The Seal",
+        "symbol": "KITTLE",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/ahb2pvktqe1zmdm5zdd4lvl4gdue",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/mkox5ykbf2of5nhzpuy6k0hjhtdi",
+          "small": "https://assets.geckoterminal.com/vm8k3sewkc9c7t93wn7cw2zvjjp3",
+          "large": "https://assets.geckoterminal.com/ahb2pvktqe1zmdm5zdd4lvl4gdue"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [
+          "https://x.com/abc7newsbayarea/status/2130215822941376911"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "neildevvv/status/2130273400006262815",
+        "description": "Deployed using https://j7tracker.io",
+        "gt_score": 53.35064935064935,
+        "gt_score_details": {
+          "pool": 42.857,
+          "transaction": 64,
+          "creation": 0,
+          "info": 60,
+          "holders": 57.5
+        },
+        "gt_verified": false,
+        "categories": [
+          "Pump Fun"
+        ],
+        "gt_category_ids": [
+          "pump-fun"
+        ],
+        "holders": {
+          "count": 93,
+          "distribution_percentage": {
+            "top_10": "62.7044",
+            "11_20": "17.2918",
+            "21_40": "15.448",
+            "rest": "4.5558"
+          },
+          "last_updated": "2026-12-09T01:56:34Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "7eStM4BgV5e3AvE1DXHwvGh5M9PoRvExNAYS98LjeSym",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 88.11,
+          "completed": false,
+          "completed_at": null,
+          "migrated_destination_pool_address": null
+        }
+      }
+    }
+  }
+}

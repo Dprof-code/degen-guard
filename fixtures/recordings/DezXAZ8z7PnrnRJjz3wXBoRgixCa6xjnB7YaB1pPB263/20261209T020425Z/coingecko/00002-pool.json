@@ -1,0 +1,145 @@
+{
+  "sequence": 2,
+  "provider": "coingecko",
+  "kind": "pool",
+  "request": {
+    "path": "/onchain/networks/solana/pools/31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+    "query": {
+      "include_volume_breakdown": "true",
+      "include_composition": "true"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:04:27.612Z",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "solana_31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "0.0000018803762200984713490023627791225540906288482464693651315923923",
+        "base_token_price_native_currency": "0.0000000314665596678166",
+        "base_token_balance": "68243799426.4999",
+        "base_token_liquidity_usd": "129367.9142183914424559596364986399500102289566756777773",
+        "quote_token_price_usd": "1.001755136331268555021532174368940728417509665635547945375845",
+        "quote_token_price_native_currency": "0.0166834356265951",
+        "quote_token_balance": "55866.887705",
+        "quote_token_liquidity_usd": "56150.5588816086861129301183706387675630353996233255345",
+        "base_token_price_quote_token": "0.000001886095908",
+        "quote_token_price_base_token": "530195.731682056",
+        "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+        "name": "Bonk / USDC",
+        "pool_name": "Bonk / USDC",
+        "pool_fee_percentage": null,
+        "pool_created_at": "2026-05-01T01:08:20Z",
+        "fdv_usd": "165462317.926792",
+        "market_cap_usd": "165462317.927054",
+        "price_change_percentage": {
+          "m5": "0",
+          "m15": "0",
+          "m30": "0",
+          "h1": "0",
+          "h6": "-0.467",
+          "h24": "-1.975"
+        },
+        "transactions": {
+          "m5": {
+            "buys": 0,
+            "sells": 0,
+            "buyers": 0,
+            "sellers": 0,
+            "unique_traders": 0
+          },
+          "m15": {
+            "buys": 0,
+            "sells": 0,
+            "buyers": 0,
+            "sellers": 0,
+            "unique_traders": 0
+          },
+          "m30": {
+            "buys": 0,
+            "sells": 1,
+            "buyers": 0,
+            "sellers": 1,
+            "unique_traders": 1
+          },
+          "h1": {
+            "buys": 0,
+            "sells": 1,
+            "buyers": 0,
+            "sellers": 1,
+            "unique_traders": 1
+          },
+          "h6": {
+            "buys": 19,
+            "sells": 20,
+            "buyers": 7,
+            "sellers": 5,
+            "unique_traders": 10
+          },
+          "h24": {
+            "buys": 551,
+            "sells": 664,
+            "buyers": 254,
+            "sellers": 278,
+            "unique_traders": 350
+          }
+        },
+        "volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "0.0002093668235",
+          "h1": "0.0002093668235",
+          "h6": "9440.5817059936",
+          "h24": "225284.187474448"
+        },
+        "net_buy_volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "-0.0002093668235",
+          "h1": "-0.0002093668235",
+          "h6": "-3138.448961921",
+          "h24": "-10278.970134447"
+        },
+        "buy_volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "0.0",
+          "h1": "0.0",
+          "h6": "3151.0663720363",
+          "h24": "107502.60867"
+        },
+        "sell_volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "0.0002093668235",
+          "h1": "0.0002093668235",
+          "h6": "6289.5153339573",
+          "h24": "117781.578804447"
+        },
+        "reserve_in_usd": "185518.4731",
+        "locked_liquidity_percentage": null
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  }
+}

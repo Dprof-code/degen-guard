@@ -1,0 +1,145 @@
+{
+  "sequence": 2,
+  "provider": "coingecko",
+  "kind": "pool",
+  "request": {
+    "path": "/onchain/networks/solana/pools/C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+    "query": {
+      "include_volume_breakdown": "true",
+      "include_composition": "true"
+    }
+  },
+  "fetchedAt": "2026-12-09T02:04:27.683Z",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "solana_C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "0.197316908648317220918836497082164825780745617046310401279380096",
+        "base_token_price_native_currency": "0.00329918756811669",
+        "base_token_balance": "3703716.100233",
+        "base_token_liquidity_usd": "736036.85993472263074408932209314598969758078634109994",
+        "quote_token_price_usd": "59.807736576291636184034253018493543288135620764",
+        "quote_token_price_native_currency": "1.0",
+        "quote_token_balance": "10701.875196162",
+        "quote_token_liquidity_usd": "644636.288065279907297253186050556432342529936",
+        "base_token_price_quote_token": "0.003299187568",
+        "quote_token_price_base_token": "303.10492488",
+        "address": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+        "name": "JUP / SOL",
+        "pool_name": "JUP / SOL",
+        "pool_fee_percentage": null,
+        "pool_created_at": "2024-03-19T03:11:43Z",
+        "fdv_usd": "1353887083.06185",
+        "market_cap_usd": "654967669.90833",
+        "price_change_percentage": {
+          "m5": "0",
+          "m15": "0",
+          "m30": "0",
+          "h1": "-0.111",
+          "h6": "-1.571",
+          "h24": "-2.086"
+        },
+        "transactions": {
+          "m5": {
+            "buys": 0,
+            "sells": 0,
+            "buyers": 0,
+            "sellers": 0,
+            "unique_traders": 0
+          },
+          "m15": {
+            "buys": 0,
+            "sells": 0,
+            "buyers": 0,
+            "sellers": 0,
+            "unique_traders": 0
+          },
+          "m30": {
+            "buys": 0,
+            "sells": 0,
+            "buyers": 0,
+            "sellers": 0,
+            "unique_traders": 0
+          },
+          "h1": {
+            "buys": 0,
+            "sells": 19,
+            "buyers": 0,
+            "sellers": 4,
+            "unique_traders": 4
+          },
+          "h6": {
+            "buys": 39,
+            "sells": 61,
+            "buyers": 16,
+            "sellers": 21,
+            "unique_traders": 34
+          },
+          "h24": {
+            "buys": 351,
+            "sells": 556,
+            "buyers": 100,
+            "sellers": 99,
+            "unique_traders": 156
+          }
+        },
+        "volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "0.0",
+          "h1": "20888.0858148283",
+          "h6": "104115.608104837",
+          "h24": "777048.093483874"
+        },
+        "net_buy_volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "0.0",
+          "h1": "-20888.0858148283",
+          "h6": "-20881.5053813249",
+          "h24": "-131628.745940458"
+        },
+        "buy_volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "0.0",
+          "h1": "0.0",
+          "h6": "41617.0513617558",
+          "h24": "322709.673771708"
+        },
+        "sell_volume_usd": {
+          "m5": "0.0",
+          "m15": "0.0",
+          "m30": "0.0",
+          "h1": "20888.0858148283",
+          "h6": "62498.5567430807",
+          "h24": "454338.419712166"
+        },
+        "reserve_in_usd": "1380673.148",
+        "locked_liquidity_percentage": null
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  }
+}

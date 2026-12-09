@@ -1,0 +1,79 @@
+{
+  "sequence": 130,
+  "provider": "coingecko",
+  "kind": "token_info",
+  "request": {
+    "path": "/onchain/networks/solana/tokens/wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump/info",
+    "query": {}
+  },
+  "fetchedAt": "2026-12-09T02:34:28.454Z",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "solana_wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+      "type": "token",
+      "attributes": {
+        "address": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+        "name": "Satoshi Inu",
+        "symbol": "SATINU",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/r60oon065rb3ysuwkq1rmjvmh7vq",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/pz0revqsfm8iwdt25b8ke85rtqap",
+          "small": "https://assets.geckoterminal.com/jobbvjjiuyp10h8cycufsabha8xv",
+          "large": "https://assets.geckoterminal.com/r60oon065rb3ysuwkq1rmjvmh7vq"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [
+          "https://satinuz.space"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "satinuz",
+        "description": "Satoshi never left. He put on the hoodie.",
+        "gt_score": 30.25974025974026,
+        "gt_score_details": {
+          "pool": 42.857,
+          "transaction": 100,
+          "creation": 0,
+          "info": 60,
+          "holders": 61.25
+        },
+        "gt_verified": false,
+        "categories": [
+          "Pump Fun",
+          "Inu"
+        ],
+        "gt_category_ids": [
+          "pump-fun",
+          "inu"
+        ],
+        "holders": {
+          "count": 6517,
+          "distribution_percentage": {
+            "top_10": "97.8614",
+            "11_20": "0.6384",
+            "21_40": "0.2837",
+            "rest": "1.2165"
+          },
+          "last_updated": "2026-12-09T02:34:21Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "EGGuvXireJ5CVbpBpkAFNFeo3x9yBG16P6ztQGcrYP9n",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-07T04:47:45.000Z",
+          "migrated_destination_pool_address": "EqPDoXhYAgtupSPYUXnGxWyiGNKH1ZiFCVqCDJvQjH9k"
+        }
+      }
+    }
+  }
+}
