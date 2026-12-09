@@ -125,6 +125,7 @@ import { analyzeToken, publishOutcome, type AnalyzeDeps } from './analyze-token.
 import { evaluateUserAlerts, type UserAlertDeps } from './alerts/evaluate-user-alerts.js';
 import { assignTiersJob } from './monitoring/assign.js';
 import { confirmRisk, refreshTier, type RefreshDeps } from './monitoring/refresh.js';
+import { createScheduleWatch } from './monitoring/schedule-watch.js';
 import { registerSchedulers } from './monitoring/schedule.js';
 import { scoreToken } from './monitoring/score-token.js';
 import { runEvery } from './every.js';
@@ -873,15 +874,38 @@ if (telegramClient && botDeps) {
   }
 }
 
-const scheduled = await registerSchedulers(
-  createQueues(redis),
-  {
+const scheduleQueues = createQueues(redis);
+const readScheduleSettings = async () => ({
+  pools: {
     1: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[1]),
     2: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[2]),
     3: await readNumberSetting(prisma, POOL_INTERVAL_KEYS[3]),
   },
-  await readNumberSetting(prisma, 'discovery.megafilter_interval_min'),
+  discoveryMin: await readNumberSetting(prisma, 'discovery.megafilter_interval_min'),
+});
+const initialSchedule = await readScheduleSettings();
+const scheduled = await registerSchedulers(
+  scheduleQueues,
+  initialSchedule.pools,
+  initialSchedule.discoveryMin,
 );
+
+// An operator changing a refresh interval takes effect within 30 seconds, no restart (FR-CFG-02).
+const scheduleWatch = createScheduleWatch(
+  {
+    readIntervals: readScheduleSettings,
+    register: (pools, discoveryMin) => registerSchedulers(scheduleQueues, pools, discoveryMin),
+    onError: (error) => {
+      log.warn({ err: error }, 'checking schedule settings failed');
+    },
+  },
+  initialSchedule,
+);
+const stopScheduleWatch = setInterval(() => {
+  void scheduleWatch.check().then((changed) => {
+    if (changed) log.info('schedules updated from settings');
+  });
+}, 30_000);
 
 log.info({ schedulers: scheduled.length }, 'schedules registered');
 log.info({ queues: queues.map((queue) => queue.name), dataMode: env.DATA_MODE }, 'worker started');
@@ -890,6 +914,7 @@ async function shutdown(signal: string) {
   log.info({ signal }, 'shutting down');
   stopHeartbeat();
   stopUsageFlush();
+  clearInterval(stopScheduleWatch);
   pollingAbort.abort();
   // Lets analyses already running finish.
   await Promise.all(
