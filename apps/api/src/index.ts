@@ -4,6 +4,9 @@ import { Redis } from 'ioredis';
 
 import { createAnalyzeQueue } from './analyze-queue.js';
 import { buildApp, loggerOptions } from './app.js';
+import { outboxTransport, resendTransport, type EmailTransport } from './auth/email.js';
+import { redisKeyValue } from './auth/kv.js';
+import { prismaAuthStore } from './auth/prisma-store.js';
 import { TIER_INTERVAL_KEYS, tierIntervals } from './tier-intervals.js';
 
 // Caddy and the compose health check expect this port.
@@ -17,10 +20,28 @@ const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, commandTimeout
 
 const analyze = createAnalyzeQueue(redis);
 
+// Without a Resend key, local runs write the code to a git-ignored file instead.
+function chooseMail(): EmailTransport {
+  if (env.RESEND_API_KEY !== undefined && env.EMAIL_FROM !== undefined) {
+    return resendTransport({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM });
+  }
+  if (isProduction) throw new Error('RESEND_API_KEY and EMAIL_FROM are required in production');
+  return outboxTransport('.local-outbox');
+}
+
 const app = await buildApp({
   logger: loggerOptions(env.LOG_LEVEL),
   isProduction,
   rateLimitRedis: redis,
+  auth: {
+    store: prismaAuthStore(prisma),
+    kv: redisKeyValue(redis),
+    mail: chooseMail(),
+    now: () => new Date(),
+    isProduction,
+    adminEmails: env.ADMIN_EMAILS,
+    appUrl: env.APP_URL,
+  },
   tokens: {
     readRedis: (key) => redis.get(key),
     markPending: (key) => redis.set(key, '1', 'EX', 60),

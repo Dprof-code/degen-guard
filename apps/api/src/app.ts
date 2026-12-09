@@ -13,8 +13,12 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod';
+import cookie from '@fastify/cookie';
 import type { Redis } from 'ioredis';
 
+import { requireSameOrigin } from './auth/origin.js';
+import { authenticate } from './auth/session.js';
+import { authRoutes, sessionDeps, type AuthDeps } from './routes/auth.js';
 import { registerErrorHandling } from './errors.js';
 import { systemRoutes, type SystemDeps } from './routes/system.js';
 import { tokenRoutes, type TokenDeps } from './routes/tokens.js';
@@ -24,6 +28,7 @@ export type AppOptions = {
   isProduction: boolean;
   system: SystemDeps;
   tokens?: TokenDeps;
+  auth?: AuthDeps & { appUrl: string };
   // Without Redis the limiter counts in memory (tests only).
   rateLimitRedis?: Redis;
   routes?: (app: FastifyInstance) => void;
@@ -77,6 +82,22 @@ export async function buildApp(options: AppOptions) {
   await app.register(systemRoutes(options.system), { prefix: '/api/v1' });
   if (options.tokens) {
     await app.register(tokenRoutes(options.tokens), { prefix: '/api/v1' });
+  }
+  if (options.auth) {
+    const auth = options.auth;
+    // Its own scope, so the Origin rule covers account routes and not the open token check.
+    await app.register(
+      async (scope) => {
+        await scope.register(cookie);
+        scope.decorateRequest('auth', null);
+        requireSameOrigin(scope, { appUrl: auth.appUrl, exempt: [] });
+        scope.addHook('preHandler', (request, reply) =>
+          authenticate(sessionDeps(auth), request, reply),
+        );
+        await scope.register(authRoutes(auth));
+      },
+      { prefix: '/api/v1' },
+    );
   }
   options.routes?.(app);
 
