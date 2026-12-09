@@ -144,7 +144,12 @@ export const AlertChannel = ['web', 'telegram'] as const;
 export type AlertChannel = (typeof AlertChannel)[number];
 
 // PRD §14 / TDD FR-WATCH-01 / FR-ALERT-07: per-user caps for the hackathon build.
-export const USER_LIMITS = { watchlists: 5, tokensPerWatchlist: 50, alerts: 100 } as const;
+export const USER_LIMITS = {
+  watchlists: 5,
+  tokensPerWatchlist: 50,
+  alerts: 100,
+  positions: 50,
+} as const;
 export const DEFAULT_WATCHLIST_NAME = 'My watchlist';
 
 // MONITORING §7
