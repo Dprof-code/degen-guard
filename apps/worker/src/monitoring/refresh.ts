@@ -14,7 +14,7 @@ import {
   type RefreshKind,
   type Tier,
 } from '@degenguard/shared';
-import type { CgPool, CgPoolDetail } from '@degenguard/validation';
+import { confirmJobSchema, type CgPool, type CgPoolDetail } from '@degenguard/validation';
 
 export type SourcesCache = {
   readSources: (mint: string) => Promise<Sources | null>;
@@ -29,7 +29,7 @@ export type RefreshDeps = SourcesCache & {
   /** The pool interval is a setting; the others come from `TIER_SCHEDULE`. */
   intervalS: (tier: Tier, kind: RefreshKind) => Promise<number | null>;
   /** Asks for a score from what was just fetched. */
-  enqueueScore: (mint: string, kind: RefreshKind) => Promise<unknown>;
+  enqueueScore: (mint: string, fresh: RefreshKind[], confirm?: boolean) => Promise<unknown>;
   /** Starts a full analysis for a token with nothing cached. */
   enqueueAnalyze: (mint: string) => Promise<unknown>;
   now: () => Date;
@@ -215,6 +215,35 @@ export async function refreshTier(
       }
     }
   }
-  for (const mint of refreshed) await deps.enqueueScore(mint, job.kind);
+  for (const mint of refreshed) await deps.enqueueScore(mint, [job.kind]);
   return { status: 'done', refreshed: refreshed.length, failed, needAnalysis };
+}
+
+export type ConfirmOutcome =
+  | { status: 'skipped'; reason: 'no_providers' | 'no_sources' }
+  | { status: 'done'; pools: boolean; info: boolean };
+
+/**
+ * The confirmation fetch of a risk rule candidate (MONITORING §7): the token's pools and its
+ * on-chain security are fetched again, then scored with `confirm` set so the rule can decide.
+ */
+export async function confirmRisk(deps: RefreshDeps, data: unknown): Promise<ConfirmOutcome> {
+  const { mint } = confirmJobSchema.parse(data);
+  const { providers } = deps;
+  if (!providers) return { status: 'skipped', reason: 'no_providers' };
+  const sources = await deps.readSources(mint);
+  if (!sources) {
+    await deps.enqueueAnalyze(mint);
+    return { status: 'skipped', reason: 'no_sources' };
+  }
+  const pools = (await refreshPools(deps, providers, [{ mint, sources }])).refreshed.length > 0;
+  const info = await refreshOne(providers, 'info', mint, sources);
+  if (info) await deps.writeSources(mint, sources);
+  const fresh: RefreshKind[] = [
+    ...(pools ? (['pools'] as const) : []),
+    ...(info ? (['info'] as const) : []),
+  ];
+  // Without fresh data the rule would be judged on what it already saw, so nothing is asked.
+  if (fresh.length > 0) await deps.enqueueScore(mint, fresh, true);
+  return { status: 'done', pools, info };
 }

@@ -359,7 +359,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 3.7 — [Worker] System risk rules + confirmation + fan-out (FR-ALERT-03, 04, 05)
 
-- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2  |  **Status:** ☑ Done
 - **Dependencies:** Task 3.6
 
 **What to do:** Model risk_events. Rule engine for R_* in MONITORING §7 with per-(token, rule) state `clear → candidate → active`, confirmation fetch (priority 1, +20 s), escalation, resolution after 2 clear evaluations. `fanout-risk-event` to watchers, holders and `SAFETY_RISK` subscribers.

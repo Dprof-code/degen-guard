@@ -7,6 +7,7 @@
     "dist"
   ],
   "dependencies": {
+    "@degenguard/alerts": "workspace:*",
     "@degenguard/database": "workspace:*",
     "@degenguard/market-data": "workspace:*",
     "@degenguard/risk-engine": "workspace:*",

@@ -356,6 +356,20 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 
 **Still open (from Task 3.6):** at full caps (10 / 30 / 30) the plan needs 103 % of the daily credit budget, about 478 calls a day over, so the acceptance line "budget output ≤ configured budget" holds only below full caps. At full load the governor slows tiers 2 and 3. A tier 2 cap near 24 would fit, or tier 2 candles could move from 30 to 60 min. Also open: tier 2 candles every 30 min are older than the 10 min candle freshness window.
 
+### 5.26 Decided during Task 3.7 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-105 | The alert event dedup key is `sha256(source | sourceId | tokenId | riskEventId | severity)` with `sourceId` = the user ID for risk events, because the unique constraint is global and two users must each get an event (MONITORING §9 lists no user in the key). |
+| D-106 | Rule state lives in `risk_rule_states` (one row per token and rule, with a small JSON memo and a clear counter). `risk_events` holds only events that became `active`, then `resolved`. A candidate that does not hold is dropped and leaves no event, so a blip is invisible to users. |
+| D-107 | Rule thresholds are in `packages/risk-engine/src/config/rules.ts` (`RULES_VERSION` 2026.12-v1), not in the scoring config file, so tuning them does not change the scoring version or its goldens. |
+| D-108 | Confirmation: `fetch` rules (R_LIQ_DROP_FAST, R_PRICE_CRASH, R_AUTHORITY_CHANGE) become candidates, a `confirm-risk` job runs 20 s later (priority 1) fetching the token's pools and RPC security, and the following evaluation, flagged `confirming`, decides. `consecutive` rules (R_LIQ_DROP_SLOW, R_LIQ_FLOOR) become active on the next evaluation that still fires. No confirmation fetch result means nothing is decided. |
+| D-109 | Rules that compare with an earlier reading keep it in their memo: R_NEW_CRITICAL_FLAG (critical flags seen), R_AUTHORITY_CHANGE (authorities and Token-2022 controls), R_LARGE_HOLDER_EXIT (previous top holders), R_SAFETY_DROP (Safety values of the last hour, only at confidence medium or higher). The first evaluation of a token only learns; a flag or authority already present when monitoring began is not "new". |
+| D-110 | R_LARGE_HOLDER_EXIT ignores holders with a label (pools, exchanges) and the primary pool address. R_PRICE_CRASH takes "volume in the last 15 minutes" from the 5-minute candles. R_LIQ_DROP_FAST compares with the newest reading at least 15 minutes old and no more than 30 minutes old, otherwise it cannot decide and keeps its state. |
+| D-111 | Recipients of a risk event: users with an active `SAFETY_RISK` alert on the token (its `minSeverity`, default `high`) and every user who watches the token without one (default `high`). Positions join in Task 4.4. A higher severity supersedes the user's earlier open event for the same risk event; a resolved risk event sets its open events to `RESOLVED`. Cooldown and the 24 h expiry belong to Task 3.8. |
+| D-112 | One drop can open events from more than one rule (for example R_LIQ_DROP_FAST and R_LIQ_DROP_SLOW), each with its own risk event and alert event. Merging them for the user is left to Task 3.8 and the alert feed. |
+| D-113 | `score-token` keeps the exit quote it takes in the cached sources, and then asks `evaluate-risk` to run (priority 1). `evaluate-risk` reads liquidity history from the database, because the cached copy is old. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -425,6 +439,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
 | 2026-12-09 | Task 3.5: added D-91 to D-96. |
 | 2026-12-09 | Task 3.6: added D-97 to D-104 and the budget question. |
+| 2026-12-09 | Task 3.7: added D-105 to D-113. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |

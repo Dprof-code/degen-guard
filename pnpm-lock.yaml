@@ -145,6 +145,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@degenguard/alerts':
+        specifier: workspace:*
+        version: link:../../packages/alerts
       '@degenguard/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -179,6 +182,12 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
+
+  packages/alerts:
+    dependencies:
+      '@degenguard/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/database:
     dependencies:

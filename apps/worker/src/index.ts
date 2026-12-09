@@ -1,7 +1,14 @@
 import {
   createPrismaClient,
+  fanOutRiskEvent,
   persistScores,
+  readLatestSnapshotRefs,
   readLatestThesis,
+  readRiskEvent,
+  readRuleStates,
+  readTokenForRisk,
+  resolveAlertEvents,
+  saveRuleStep,
   readNumberSetting,
   readTierTokens,
   readTokenWatchers,
@@ -23,11 +30,13 @@ import {
 import { inputsHash } from '@degenguard/risk-engine';
 import {
   ANALYZE_JOB,
+  CONFIRM_DELAY_MS,
   DEFAULT_POSITION_SIZE_USD,
   GOVERNOR_MODE_KEY,
   GovernorMode,
   MONITORING_JOBS,
   RefreshKind,
+  RISK_JOBS,
   TIER_SCHEDULE,
   type Tier,
 } from '@degenguard/shared';
@@ -39,13 +48,15 @@ import { pino } from 'pino';
 
 import { analyzeToken, publishOutcome, type AnalyzeDeps } from './analyze-token.js';
 import { assignTiersJob } from './monitoring/assign.js';
-import { refreshTier, type RefreshDeps } from './monitoring/refresh.js';
+import { confirmRisk, refreshTier, type RefreshDeps } from './monitoring/refresh.js';
 import { registerSchedulers } from './monitoring/schedule.js';
 import { scoreToken } from './monitoring/score-token.js';
 import { runEvery } from './every.js';
 import { startHeartbeat } from './heartbeat.js';
 import { createProviders } from './providers.js';
 import { createQueues } from './queues.js';
+import { evaluateRisk, type EvaluateDeps } from './risk/evaluate.js';
+import { fanoutJobId, fanoutRiskEvent, type FanoutDeps } from './risk/fanout.js';
 
 const env = loadEnv();
 const log = pino({ level: env.LOG_LEVEL });
@@ -134,6 +145,67 @@ const POOL_INTERVAL_KEYS = {
   3: 'tiers.t3_pool_refresh_s',
 } as const satisfies Record<Tier, string>;
 
+const riskQueues = createQueues(redis);
+const enqueueEvaluate = (mint: string, confirming: boolean) =>
+  riskQueues['risk-monitoring'].add(
+    RISK_JOBS.evaluateRisk,
+    { mint, confirming },
+    {
+      // A repeat inside the same few seconds joins the first.
+      jobId: `${RISK_JOBS.evaluateRisk}-${mint}-${confirming ? 'confirm' : 'plain'}-${String(Math.floor(Date.now() / 5_000))}`,
+      priority: 1,
+      attempts: 3,
+      backoff: { type: 'exponential', delay: 2000 },
+      removeOnComplete: true,
+      removeOnFail: 100,
+    },
+  );
+
+const evaluateDeps: EvaluateDeps = {
+  ...sourcesCache,
+  readHistory: (mint) => readLiquidityHistory(prisma, mint, new Date()),
+  readToken: (mint) => readTokenForRisk(prisma, mint),
+  readRuleStates: (tokenId) => readRuleStates(prisma, tokenId),
+  readSnapshotRefs: (tokenId) => readLatestSnapshotRefs(prisma, tokenId),
+  saveStep: (step) => saveRuleStep(prisma, step),
+  // MONITORING §7: the confirmation fetch runs about 20 s after the candidate appears.
+  enqueueConfirm: (mint) =>
+    riskQueues['market-data'].add(
+      RISK_JOBS.confirmRisk,
+      { mint },
+      {
+        jobId: `${RISK_JOBS.confirmRisk}-${mint}-${String(Math.floor(Date.now() / CONFIRM_DELAY_MS))}`,
+        delay: CONFIRM_DELAY_MS,
+        priority: 1,
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 2000, jitter: 0.3 },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      },
+    ),
+  enqueueFanout: (change) =>
+    riskQueues['alert-processing'].add(
+      RISK_JOBS.fanoutRiskEvent,
+      { riskEventId: change.riskEventId, kind: change.kind },
+      {
+        jobId: fanoutJobId(change),
+        priority: 1,
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 2000 },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      },
+    ),
+  now: () => new Date(),
+};
+
+const fanoutDeps: FanoutDeps = {
+  readEvent: (id) => readRiskEvent(prisma, id),
+  fanOut: (id, message, now) => fanOutRiskEvent(prisma, id, message, now),
+  resolve: (id) => resolveAlertEvents(prisma, id),
+  now: () => new Date(),
+};
+
 const refreshDeps: RefreshDeps = {
   ...sourcesCache,
   providers: analyzeDeps.providers,
@@ -147,13 +219,14 @@ const refreshDeps: RefreshDeps = {
       ? readNumberSetting(prisma, POOL_INTERVAL_KEYS[tier])
       : TIER_SCHEDULE[tier][kind],
   // One score per refresh and kind, and a repeat in the same window joins it.
-  enqueueScore: (mint, kind) =>
+  enqueueScore: (mint, fresh, confirm = false) =>
     tokenQueue.add(
       MONITORING_JOBS.scoreToken,
-      { mint, fresh: [kind] },
+      { mint, fresh, confirm },
       {
-        jobId: `${MONITORING_JOBS.scoreToken}-${mint}-${kind}-${String(Math.floor(Date.now() / 10_000))}`,
-        priority: 3,
+        jobId: `${MONITORING_JOBS.scoreToken}-${mint}-${fresh.join('+')}-${confirm ? 'confirm' : 'plain'}-${String(Math.floor(Date.now() / 10_000))}`,
+        // A confirmation fetch is the most urgent thing in the queue.
+        priority: confirm ? 1 : 3,
         attempts: 2,
         removeOnComplete: true,
         removeOnFail: 100,
@@ -174,6 +247,7 @@ const analysisWorker = new Worker(
           ...sourcesCache,
           exitQuotes: analyzeDeps.providers?.exitQuotes ?? null,
           enqueueAnalyze,
+          enqueueEvaluate,
           now: () => new Date(),
         },
         job.data,
@@ -203,6 +277,11 @@ analysisWorker.on('error', (error) => {
 const marketWorker = new Worker(
   'market-data',
   async (job) => {
+    if (job.name === RISK_JOBS.confirmRisk) {
+      const outcome = await confirmRisk(refreshDeps, job.data);
+      log.info({ jobId: job.id, ...outcome }, 'confirmation fetch finished');
+      return;
+    }
     const kind = RefreshKind.find((k) => MONITORING_JOBS.refresh[k] === job.name);
     if (!kind) throw new Error(`unknown job ${job.name}`);
     const { tier } = refreshJobSchema.parse(job.data);
@@ -229,7 +308,26 @@ const maintenanceWorker = new Worker(
   },
   { connection: redis, concurrency: 1 },
 );
-for (const worker of [marketWorker, maintenanceWorker]) {
+// MONITORING §6: four at a time each.
+const riskWorker = new Worker(
+  'risk-monitoring',
+  async (job) => {
+    if (job.name !== RISK_JOBS.evaluateRisk) throw new Error(`unknown job ${job.name}`);
+    const outcome = await evaluateRisk(evaluateDeps, job.data);
+    log.info({ jobId: job.id, ...outcome }, 'risk rules evaluated');
+  },
+  { connection: redis, concurrency: 4 },
+);
+const alertWorker = new Worker(
+  'alert-processing',
+  async (job) => {
+    if (job.name !== RISK_JOBS.fanoutRiskEvent) throw new Error(`unknown job ${job.name}`);
+    const result = await fanoutRiskEvent(fanoutDeps, job.data);
+    log.info({ jobId: job.id, ...result }, 'risk event fanned out');
+  },
+  { connection: redis, concurrency: 4 },
+);
+for (const worker of [marketWorker, maintenanceWorker, riskWorker, alertWorker]) {
   worker.on('failed', (job, error) => {
     log.error({ jobId: job?.id, name: job?.name, err: error }, 'job failed');
   });
@@ -252,7 +350,11 @@ async function shutdown(signal: string) {
   stopHeartbeat();
   stopUsageFlush();
   // Lets analyses already running finish.
-  await Promise.all([analysisWorker.close(), marketWorker.close(), maintenanceWorker.close()]);
+  await Promise.all(
+    [analysisWorker, marketWorker, maintenanceWorker, riskWorker, alertWorker].map((w) =>
+      w.close(),
+    ),
+  );
   // A last copy, without letting a dead dependency block the shutdown.
   await Promise.race([
     flushUsage().catch(onFlushError),

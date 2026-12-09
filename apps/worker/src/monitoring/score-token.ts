@@ -18,6 +18,8 @@ export type ScoreTokenDeps = Pick<AnalyzeDeps, 'readHistory' | 'readThesis' | 'p
     exitQuotes: ExitQuotes | null;
     /** Starts a full analysis when nothing is cached for the token. */
     enqueueAnalyze: (mint: string) => Promise<unknown>;
+    /** Asks for the system risk rules to run on what was just scored. */
+    enqueueEvaluate: (mint: string, confirming: boolean) => Promise<unknown>;
     now: () => Date;
   };
 
@@ -34,7 +36,7 @@ export type ScoreOutcome = 'scored' | 'needs_analysis' | 'unsupported';
 
 /** Scores a monitored token again from its cached responses (MONITORING §5). */
 export async function scoreToken(deps: ScoreTokenDeps, data: unknown): Promise<ScoreOutcome> {
-  const { mint, fresh } = scoreJobSchema.parse(data);
+  const { mint, fresh, confirm } = scoreJobSchema.parse(data);
   const sources = await deps.readSources(mint);
   if (!sources) {
     await deps.enqueueAnalyze(mint);
@@ -68,6 +70,8 @@ export async function scoreToken(deps: ScoreTokenDeps, data: unknown): Promise<S
     if (quote.estimate) {
       sources.exit = { sizeUsd: sources.exit.sizeUsd, ...quote };
       pieces.add('exit');
+      // Keep the quote so the next score does not ask again within a minute.
+      await deps.writeSources(mint, sources);
     }
   }
 
@@ -81,5 +85,6 @@ export async function scoreToken(deps: ScoreTokenDeps, data: unknown): Promise<S
     positionSizeUsd: sources.exit.sizeUsd,
     only: pieces,
   });
+  await deps.enqueueEvaluate(mint, confirm);
   return 'scored';
 }

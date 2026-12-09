@@ -2,7 +2,13 @@ import type { Sources } from '@degenguard/market-data';
 import type { GovernorMode, RefreshKind, Tier } from '@degenguard/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { governorAllows, poolsToRefresh, refreshTier, type RefreshDeps } from './refresh.js';
+import {
+  confirmRisk,
+  governorAllows,
+  poolsToRefresh,
+  refreshTier,
+  type RefreshDeps,
+} from './refresh.js';
 import { answer, detailOf, down, mintOf, NOW, providersWith, sourcesFor } from './test-support.js';
 
 const A = mintOf('A');
@@ -25,7 +31,7 @@ function setup(options: {
     writeSources: (mint, sources) => Promise.resolve(cache.set(mint, sources)),
     governorMode: () => Promise.resolve(options.mode ?? 'normal'),
     intervalS: () => Promise.resolve(null),
-    enqueueScore: (mint, kind) => Promise.resolve(scored.push([mint, kind])),
+    enqueueScore: (mint, fresh) => Promise.resolve(scored.push([mint, fresh[0] ?? 'pools'])),
     enqueueAnalyze: (mint) => Promise.resolve(analyzed.push(mint)),
     now: () => NOW,
   };
@@ -221,5 +227,61 @@ describe('refreshTier: when it does not run', () => {
     });
     expect(await refreshTier(deps, tier(3))).toEqual({ status: 'skipped', reason: 'governor' });
     expect(poolsMulti).not.toHaveBeenCalled();
+  });
+});
+
+describe('confirmRisk', () => {
+  it('fetches the pools and security again, then scores with the confirm flag', async () => {
+    const poolsMulti = vi.fn((addresses: string[]) =>
+      answer({ data: addresses.map((address) => detailOf(A, address, '5000')) }),
+    );
+    const tokenResponse = vi.fn(() => answer({ data: { attributes: {} } }));
+    const tokenInfo = vi.fn(() => answer({ data: { attributes: {} } }));
+    const asked: { mint: string; fresh: RefreshKind[]; confirm: boolean | undefined }[] = [];
+    const { deps, cache } = setup({
+      tokens: { [A]: sourcesFor(A, ['a1']) },
+      coinGecko: { poolsMulti, token: tokenResponse, tokenInfo },
+    });
+    deps.enqueueScore = (mint, fresh, confirm) =>
+      Promise.resolve(asked.push({ mint, fresh, confirm }));
+
+    const outcome = await confirmRisk(deps, { mint: A });
+
+    expect(outcome).toEqual({ status: 'done', pools: true, info: true });
+    expect(poolsMulti).toHaveBeenCalledWith(['a1']);
+    expect(cache.get(A)?.pools.at).toEqual(NOW);
+    expect(asked).toEqual([{ mint: A, fresh: ['pools', 'info'], confirm: true }]);
+  });
+
+  it('asks for nothing when the provider is down, so the rule is not judged on old data', async () => {
+    const asked: string[] = [];
+    const { deps } = setup({
+      tokens: { [A]: sourcesFor(A, ['a1']) },
+      coinGecko: { poolsMulti: down, token: down, tokenInfo: down },
+    });
+    deps.enqueueScore = (mint) => Promise.resolve(asked.push(mint));
+    expect(await confirmRisk(deps, { mint: A })).toEqual({
+      status: 'done',
+      pools: false,
+      info: false,
+    });
+    expect(asked).toEqual([]);
+  });
+
+  it('starts a full analysis for a token with nothing cached', async () => {
+    const { deps, analyzed } = setup({ tokens: {}, coinGecko: {} });
+    expect(await confirmRisk(deps, { mint: B })).toEqual({
+      status: 'skipped',
+      reason: 'no_sources',
+    });
+    expect(analyzed).toEqual([B]);
+  });
+
+  it('does nothing without live providers', async () => {
+    const { deps } = setup({ providers: false, tokens: { [A]: sourcesFor(A, ['a1']) } });
+    expect(await confirmRisk(deps, { mint: A })).toEqual({
+      status: 'skipped',
+      reason: 'no_providers',
+    });
   });
 });

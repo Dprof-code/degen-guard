@@ -11,6 +11,7 @@ function setup(options: { sources?: Sources | null; exitQuotes?: ExitQuotes | nu
   const calls: { only: ReadonlySet<PersistPiece> | undefined; scored: Scored }[] = [];
   const written: Sources[] = [];
   const analyzed: string[] = [];
+  const evaluated: [string, boolean][] = [];
   const deps: ScoreTokenDeps = {
     readSources: () =>
       Promise.resolve(options.sources === undefined ? sourcesFor(A, ['a1']) : options.sources),
@@ -20,9 +21,10 @@ function setup(options: { sources?: Sources | null; exitQuotes?: ExitQuotes | nu
     persist: (_set, _sources, scored) => Promise.resolve(calls.push({ only: scored.only, scored })),
     exitQuotes: options.exitQuotes ?? null,
     enqueueAnalyze: (mint) => Promise.resolve(analyzed.push(mint)),
+    enqueueEvaluate: (mint, confirming) => Promise.resolve(evaluated.push([mint, confirming])),
     now: () => NOW,
   };
-  return { deps, calls, written, analyzed };
+  return { deps, calls, written, analyzed, evaluated };
 }
 
 describe('scoreToken', () => {
@@ -42,6 +44,22 @@ describe('scoreToken', () => {
       'exitability',
       'safety',
     ]);
+  });
+
+  it('asks for the risk rules to run after scoring, and says when it was a confirmation', async () => {
+    const { deps, evaluated } = setup();
+    await scoreToken(deps, { mint: A, fresh: ['pools'] });
+    await scoreToken(deps, { mint: A, fresh: ['pools'], confirm: true });
+    expect(evaluated).toEqual([
+      [A, false],
+      [A, true],
+    ]);
+  });
+
+  it('does not evaluate a token it could not score', async () => {
+    const { deps, evaluated } = setup({ sources: null });
+    await scoreToken(deps, { mint: A, fresh: ['pools'] });
+    expect(evaluated).toEqual([]);
   });
 
   it('writes nothing for trades, which only feed the scores', async () => {
