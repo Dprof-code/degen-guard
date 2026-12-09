@@ -259,6 +259,13 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-63 | `maxSizeForLossPct3` from Jupiter is the largest size bucket with at most 3 % loss (binary search, 4 quotes at most): `25000` means "at least", `0` means even $100 loses more. For `amm_estimate` it is `Rq·p/(1−p)` with `p = (3 % − fee)`. |
 | D-64 | `GET /tokens/{mint}/exitability` runs the same analysis job as `POST /tokens/analyze` for that size. `exit` carries a `note` for estimates. |
 
+### 5.15 Decided during Task 2.5 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-65 | A score sentence is its override reason, else the best factor (65 or more) and the worst (below 45) from fixed phrases. The overall `summary` is the gravest critical or high warning, else the Safety sentence, then the Entry label. |
+| D-66 | `inputsHash` covers the observation set (without `ingestedAt`) and the position size. `token_scores` also keeps `method` and `snapshot_refs_json`. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -326,6 +333,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 2.5: added D-65 and D-66. |
 | 2026-12-09 | Task 2.4: added D-60 to D-64; O-6 answered. |
 | 2026-12-09 | Task 2.3: O-5 answered; added D-55 to D-59 and O-6. |
 | 2026-12-09 | Task 2.2: added D-53, D-54 and O-5. |
