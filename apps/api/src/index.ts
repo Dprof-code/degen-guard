@@ -19,7 +19,9 @@ import { buildApp, loggerOptions } from './app.js';
 import { outboxTransport, resendTransport, type EmailTransport } from './auth/email.js';
 import { redisKeyValue } from './auth/kv.js';
 import { prismaAuthStore } from './auth/prisma-store.js';
-import { createLiveSolanaRpc } from '@degenguard/market-data';
+import { createLiveSolanaRpc, createRedisUsageStore, utcDay } from '@degenguard/market-data';
+import { prismaAdminStore } from './admin/prisma-store.js';
+import { bullDeadLetters, openQueues } from './admin/queues.js';
 import { prismaWalletStore } from './wallet/prisma-store.js';
 import { prismaInsightStore } from './ai/prisma-store.js';
 import { prismaPositionStore } from './positions/prisma-store.js';
@@ -69,6 +71,15 @@ const app = await buildApp({
       guestRequestsPerHour: AI.guestRequestsPerHour,
       dailyTokenBudget: await readNumberSetting(prisma, 'ai.daily_token_budget'),
     }),
+  },
+  admin: {
+    store: prismaAdminStore(prisma),
+    deadLetters: bullDeadLetters(openQueues(redis)),
+    dataMode: env.DATA_MODE,
+    readRedis: (key) => redis.get(key),
+    creditsToday: async (now) =>
+      (await createRedisUsageStore(redis).read(utcDay(now.getTime()))).credits,
+    now: () => new Date(),
   },
   holdings: {
     store: prismaWalletStore(prisma),
