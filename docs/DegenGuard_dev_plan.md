@@ -521,7 +521,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 5.5 — [Frontend] Onboarding + beginner UX pass
 
-- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☑ Done (code and desk review; newcomer test pending, see docs/USABILITY_NOTES.md)
 - **Dependencies:** Task 4.1, Task 2.9
 
 **What to do:** `/onboarding` (link Telegram → choose default exit size → watch first token). Glossary tooltips on every jargon term; plain summaries reviewed against SCORING §8; empty/loading/error/stale states everywhere; mobile layout check for home, token, alerts. Usability check: ask someone new to crypto to complete Journeys B and E unaided; log friction and fix top 3.

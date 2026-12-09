@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { verifyTelegram } from '@/lib/auth-api';
 
-type Props = { link?: boolean; onDone: () => void };
+type Props = { link?: boolean; onDone: (result?: { isNewUser: boolean }) => void };
 
 declare global {
   interface Window {

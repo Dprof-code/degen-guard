@@ -43,6 +43,21 @@ export const GLOSSARY = {
     meaning:
       'GeckoTerminal’s own rating of a token’s listing. Shown for reference; it is not part of our scores.',
   },
+  entry: {
+    term: 'Entry',
+    meaning:
+      'Whether conditions look favourable right now, from price movement, volume and trading activity. It is an indicator, not a prediction, and it never hides a serious risk.',
+  },
+  safety: {
+    term: 'Safety',
+    meaning:
+      'How many warning signs the token has, such as who can create more tokens or freeze yours. A high score means fewer signs found, not that nothing can go wrong.',
+  },
+  exitability: {
+    term: 'Exitability',
+    meaning:
+      'Whether you could sell an amount like yours and get close to the quoted price, given how much money is in the pool.',
+  },
   confidence: {
     term: 'Confidence',
     meaning:

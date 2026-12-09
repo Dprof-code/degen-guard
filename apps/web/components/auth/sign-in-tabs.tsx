@@ -16,9 +16,10 @@ export function SignInTabs({ next }: { next: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  function done() {
+  function done(result?: { isNewUser: boolean }) {
     void queryClient.invalidateQueries({ queryKey: ME_KEY });
-    router.replace(next);
+    // A first sign-in goes through setup, unless they were sent here for a particular page.
+    router.replace(result?.isNewUser === true && next === '/' ? '/onboarding' : next);
     router.refresh();
   }
 
