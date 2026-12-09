@@ -31,6 +31,7 @@ describe('observation set from recorded responses', () => {
       expect(Number(input.value)).toBeGreaterThan(0);
     }
     expect(set.buyVolumeUsd.h1.status).toBe('observed');
+    expect(set.buyVolumeUsd.h24.status).toBe('observed');
     expect(set.candles5m.value?.length).toBeGreaterThan(0);
     expect(set.trades.value?.[0]?.kind).toMatch(/^(buy|sell)$/);
   });

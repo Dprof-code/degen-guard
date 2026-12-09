@@ -45,7 +45,7 @@ type Observed<T> = {
 | `priceUsd` | Token price (primary pool) | CG pool / token | 2 min |
 | `priceChange.{m15,h1,h6,h24}` | % change, primary pool | CG pool `price_change_percentage` | 2 min |
 | `volumeUsd.{h1,h6,h24}` | Volume, summed over top ≤5 pools | CG pool `volume_usd` | 2 min |
-| `buyVolumeUsd.h1`, `sellVolumeUsd.{h1,h24}` | Directional volume, primary pool | CG pool `buy_volume_usd`, `sell_volume_usd`; request `include_volume_breakdown=true` | 2 min |
+| `buyVolumeUsd.{h1,h24}`, `sellVolumeUsd.{h1,h24}` | Directional volume, primary pool | CG pool `buy_volume_usd`, `sell_volume_usd`; request `include_volume_breakdown=true` | 2 min |
 | `txns.{h1,h6,h24}.{buys,sells,buyers,sellers}` | Counts, primary pool | CG pool `transactions` | 2 min |
 | `liquidityUsd` | Sum of `reserve_in_usd` over top ≤5 pools | CG pools | 2 min |
 | `primaryPoolQuoteLiquidityUsd` | Quote-side liquidity of primary pool | CG pool `include_composition`; fallback `reserve/2` (estimated) | 2 min |

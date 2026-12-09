@@ -210,7 +210,10 @@ export function buildObservationSet(
       h24: live(toNumber(market.price_change_percentage?.h24)),
     },
     volumeUsd: { h1: volume('h1'), h6: volume('h6'), h24: volume('h24') },
-    buyVolumeUsd: { h1: live(amount(detail?.buy_volume_usd?.h1)) },
+    buyVolumeUsd: {
+      h1: live(amount(detail?.buy_volume_usd?.h1)),
+      h24: live(amount(detail?.buy_volume_usd?.h24)),
+    },
     sellVolumeUsd: {
       h1: live(amount(detail?.sell_volume_usd?.h1)),
       h24: live(amount(detail?.sell_volume_usd?.h24)),

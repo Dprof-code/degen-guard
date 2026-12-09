@@ -79,7 +79,7 @@ export type TokenObservationSet = {
   priceUsd: Observed<string>;
   priceChange: Record<'m15' | 'h1' | 'h6' | 'h24', Observed<number>>;
   volumeUsd: Record<'h1' | 'h6' | 'h24', Observed<string>>;
-  buyVolumeUsd: { h1: Observed<string> };
+  buyVolumeUsd: Record<'h1' | 'h24', Observed<string>>;
   sellVolumeUsd: Record<'h1' | 'h24', Observed<string>>;
   txns: Record<'h1' | 'h6' | 'h24', Observed<TxnCounts>>;
   liquidityUsd: Observed<string>;
