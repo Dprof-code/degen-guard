@@ -190,6 +190,7 @@ model User {
   auditEvents      AuditEvent[]
   watchlists       Watchlist[]
   alerts           Alert[]
+  positions        Position[]
   alertEvents      AlertEvent[]
   notifications    Notification[]
   notificationLogs NotificationLog[]
@@ -292,7 +293,7 @@ model Alert {
   id                     String      @id @default(uuid(7)) @db.Uuid
   userId                 String      @map("user_id") @db.Uuid
   tokenId                String      @map("token_id") @db.Uuid
-  /// Linked to positions when that table exists (Task 4.4).
+  /// The position a target or stop alert was made from; null for other alerts.
   positionId             String?     @map("position_id") @db.Uuid
   type                   AlertType
   params                 Json
@@ -313,6 +314,7 @@ model Alert {
 
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   token       Token        @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  position    Position?    @relation(fields: [positionId], references: [id], onDelete: SetNull)
   alertEvents AlertEvent[]
 
   @@index([userId, status])
@@ -343,6 +345,7 @@ model Token {
   alerts             Alert[]
   monitoring         TokenMonitoring?
   discoveryCandidate DiscoveryCandidate?
+  positions          Position[]
   riskRuleStates     RiskRuleState[]
   riskEvents         RiskEvent[]
   alertEvents        AlertEvent[]
@@ -847,4 +850,47 @@ model DiscoveryCandidate {
   @@index([state, stateChangedAt])
   @@index([analysisStartedAt])
   @@map("discovery_candidates")
+}
+
+enum PositionSource {
+  manual
+  wallet
+
+  @@map("position_source")
+}
+
+enum PositionStatus {
+  OPEN
+  CLOSED
+
+  @@map("position_status")
+}
+
+/// What a user holds in a token, entered by hand or imported from a verified wallet (PRD §8.2).
+/// DegenGuard never holds it and never trades it.
+model Position {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  tokenId       String         @map("token_id") @db.Uuid
+  source        PositionSource @default(manual)
+  walletPubkey  String?        @map("wallet_pubkey")
+  quantity      Decimal        @db.Decimal(38, 18)
+  /// What the user paid per token. Null when unknown: PnL is then not shown, never guessed.
+  entryPriceUsd Decimal?       @map("entry_price_usd") @db.Decimal(38, 18)
+  openedAt      DateTime?      @map("opened_at") @db.Timestamptz(3)
+  note          String?
+  status        PositionStatus @default(OPEN)
+  /// The USD size exit quotes are made for: quantity times the price when it was last set.
+  exitSizeUsd   Decimal?       @map("exit_size_usd") @db.Decimal(20, 2)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  closedAt      DateTime?      @map("closed_at") @db.Timestamptz(3)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token  Token   @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  alerts Alert[]
+
+  @@index([userId, status])
+  @@index([tokenId, status])
+  @@map("positions")
 }
