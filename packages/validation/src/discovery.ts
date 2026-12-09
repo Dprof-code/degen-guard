@@ -10,7 +10,7 @@ export const FeedSort = ['entry', 'safety', 'liquidity', 'volume_growth', 'recen
 export type FeedSort = (typeof FeedSort)[number];
 
 const bool = z.enum(['true', 'false']).transform((value) => value === 'true');
-const num = z.coerce.number().finite();
+const num = z.coerce.number();
 
 export const feedQuerySchema = z.object({
   tab: z.enum(FeedTab).default('all'),
