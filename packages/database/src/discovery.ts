@@ -153,6 +153,8 @@ export type LifecycleRow = {
   poolCreatedAt: Date | null;
   /** Set when newer figures than the sweep's exist (analyzed and published tokens are refreshed). */
   fromSnapshot: boolean;
+  /** When these figures were observed: the snapshot's time, or the last sweep that saw it. */
+  observedAt: Date;
 };
 
 const h24 = (volumeJson: Prisma.JsonValue | null): string | null => {
@@ -197,6 +199,7 @@ export async function readLifecycleRows(prisma: PrismaClient): Promise<Lifecycle
       volume24hUsd: useSnapshot ? h24(latest.volumeJson) : (row.volume24hUsd?.toString() ?? null),
       poolCreatedAt: row.poolCreatedAt,
       fromSnapshot: useSnapshot,
+      observedAt: useSnapshot ? latest.observedAt : row.lastSeenAt,
     };
   });
 }
