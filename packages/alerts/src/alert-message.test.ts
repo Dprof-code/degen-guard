@@ -31,8 +31,16 @@ describe('alertMessage', () => {
 
   it("puts the user's numbers in the message", () => {
     const m = alertMessage('PRICE_ABOVE', { evidence }, 'XYZ', false);
-    expect(m.title).toBe('$XYZ reached $0.0400');
-    expect(m.plainSummary).toBe('The price is $0.0421, at or above the $0.0400 you set.');
+    expect(m.title).toBe('$XYZ reached $0.04');
+    expect(m.plainSummary).toBe('The price is $0.0421, at or above the $0.04 you set.');
+  });
+
+  it('writes tiny prices without an exponent', () => {
+    const tiny = { evidence: { value: 0.0000000123, threshold: 0.00000001 } };
+    const m = alertMessage('PRICE_ABOVE', tiny, 'XYZ', false);
+    expect(m.title).toBe('$XYZ reached $0.00000001');
+    expect(m.plainSummary).toContain('$0.0000000123');
+    expect(m.plainSummary).not.toContain('e-');
   });
 
   it('marks simulated events', () => {

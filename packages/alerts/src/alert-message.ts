@@ -9,8 +9,11 @@ const num = (value: unknown) =>
 const price = (value: unknown) => {
   const n = num(value);
   if (n === null) return null;
-  // Small prices need their significant digits.
-  return `$${n >= 1 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : n.toPrecision(3)}`;
+  if (n >= 1) return `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+  if (n <= 0) return '$0';
+  // Small prices need their significant digits, written out without an exponent.
+  const digits = Math.min(18, Math.max(2, 2 - Math.floor(Math.log10(n))));
+  return `$${n.toFixed(digits).replace(/0+$/, '')}`;
 };
 const usd = (value: unknown) => {
   const n = num(value);
