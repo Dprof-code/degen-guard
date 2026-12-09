@@ -305,6 +305,14 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-79 | With no `RESEND_API_KEY`, local runs write the code to `.local-outbox/last-email.txt` (git-ignored, never the logs). Production refuses to start without Resend. |
 | D-80 | A session's expiry is pushed forward at most once an hour while it is in use. Logout revokes the row and clears the cookie. |
 
+### 5.21 Decided during Task 3.2 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-81 | The SIWS domain and URI come from `APP_URL` (host and origin), so a message written for another site is refused. A message must match the exact layout the server writes; any extra, reordered or changed line is `ERR_SIGNATURE_INVALID`. |
+| D-82 | A nonce is taken once: it is deleted as soon as it is read, even if the signature then fails. It is bound to the public key it was issued for. A missing nonce or one past its expiry is `ERR_NONCE_EXPIRED`. One IP may ask for 30 nonces an hour. |
+| D-83 | Ed25519 verification uses Node's built-in `crypto` (no extra dependency), with the raw key wrapped as SPKI. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -372,6 +380,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 3.2: added D-81 to D-83. |
 | 2026-12-09 | Task 3.1: added D-77 to D-80. |
 | 2026-12-09 | Task 2.9: added D-74 to D-76. |
 | 2026-12-09 | Task 2.8: added D-72 and D-73. |
