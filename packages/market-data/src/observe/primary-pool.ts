@@ -4,8 +4,9 @@ import type { CgPool } from '@degenguard/validation';
 import { toDecimal } from './observed.js';
 
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+export const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const QUOTE_SYMBOLS: Record<string, string> = {
-  So11111111111111111111111111111111111111112: 'SOL',
+  [SOL_MINT]: 'SOL',
   [USDC_MINT]: 'USDC',
   Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 'USDT',
 };
