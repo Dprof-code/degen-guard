@@ -417,6 +417,20 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-144 | Messages have no "why it matters" or source line yet; they carry the title, plain summary, suggested action, observed and detected times, and an analysis link. |
 | D-145 | Known gap: if queueing a delivery fails after the event is committed, that message is lost; there is no reconciliation sweep. Delivery is only queued when a bot token is configured. |
 
+### 5.30 Decided during Task 4.3 **[PROVISIONAL]**
+
+| ID | Decision |
+| --- | --- |
+| D-146 | Scenario steps (`multiply`, `set`) may use only these keys: `liquidityUsd` (pool `reserve_in_usd`), `priceUsd`, `priceChangeH1`, `priceChangeH24`, `volumeH1`, `sellShareH1` (h1 buys/sells, buyers/sellers and buy/sell volume moved to that sell share), `sellerSurge` (multiplies h1 sellers). Any other key is an error. MONITORING §14 names `sellShareH1`, `sellerSurge`, `priceChangeH1` and `liquidityUsd` but not where they live in the data; these are the fields they map to. Steps change pool data only: candles, trades, holders and quotes stay as recorded. |
+| D-147 | A step is cumulative: multiplies stack, and a `set` starts that key over. `at` is time from the start of the run (`HH:MM:SS`), steps must be in time order, and `speed` is 1 to 100. |
+| D-148 | Every replayed token gets the `SIM-` prefix (`SIM-<recorded mint>`), and so do its pools. That includes a recording played with no steps, so a replay can never clash with a real token or pool row. A token is simulated exactly when its mint starts with `SIM-` (`isSimulatedMint`); every row made for it has `is_simulated = true` and source `replay`. Whether the UI says "Simulation" or "Recorded data" depends only on whether the run has steps (`ReplayRun.simulated`). |
+| D-149 | A replay moves the whole recording in time so its opening lands on the moment the run starts (ISO times in the data, and candle times, are shifted). Each request gets the latest response recorded by the replay clock; before that, the first. After the recording ends the last data is held. The replay clock starts at real time and runs `speed` times faster. |
+| D-150 | In `DATA_MODE=replay` the worker's refresh, scoring, risk and alert code uses the replay clock of the newest run as "now". Usage budget, tier assignment, Telegram and bot code keep real time. |
+| D-151 | The CoinGecko and Solana clients accept a `SIM-` address only when built with `simulated: true`, which only replay does. Live clients still refuse it. |
+| D-152 | A pools/multi request is answered by any recorded batch that covered at least those pools, in any order, cut down to the pools asked for. |
+| D-153 | A run is started by a `start-replay` job on the `maintenance` queue (`{ scenario }` or `{ mint }`, optional `speed`) and stopped by `stop-replay`. It analyzes the token and puts it in tier 1 with reason `replay`. `assign-tiers` leaves tokens that are simulated alone. |
+| D-154 | Known gaps for Task 4.4: a run lives in worker memory, so a worker restart ends it (the token stays in its tier until stopped); there is no `replay_runs` table, admin endpoint or console yet; no scenario files exist yet; the fixtures folder is found relative to the worker source, so a deployed worker needs it beside the code. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -490,6 +504,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 3.8: added D-114 to D-124. |
 | 2026-12-09 | Task 4.1: added D-125 to D-137. |
 | 2026-12-09 | Task 4.2: added D-138 to D-145. |
+| 2026-12-09 | Task 4.3: added D-146 to D-154. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |
