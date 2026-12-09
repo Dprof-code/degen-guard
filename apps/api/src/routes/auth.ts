@@ -8,10 +8,11 @@ import {
 } from '@degenguard/validation';
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
 
+import { completeSignIn } from '../auth/identity.js';
 import { hashCode, newCode, sameHash } from '../auth/crypto.js';
 import type { EmailTransport } from '../auth/email.js';
 import type { KeyValue } from '../auth/kv.js';
-import { requireUser, SESSION_COOKIE, startSession, type SessionDeps } from '../auth/session.js';
+import { requireUser, SESSION_COOKIE, type SessionDeps } from '../auth/session.js';
 import type { AuthStore } from '../auth/store.js';
 import { AppError } from '../errors.js';
 
@@ -96,7 +97,7 @@ export const authRoutes =
       { schema: { body: emailVerifySchema, response: { 200: signInResponseSchema } } },
       async (request, reply) => {
         const { email, code, link } = request.body;
-        const current = link ? requireUser(request) : null;
+        if (link) requireUser(request);
 
         if ((await deps.kv.get(`locked:${email}`)) !== null) {
           throw new AppError('ERR_RATE_LIMITED', 'Too many wrong codes. Ask for a new code.');
@@ -116,32 +117,12 @@ export const authRoutes =
         await deps.kv.del(`code:${email}`);
         await deps.kv.del(`attempts:${email}`);
 
-        const existing = await deps.store.findIdentity('email', email);
-        const wantsAdmin = deps.adminEmails.includes(email);
-
-        if (current) {
-          if (existing && existing.userId !== current.user.id) {
-            throw new AppError('ERR_IDENTITY_IN_USE', 'That email belongs to another account.');
-          }
-          if (!existing) await deps.store.addIdentity(current.user.id, 'email', email);
-          if (wantsAdmin) await deps.store.setRole(current.user.id, 'admin');
-          return signInResponse(deps, current.user.id, false);
-        }
-
-        let userId = existing?.userId;
-        const isNewUser = userId === undefined;
-        if (userId === undefined) {
-          userId = (
-            await deps.store.createUser({
-              provider: 'email',
-              subject: email,
-              role: wantsAdmin ? 'admin' : 'user',
-            })
-          ).id;
-        } else if (wantsAdmin) {
-          await deps.store.setRole(userId, 'admin');
-        }
-        await startSession(session, request, reply, userId);
+        const { userId, isNewUser } = await completeSignIn(session, request, reply, {
+          provider: 'email',
+          subject: email,
+          link,
+          admin: deps.adminEmails.includes(email),
+        });
         return signInResponse(deps, userId, isNewUser);
       },
     );
