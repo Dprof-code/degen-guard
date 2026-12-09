@@ -404,6 +404,19 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-136 | `packages/database/src/bot.ts` repeats the watch rules of the web route (default list, 50 tokens a list, one default risk alert, 100 alerts). Merge the two the next time watchlist logic changes. |
 | D-137 | The link step of `/onboarding` waits for the onboarding page itself (Task 5.x). Settings has the Telegram panel now. |
 
+### 5.29 Decided during Task 4.2 **[PROVISIONAL]**
+
+| ID | Decision |
+| --- | --- |
+| D-138 | The minimum severity for Telegram is the alert's own `minSeverityForTelegram`, else the user's `telegramMinSeverity` setting, else high. |
+| D-139 | Only events still OPEN are sent. An event acknowledged, superseded or resolved before its job runs is logged SKIPPED with the reason. |
+| D-140 | The throttle is a fixed window in Redis: 10 messages per user per 600 s, counted once per alert (retries are not counted again). Held-back non-critical alerts add to a digest counter; the first one queues a single `send-telegram-digest` job that runs just after the window ends. Critical alerts bypass the throttle and are not counted in the digest. |
+| D-141 | Resolution messages are not throttled. They go out only for events that were SENT at high or critical severity. |
+| D-142 | Retry waits follow 5 s, 30 s, 2 min, 10 min (5 attempts). A 429 waits for Telegram's `retry_after` instead. 403 marks the connection BLOCKED and stops. 400 stops without retry. The wait is passed to BullMQ through a custom backoff strategy. |
+| D-143 | `notification_logs` gains `kind` (ALERT, RESOLVED, DIGEST) and `user_id`, beyond the PRD table, so digests and skipped sends can be logged. Every attempt writes a row. |
+| D-144 | Messages have no "why it matters" or source line yet; they carry the title, plain summary, suggested action, observed and detected times, and an analysis link. |
+| D-145 | Known gap: if queueing a delivery fails after the event is committed, that message is lost; there is no reconciliation sweep. Delivery is only queued when a bot token is configured. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -476,6 +489,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 3.7: added D-105 to D-113. |
 | 2026-12-09 | Task 3.8: added D-114 to D-124. |
 | 2026-12-09 | Task 4.1: added D-125 to D-137. |
+| 2026-12-09 | Task 4.2: added D-138 to D-145. |
 | 2026-12-09 | Task 3.4: added D-87 to D-90. |
 | 2026-12-09 | Task 3.3: added D-84 to D-86. |
 | 2026-12-09 | Task 3.2: added D-81 to D-83. |
