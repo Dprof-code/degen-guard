@@ -223,7 +223,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.4 — [Intel] Exitability + quote cache + max size (FR-INTEL-05, 06)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 2.3
 
 **What to do:** X1–X3 (SCORING §4.3), method hierarchy and multipliers, Redis quote cache 60 s per (token, size bucket), `maxSizeForLossPct(3)` (≤ 4 cached quotes or closed form). OV-2/OV-3. `GET /api/v1/tokens/{mint}/exitability?sizeUsd=`.
