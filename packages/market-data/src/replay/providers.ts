@@ -125,12 +125,20 @@ function relabel(body: unknown, label: string) {
   if (attributes && 'symbol' in attributes) attributes['symbol'] = label;
 }
 
+/** Drops the pools nobody asked for from a recorded pools/multi answer. */
+function keepPools(body: unknown, only: Set<string>) {
+  const answer = body as { data?: { attributes?: { address?: string } }[] } | null;
+  if (!answer || !Array.isArray(answer.data)) return;
+  answer.data = answer.data.filter((pool) => only.has(String(pool.attributes?.address)));
+}
+
 /** What a request sees: the recorded response for this moment, changed by the steps. */
-function present(run: ReplayRun, response: RecordedResponse): string {
+function present(run: ReplayRun, response: RecordedResponse, only?: Set<string>): string {
   const stepped = run.scenario
     ? transformResponse(response, run.scenario.steps, run.clock.elapsedMs())
     : response;
   const body = shiftTimes(structuredClone(stepped.body), run.shiftMs);
+  if (only) keepPools(body, only);
   if (response.kind === 'ohlcv') shiftCandles(body, run.shiftMs);
   if (run.scenario?.tokenLabel && (response.kind === 'token' || response.kind === 'token_info')) {
     relabel(body, run.scenario.tokenLabel);
@@ -173,20 +181,44 @@ function findQuote(run: ReplayRun, asked: Quote) {
   );
 }
 
-function findResponse(run: ReplayRun, url: URL) {
+const MULTI = /\/pools\/multi\/([^/]+)$/;
+const addressesOf = (path: string) => MULTI.exec(path)?.[1]?.split(',') ?? null;
+
+type Answer = { found: RecordedResponse; only?: Set<string> };
+
+/**
+ * A pools/multi request is answered by a recorded call that covered at least those pools,
+ * in any order; the answer is cut down to the pools asked for.
+ */
+function findMulti(run: ReplayRun, asked: string[]): Answer | undefined {
+  const wanted = new Set(asked);
+  const candidates = run.responses.filter((r) => {
+    if (r.provider !== 'coingecko' || r.kind !== 'pools_multi') return false;
+    const recorded = new Set(addressesOf(String(r.request['path'])) ?? []);
+    return [...wanted].every((address) => recorded.has(address));
+  });
+  const found = byTime(run, candidates);
+  return found && { found, only: wanted };
+}
+
+function findResponse(run: ReplayRun, url: URL): Answer | undefined {
+  let found: RecordedResponse | undefined;
   if (url.origin === RECORDED_HOSTS.solana) {
-    return byTime(
+    found = byTime(
       run,
       run.responses.filter((r) => r.provider === 'solana'),
     );
+  } else if (url.origin === RECORDED_HOSTS.jupiter) {
+    found = findQuote(run, Object.fromEntries(url.searchParams));
+  } else {
+    const asked = addressesOf(url.pathname);
+    if (asked) return findMulti(run, asked);
+    found = byTime(
+      run,
+      run.responses.filter((r) => r.provider === 'coingecko' && r.request['path'] === url.pathname),
+    );
   }
-  if (url.origin === RECORDED_HOSTS.jupiter) {
-    return findQuote(run, Object.fromEntries(url.searchParams));
-  }
-  return byTime(
-    run,
-    run.responses.filter((r) => r.provider === 'coingecko' && r.request['path'] === url.pathname),
-  );
+  return found && { found };
 }
 
 /** Which ids a request mentions, with any `SIM-` taken off. */
@@ -226,9 +258,10 @@ export function createReplayProviders(realNow: () => number): ReplayProviders {
     if (!run) return Promise.resolve(new Response('{}', { status: 404 }));
 
     const real = new URL(url.href.split(SIM_PREFIX).join(''));
-    const found = findResponse(run, real);
-    if (!found) return Promise.resolve(new Response('{}', { status: 404 }));
-    return Promise.resolve(new Response(present(run, found), { status: found.status }));
+    const answer = findResponse(run, real);
+    if (!answer) return Promise.resolve(new Response('{}', { status: 404 }));
+    const { found, only } = answer;
+    return Promise.resolve(new Response(present(run, found, only), { status: found.status }));
   };
 
   return {

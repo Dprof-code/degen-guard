@@ -100,6 +100,25 @@ describe('replay providers', () => {
     expect(JSON.stringify(last.data)).not.toBe(JSON.stringify(first.data));
   });
 
+  it('answers a pool batch in any order, and only with the pools asked for', async () => {
+    const { set } = setup();
+    const reversed = [...recording.pools]
+      .reverse()
+      .slice(0, 3)
+      .map((id) => simMint(id));
+    const result = await set.providers.coinGecko.poolsMulti(reversed);
+    if (!result.ok) throw new Error('expected ok');
+    expect(result.data.data.map((pool) => pool.attributes.address).sort()).toEqual(
+      [...reversed].sort(),
+    );
+  });
+
+  it('does not answer pools the recording never polled together', async () => {
+    const { set } = setup();
+    const result = await set.providers.coinGecko.poolsMulti([simMint(MINT)]);
+    expect(result.ok).toBe(false);
+  });
+
   it('plays faster by the speed of the scenario', () => {
     const slow = setup({ scenario: 'speed: 1\n' });
     const fast = setup({ scenario: 'speed: 10\n' });
