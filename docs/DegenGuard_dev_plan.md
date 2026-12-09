@@ -201,7 +201,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.2 — [Intel] Entry Score (FR-INTEL-01, 02)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 2.1
 
 **What to do:** `packages/scoring/config/2026.12-v1.ts` (typed constant with all weights/breakpoints). Entry factors E1–E6 per SCORING §4.1, general composition, coverage, `INSUFFICIENT_DATA` rule. Output `ScoreResult` (SCORING §9).
