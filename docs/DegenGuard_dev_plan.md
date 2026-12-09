@@ -543,7 +543,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 5.7 — [Admin] Status page + latency + settings (FR-ADMIN-01, 02, 05, FR-CFG-01…04)
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☑ Done
 - **Dependencies:** Task 4.2
 
 **What to do:** `/admin/status` (provider health, credits vs budget, governor mode, queue depths, dead letters with retry/discard, last refresh per tier, latency p50/p95). `/admin/settings` typed editors with required reason, Redis cache invalidation, audit rows.
