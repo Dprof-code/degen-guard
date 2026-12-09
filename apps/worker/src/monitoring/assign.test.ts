@@ -6,10 +6,12 @@ import { NOW } from './test-support.js';
 function setup(
   watchers: Awaited<ReturnType<AssignDeps['readWatchers']>>,
   caps = { 1: 10, 2: 40, 3: 30 },
+  published: string[] = [],
 ) {
   const write = vi.fn(() => Promise.resolve({ added: 1, changed: 0, removed: 0 }));
   const deps: AssignDeps = {
     readWatchers: () => Promise.resolve(watchers),
+    readPublished: () => Promise.resolve(published),
     readCaps: () => Promise.resolve(caps),
     write,
     now: () => NOW,
@@ -43,6 +45,46 @@ describe('assignTiersJob', () => {
     await assignTiersJob(deps);
     expect(write).toHaveBeenCalledWith(
       [{ tokenId: 'a', tier: 2, reasons: ['watchlist'], capacityLimited: false }],
+      NOW,
+    );
+  });
+});
+
+describe('assignTiersJob with published discovery tokens', () => {
+  it('puts a published token in tier 3 with its reason', async () => {
+    const { deps, write } = setup([], { 1: 10, 2: 40, 3: 30 }, ['p1']);
+    await assignTiersJob(deps);
+    expect(write).toHaveBeenCalledWith(
+      [{ tokenId: 'p1', tier: 3, reasons: ['discovery_published'], capacityLimited: false }],
+      NOW,
+    );
+  });
+
+  it('keeps the higher tier when a published token is also watched', async () => {
+    const { deps, write } = setup(
+      [{ tokenId: 'p1', reasons: ['watchlist'], users: 1 }],
+      undefined,
+      ['p1'],
+    );
+    await assignTiersJob(deps);
+    expect(write).toHaveBeenCalledWith(
+      [
+        {
+          tokenId: 'p1',
+          tier: 2,
+          reasons: ['watchlist', 'discovery_published'],
+          capacityLimited: false,
+        },
+      ],
+      NOW,
+    );
+  });
+
+  it('does not monitor published tokens beyond the tier 3 cap', async () => {
+    const { deps, write } = setup([], { 1: 10, 2: 40, 3: 1 }, ['a', 'b']);
+    await assignTiersJob(deps);
+    expect(write).toHaveBeenCalledWith(
+      [{ tokenId: 'a', tier: 3, reasons: ['discovery_published'], capacityLimited: false }],
       NOW,
     );
   });
