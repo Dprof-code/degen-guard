@@ -11,3 +11,4 @@ export * from './monitoring.js';
 export * from './alert-params.js';
 export * from './telegram.js';
 export * from './replay.js';
+export * from './discovery.js';
