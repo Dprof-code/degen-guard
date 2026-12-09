@@ -532,7 +532,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 5.6 — [Frontend] Methodology, glossary, legal pages
 
-- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☑ Done
 - **Dependencies:** Task 2.9
 
 **What to do:** `/methodology` (factors, weights, overrides, version — generated from the scoring config so it cannot drift), `/glossary` (anchors used by `Term`), `/legal/terms`, `/legal/privacy`, `/legal/disclaimer`, `/how-it-works`.

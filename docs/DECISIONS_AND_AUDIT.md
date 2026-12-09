@@ -533,6 +533,13 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-215 | **Verified 9 Dec 2026 against a live RPC:** `getTokenAccountsByOwner` with `programId` and jsonParsed encoding returns `result.value[].account.data.parsed.info.{mint, tokenAmount.{amount, decimals}}`. The client calls it once for the original token program and once for Token-2022 and answers null if either fails, so a partial list never passes for the whole wallet. Amounts of one mint are added up as integers and written as exact decimal text. Timeout 12 s (the same read took 0.8 to 1.6 s for wallets with thousands of accounts). The result is not cached: each page view reads the chain. |
 | D-216 | Not verified: the full flow with a real wallet signature in a browser, and the live `/wallet/holdings` route (both need a signed-in wallet). Frozen accounts are not marked, and spam tokens are only sorted last. |
 
+### 5.39 Task 5.6: methodology, how it works, legal pages
+
+| ID | Decision |
+| --- | --- |
+| D-217 | [PROVISIONAL] The terms, privacy and disclaimer pages are plain-language drafts written by the developer, not reviewed by a lawyer. The owner must review them before launch. They live in `apps/web/lib/legal.ts` and are served at `/legal/{terms,privacy,disclaimer}`. |
+| D-218 | [PROVISIONAL] `/methodology` is built at build time from `v1` in `packages/scoring` (factor weights, input weights, caps, flag thresholds, labels), so it cannot drift. The web app now depends on the pure scoring package. Input names are the config keys made readable; breakpoint tables are not shown. A new methodology version means pointing the page at the new config. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -612,6 +619,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 | 2026-12-09 | Task 5.2: added D-201 to D-206. |
 | 2026-12-09 | Task 5.3: added D-207 to D-211. |
 | 2026-12-09 | Task 5.4: added D-212 to D-216. |
+| 2026-12-09 | Task 5.6: added D-217 and D-218. |
 | 2026-12-09 | Task 4.5: added D-164 to D-175. |
 | 2026-12-09 | Task 4.4: added D-155 to D-163. |
 | 2026-12-09 | Task 4.3: added D-146 to D-154. |
