@@ -31,3 +31,12 @@ export type TelegramLinkResponse = z.infer<typeof telegramLinkResponseSchema>;
 
 /** A webhook update waiting on the queue. */
 export const telegramUpdateJobSchema = z.object({ update: telegramUpdateSchema });
+
+/** The wrapper every Bot API answer comes in. */
+export const telegramEnvelopeSchema = z.object({
+  ok: z.boolean(),
+  result: z.unknown().optional(),
+  error_code: z.number().optional(),
+  description: z.string().optional(),
+  parameters: z.object({ retry_after: z.number().optional() }).optional(),
+});
