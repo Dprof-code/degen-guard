@@ -332,19 +332,20 @@ model Token {
   firstSeenAt DateTime      @default(now()) @map("first_seen_at") @db.Timestamptz(3)
   isSimulated Boolean       @default(false) @map("is_simulated")
 
-  pools             Pool[]
-  snapshots         TokenSnapshot[]
-  securitySnapshots TokenSecuritySnapshot[]
-  holderSnapshots   HolderSnapshot[]
-  exitQuotes        ExitQuote[]
-  scores            TokenScore[]
-  theses            TradingThesis[]
-  watchlistTokens   WatchlistToken[]
-  alerts            Alert[]
-  monitoring        TokenMonitoring?
-  riskRuleStates    RiskRuleState[]
-  riskEvents        RiskEvent[]
-  alertEvents       AlertEvent[]
+  pools              Pool[]
+  snapshots          TokenSnapshot[]
+  securitySnapshots  TokenSecuritySnapshot[]
+  holderSnapshots    HolderSnapshot[]
+  exitQuotes         ExitQuote[]
+  scores             TokenScore[]
+  theses             TradingThesis[]
+  watchlistTokens    WatchlistToken[]
+  alerts             Alert[]
+  monitoring         TokenMonitoring?
+  discoveryCandidate DiscoveryCandidate?
+  riskRuleStates     RiskRuleState[]
+  riskEvents         RiskEvent[]
+  alertEvents        AlertEvent[]
 
   @@map("tokens")
 }
@@ -804,4 +805,46 @@ model ReplayRun {
 
   @@index([startedAt(sort: Desc)])
   @@map("replay_runs")
+}
+
+enum CandidateState {
+  DISCOVERED
+  REJECTED
+  QUALIFIED
+  ANALYZED
+  PUBLISHED
+  EXPIRED
+
+  @@map("candidate_state")
+}
+
+/// A token found by a discovery sweep and where it is in the lifecycle (PRD §7.1). One row per token.
+model DiscoveryCandidate {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  tokenId           String         @unique @map("token_id") @db.Uuid
+  poolId            String?        @map("pool_id") @db.Uuid
+  state             CandidateState @default(DISCOVERED)
+  /// The sweep that last saw it: megafilter, new_pools or trending_pools.
+  source            String
+  /// Reason codes for the current state (ScreenReason); empty when qualified.
+  reasonsJson       Json           @default("[]") @map("reasons_json")
+  /// What the last sweep reported. Null when the provider left it out; never zero.
+  liquidityUsd      Decimal?       @map("liquidity_usd") @db.Decimal(20, 2)
+  volume24hUsd      Decimal?       @map("volume_24h_usd") @db.Decimal(20, 2)
+  poolCreatedAt     DateTime?      @map("pool_created_at") @db.Timestamptz(3)
+  discoveredAt      DateTime       @default(now()) @map("discovered_at") @db.Timestamptz(3)
+  stateChangedAt    DateTime       @map("state_changed_at") @db.Timestamptz(3)
+  /// When a sweep last returned it; also when the figures above were observed.
+  lastSeenAt        DateTime       @map("last_seen_at") @db.Timestamptz(3)
+  /// Since when it has failed the filters; null while it passes. Six hours expires it.
+  failingSince      DateTime?      @map("failing_since") @db.Timestamptz(3)
+  /// When an analysis slot was taken, for the daily cap.
+  analysisStartedAt DateTime?      @map("analysis_started_at") @db.Timestamptz(3)
+  isSimulated       Boolean        @default(false) @map("is_simulated")
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([state, stateChangedAt])
+  @@index([analysisStartedAt])
+  @@map("discovery_candidates")
 }
