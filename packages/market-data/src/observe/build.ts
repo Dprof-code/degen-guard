@@ -289,6 +289,11 @@ export function buildObservationSet(
     gtScore: cg(info?.gt_score, sources.info?.at ?? null, FRESHNESS_S.security),
     gtScoreDetails: cg(info?.gt_score_details, sources.info?.at ?? null, FRESHNESS_S.security),
     exitQuote,
+    primaryPoolFeePct: cg(
+      amount(detail?.pool_fee_percentage),
+      sources.pool?.at ?? null,
+      FRESHNESS_S.poolMeta,
+    ),
     primaryPoolDexType: observe(dexType(dexId), {
       source: 'derived',
       at: sources.pools.at,

@@ -104,6 +104,7 @@ export type TokenObservationSet = {
   gtScoreDetails: Observed<Record<string, number | null>>;
   exitQuote: Observed<ExitQuoteObservation>;
   primaryPoolDexType: Observed<DexType>;
+  primaryPoolFeePct: Observed<string>;
   /** Authorities where the RPC and CoinGecko differ (DATA_DISAGREEMENT). */
   disagreements: ('mintAuthority' | 'freezeAuthority')[];
 };

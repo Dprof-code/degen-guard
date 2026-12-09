@@ -28,6 +28,8 @@ const poolListAttributes = z.object({
   name: text,
   base_token_price_usd: text,
   quote_token_price_usd: text,
+  // Absent from list responses.
+  pool_fee_percentage: text.optional(),
   reserve_in_usd: text,
   fdv_usd: text,
   market_cap_usd: text,

@@ -96,6 +96,7 @@ export function observations(changes: Partial<TokenObservationSet> = {}): TokenO
       method: 'jupiter_quote',
     }),
     primaryPoolDexType: observed('clmm'),
+    primaryPoolFeePct: observed('0.3'),
     disagreements: [],
     ...changes,
   };
