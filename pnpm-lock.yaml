@@ -93,6 +93,9 @@ importers:
       '@degenguard/risk-engine':
         specifier: workspace:*
         version: link:../../packages/risk-engine
+      '@degenguard/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       '@degenguard/shared':
         specifier: workspace:*
         version: link:../../packages/shared

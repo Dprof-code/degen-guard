@@ -1,0 +1,195 @@
+{
+  "mint": "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+  "asOf": "2026-12-09T02:04:29.317Z",
+  "summary": "The price has fallen by 70 % or more over the last 24 hours. Entry setup: Mixed — be careful.",
+  "flags": [
+    "high PRICE_COLLAPSE"
+  ],
+  "exit": {
+    "positionSizeUsd": "500",
+    "estimatedLossPct": 3.2926,
+    "estimatedReceiveUsd": "483.54",
+    "maxSizeForLossPct3": "250",
+    "method": "jupiter_quote",
+    "observedAt": "2026-12-09T02:04:29.317Z"
+  },
+  "scores": [
+    {
+      "kind": "entry",
+      "value": 51,
+      "label": "Mixed — be careful",
+      "confidence": {
+        "value": 0.79,
+        "label": "medium"
+      },
+      "coverage": 0.93,
+      "summary": "Holder numbers and buyers are growing, but liquidity is thin or shrinking.",
+      "overrides": [],
+      "factors": [
+        {
+          "code": "E1",
+          "value": 51.64,
+          "contribution": 12.91,
+          "inputs": {
+            "priceChange.h1": 69.27,
+            "priceChange.h6": 15.88,
+            "priceChange.m15": 61.21
+          }
+        },
+        {
+          "code": "E2",
+          "value": 55.88,
+          "contribution": 11.18,
+          "inputs": {
+            "volumeAcceleration": 0,
+            "buyShare.h1": 88.23,
+            "volumeUsd.h24": 100
+          }
+        },
+        {
+          "code": "E3",
+          "value": 23.25,
+          "contribution": 4.65,
+          "inputs": {
+            "liquidityUsd": 21.56,
+            "liquidityChange1h": null,
+            "turnover": 27.04
+          }
+        },
+        {
+          "code": "E4",
+          "value": 37.99,
+          "contribution": 5.7,
+          "inputs": {
+            "closeVsVwap3h": 23.95,
+            "higherLows": 60,
+            "drawdownFromHigh3h": 34.68
+          }
+        },
+        {
+          "code": "E5",
+          "value": 100,
+          "contribution": 10,
+          "inputs": {
+            "holderGrowth24h": 100,
+            "buyerBalance.h6": 100
+          }
+        },
+        {
+          "code": "E6",
+          "value": 68.13,
+          "contribution": 6.81,
+          "inputs": {
+            "realizedVolatility": 68.13
+          }
+        }
+      ]
+    },
+    {
+      "kind": "safety",
+      "value": 54,
+      "label": "Caution",
+      "confidence": {
+        "value": 0.8875,
+        "label": "high"
+      },
+      "coverage": 0.8875,
+      "summary": "Safety capped at 54 because the price fell by 70 % or more in 24 hours.",
+      "overrides": [
+        "OV-5: 89 -> 54"
+      ],
+      "factors": [
+        {
+          "code": "S1",
+          "value": 100,
+          "contribution": 25,
+          "inputs": {
+            "mintAuthority": 100,
+            "freezeAuthority": 100,
+            "isHoneypot": null,
+            "token2022Extensions": 100
+          }
+        },
+        {
+          "code": "S2",
+          "value": 100,
+          "contribution": 20,
+          "inputs": {
+            "top10Share": 100,
+            "largestHolderShare": 100,
+            "holderCount": 100
+          }
+        },
+        {
+          "code": "S3",
+          "value": 69.84,
+          "contribution": 17.46,
+          "inputs": {
+            "liquidityUsd": 34.65,
+            "liquidityDrawdown6h": null,
+            "liquidityToFdv": 100,
+            "lockedLiquidityPct": 100
+          }
+        },
+        {
+          "code": "S4",
+          "value": 100,
+          "contribution": 15,
+          "inputs": {
+            "sellShareShift": 100,
+            "largestSellToLiquidity": 100,
+            "sellerSurge": 100
+          }
+        },
+        {
+          "code": "S5",
+          "value": 78.98,
+          "contribution": 11.85,
+          "inputs": {
+            "poolAgeHours": 57.95,
+            "launchpad": 100,
+            "poolCount": 100
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exitability",
+      "value": 80,
+      "label": "Easy to sell this amount",
+      "confidence": {
+        "value": 0.8,
+        "label": "high"
+      },
+      "coverage": 0.8,
+      "summary": "Recent trading can absorb this amount.",
+      "overrides": [],
+      "factors": [
+        {
+          "code": "X1",
+          "value": 72.81,
+          "contribution": 54.6,
+          "inputs": {
+            "lossPct": 72.81
+          }
+        },
+        {
+          "code": "X2",
+          "value": 99.59,
+          "contribution": 24.9,
+          "inputs": {
+            "sizeToHourlySells": 99.59
+          }
+        },
+        {
+          "code": "X3",
+          "value": null,
+          "contribution": null,
+          "inputs": {
+            "liquidityChange1h": null
+          }
+        }
+      ]
+    }
+  ]
+}

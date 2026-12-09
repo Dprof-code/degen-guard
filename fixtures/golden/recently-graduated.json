@@ -1,0 +1,193 @@
+{
+  "mint": "CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump",
+  "asOf": "2026-12-09T02:04:32.412Z",
+  "summary": "No risky token controls were found. Entry setup: Weak setup.",
+  "flags": [
+    "warning NEW_POOL"
+  ],
+  "exit": {
+    "positionSizeUsd": "500",
+    "estimatedLossPct": 8.0336,
+    "estimatedReceiveUsd": "459.83",
+    "maxSizeForLossPct3": "0",
+    "method": "jupiter_quote",
+    "observedAt": "2026-12-09T02:04:32.412Z"
+  },
+  "scores": [
+    {
+      "kind": "entry",
+      "value": 43,
+      "label": "Weak setup",
+      "confidence": {
+        "value": 0.79,
+        "label": "medium"
+      },
+      "coverage": 0.88,
+      "summary": "Trading and buying activity are strong, but price swings are sharp.",
+      "overrides": [],
+      "factors": [
+        {
+          "code": "E1",
+          "value": 21.17,
+          "contribution": 5.29,
+          "inputs": {
+            "priceChange.h1": 24.7,
+            "priceChange.h6": 16.71,
+            "priceChange.m15": 19.05
+          }
+        },
+        {
+          "code": "E2",
+          "value": 77.6,
+          "contribution": 15.52,
+          "inputs": {
+            "volumeAcceleration": 79.08,
+            "buyShare.h1": 59.93,
+            "volumeUsd.h24": 100
+          }
+        },
+        {
+          "code": "E3",
+          "value": 28.23,
+          "contribution": 5.65,
+          "inputs": {
+            "liquidityUsd": 33.74,
+            "liquidityChange1h": null,
+            "turnover": 15.82
+          }
+        },
+        {
+          "code": "E4",
+          "value": 46.58,
+          "contribution": 6.99,
+          "inputs": {
+            "closeVsVwap3h": 55.57,
+            "higherLows": 60,
+            "drawdownFromHigh3h": 21.17
+          }
+        },
+        {
+          "code": "E5",
+          "value": 74.51,
+          "contribution": 7.45,
+          "inputs": {
+            "holderGrowth24h": null,
+            "buyerBalance.h6": 74.51
+          }
+        },
+        {
+          "code": "E6",
+          "value": 19.5,
+          "contribution": 1.95,
+          "inputs": {
+            "realizedVolatility": 19.5
+          }
+        }
+      ]
+    },
+    {
+      "kind": "safety",
+      "value": 82,
+      "label": "Few warning signs found",
+      "confidence": {
+        "value": 0.8875,
+        "label": "high"
+      },
+      "coverage": 0.8875,
+      "summary": "No risky token controls were found.",
+      "overrides": [],
+      "factors": [
+        {
+          "code": "S1",
+          "value": 100,
+          "contribution": 25,
+          "inputs": {
+            "mintAuthority": 100,
+            "freezeAuthority": 100,
+            "isHoneypot": null,
+            "token2022Extensions": 100
+          }
+        },
+        {
+          "code": "S2",
+          "value": 93.17,
+          "contribution": 18.63,
+          "inputs": {
+            "top10Share": 97.19,
+            "largestHolderShare": 99.99,
+            "holderCount": 72.88
+          }
+        },
+        {
+          "code": "S3",
+          "value": 75.46,
+          "contribution": 18.86,
+          "inputs": {
+            "liquidityUsd": 46.82,
+            "liquidityDrawdown6h": null,
+            "liquidityToFdv": 100,
+            "lockedLiquidityPct": 100
+          }
+        },
+        {
+          "code": "S4",
+          "value": 69.52,
+          "contribution": 10.43,
+          "inputs": {
+            "sellShareShift": 88.59,
+            "largestSellToLiquidity": 64.65,
+            "sellerSurge": 45.83
+          }
+        },
+        {
+          "code": "S5",
+          "value": 61.07,
+          "contribution": 9.16,
+          "inputs": {
+            "poolAgeHours": 22.15,
+            "launchpad": 100,
+            "poolCount": 100
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exitability",
+      "value": 59,
+      "label": "Noticeable loss when selling",
+      "confidence": {
+        "value": 0.8,
+        "label": "high"
+      },
+      "coverage": 0.8,
+      "summary": "Recent trading can absorb this amount, but selling this amount would cost a lot.",
+      "overrides": [],
+      "factors": [
+        {
+          "code": "X1",
+          "value": 44.83,
+          "contribution": 33.62,
+          "inputs": {
+            "lossPct": 44.83
+          }
+        },
+        {
+          "code": "X2",
+          "value": 100,
+          "contribution": 25,
+          "inputs": {
+            "sizeToHourlySells": 100
+          }
+        },
+        {
+          "code": "X3",
+          "value": null,
+          "contribution": null,
+          "inputs": {
+            "liquidityChange1h": null
+          }
+        }
+      ]
+    }
+  ]
+}

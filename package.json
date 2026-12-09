@@ -18,6 +18,7 @@
     "db:migrate": "pnpm --filter @degenguard/database db:migrate",
     "db:seed": "pnpm --filter @degenguard/database db:seed",
     "test:redis": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/market-data test:redis",
+    "test:golden": "pnpm exec turbo run build --filter=@degenguard/worker... && pnpm --filter @degenguard/worker exec vitest run golden --config ../../vitest.config.js --root .",
     "test:db": "pnpm exec turbo run build --filter=@degenguard/market-data... && pnpm --filter @degenguard/database test:db && pnpm --filter @degenguard/market-data test:db",
     "verify:providers": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts verify:providers",
     "record": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts run record"

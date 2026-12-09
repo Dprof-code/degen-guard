@@ -10,6 +10,7 @@
     "@degenguard/database": "workspace:*",
     "@degenguard/market-data": "workspace:*",
     "@degenguard/risk-engine": "workspace:*",
+    "@degenguard/scoring": "workspace:*",
     "@degenguard/shared": "workspace:*",
     "@degenguard/validation": "workspace:*",
     "bullmq": "^6.7.13",

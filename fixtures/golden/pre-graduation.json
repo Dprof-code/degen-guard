@@ -1,0 +1,200 @@
+{
+  "mint": "G7bBXcKkTfu831xDouhuAoyvzHjnRe85scLMq6gt4YHb",
+  "asOf": "2026-12-09T02:04:49.363Z",
+  "summary": "Less than $5,000 of liquidity: even small trades move the price a lot. Entry setup: Weak setup.",
+  "flags": [
+    "critical LIQUIDITY_CRITICAL_LOW",
+    "warning NEW_POOL",
+    "warning BONDING_CURVE"
+  ],
+  "exit": {
+    "positionSizeUsd": "500",
+    "estimatedLossPct": null,
+    "estimatedReceiveUsd": null,
+    "maxSizeForLossPct3": null,
+    "method": "bonding_curve",
+    "observedAt": "2026-12-09T02:04:49.363Z",
+    "note": "Sold on a launchpad curve; exit estimate unavailable."
+  },
+  "scores": [
+    {
+      "kind": "entry",
+      "value": 44,
+      "label": "Weak setup",
+      "confidence": {
+        "value": 0.79,
+        "label": "medium"
+      },
+      "coverage": 0.88,
+      "summary": "Entry capped at 44 because there is less than $5,000 of liquidity.",
+      "overrides": [
+        "OV-1: 64 -> 44"
+      ],
+      "factors": [
+        {
+          "code": "E1",
+          "value": 91.91,
+          "contribution": 22.98,
+          "inputs": {
+            "priceChange.h1": 100,
+            "priceChange.h6": 74.79,
+            "priceChange.m15": 97.37
+          }
+        },
+        {
+          "code": "E2",
+          "value": 53.67,
+          "contribution": 10.73,
+          "inputs": {
+            "volumeAcceleration": 18.84,
+            "buyShare.h1": 87.91,
+            "volumeUsd.h24": 61.46
+          }
+        },
+        {
+          "code": "E3",
+          "value": 7.29,
+          "contribution": 1.46,
+          "inputs": {
+            "liquidityUsd": 0,
+            "liquidityChange1h": null,
+            "turnover": 23.68
+          }
+        },
+        {
+          "code": "E4",
+          "value": 87.04,
+          "contribution": 13.06,
+          "inputs": {
+            "closeVsVwap3h": 79.25,
+            "higherLows": 100,
+            "drawdownFromHigh3h": 84.46
+          }
+        },
+        {
+          "code": "E5",
+          "value": 81.97,
+          "contribution": 8.2,
+          "inputs": {
+            "holderGrowth24h": null,
+            "buyerBalance.h6": 81.97
+          }
+        },
+        {
+          "code": "E6",
+          "value": 74.82,
+          "contribution": 7.48,
+          "inputs": {
+            "realizedVolatility": 74.82
+          }
+        }
+      ]
+    },
+    {
+      "kind": "safety",
+      "value": 24,
+      "label": "Very high risk",
+      "confidence": {
+        "value": 0.8875,
+        "label": "high"
+      },
+      "coverage": 0.8875,
+      "summary": "Safety capped at 24 because there is less than $5,000 of liquidity.",
+      "overrides": [
+        "OV-1: 72 -> 24"
+      ],
+      "factors": [
+        {
+          "code": "S1",
+          "value": 100,
+          "contribution": 25,
+          "inputs": {
+            "mintAuthority": 100,
+            "freezeAuthority": 100,
+            "isHoneypot": null,
+            "token2022Extensions": 100
+          }
+        },
+        {
+          "code": "S2",
+          "value": 73.77,
+          "contribution": 14.75,
+          "inputs": {
+            "top10Share": 86.64,
+            "largestHolderShare": 93.68,
+            "holderCount": 11.71
+          }
+        },
+        {
+          "code": "S3",
+          "value": 53.85,
+          "contribution": 13.46,
+          "inputs": {
+            "liquidityUsd": 0,
+            "liquidityDrawdown6h": null,
+            "liquidityToFdv": 100,
+            "lockedLiquidityPct": 100
+          }
+        },
+        {
+          "code": "S4",
+          "value": 70.8,
+          "contribution": 10.62,
+          "inputs": {
+            "sellShareShift": 97.97,
+            "largestSellToLiquidity": 18.89,
+            "sellerSurge": 100
+          }
+        },
+        {
+          "code": "S5",
+          "value": 51.52,
+          "contribution": 7.73,
+          "inputs": {
+            "poolAgeHours": 40.04,
+            "launchpad": 30,
+            "poolCount": 85
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exitability",
+      "value": null,
+      "label": "No estimate",
+      "confidence": {
+        "value": 0,
+        "label": "low"
+      },
+      "coverage": 0.2,
+      "summary": "We cannot estimate what selling would cost right now.",
+      "overrides": [],
+      "factors": [
+        {
+          "code": "X1",
+          "value": null,
+          "contribution": null,
+          "inputs": {
+            "lossPct": null
+          }
+        },
+        {
+          "code": "X2",
+          "value": 81.11,
+          "contribution": 81.11,
+          "inputs": {
+            "sizeToHourlySells": 81.11
+          }
+        },
+        {
+          "code": "X3",
+          "value": null,
+          "contribution": null,
+          "inputs": {
+            "liquidityChange1h": null
+          }
+        }
+      ]
+    }
+  ]
+}
