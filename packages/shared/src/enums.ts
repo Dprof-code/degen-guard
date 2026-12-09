@@ -179,7 +179,3 @@ export const ALERT_JOBS = {
   evaluateUserAlerts: 'evaluate-user-alerts',
   expireAlertEvents: 'expire-alert-events',
 } as const;
-
-// TDD §8
-export const TelegramStatus = ['ACTIVE', 'PAUSED', 'BLOCKED'] as const;
-export type TelegramStatus = (typeof TelegramStatus)[number];
