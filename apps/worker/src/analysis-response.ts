@@ -1,4 +1,5 @@
 import type { SourceRef } from '@degenguard/market-data';
+import { assessToken } from '@degenguard/risk-engine';
 import type { Observed, TokenObservationSet } from '@degenguard/shared';
 import type { AnalysisResponse } from '@degenguard/validation';
 
@@ -18,12 +19,10 @@ function inputs(set: TokenObservationSet): Input[] {
   });
 }
 
-const DISAGREEMENT =
-  'Two data sources disagree about who can mint or freeze this token. The onchain value is used.';
-
 export function toAnalysisResponse(
   set: TokenObservationSet,
   sources: SourceRef[],
+  positionSizeUsd: string,
 ): AnalysisResponse {
   const all = inputs(set);
   const asOf = Date.parse(set.asOf);
@@ -33,7 +32,7 @@ export function toAnalysisResponse(
       : [],
   );
   const created = set.poolCreatedAt.value;
-  const quote = set.exitQuote.value;
+  const { entry, safety, exitability, exit, flags } = assessToken(set, positionSizeUsd);
 
   return {
     token: { mint: set.mint, ...set.token, isSimulated: set.isSimulated },
@@ -57,20 +56,9 @@ export function toAnalysisResponse(
       fdvUsd: set.fdvUsd.value,
       poolAgeHours: created === null ? null : Math.floor((asOf - Date.parse(created)) / 3_600_000),
     },
-    exit:
-      quote && set.exitQuote.observedAt !== null
-        ? {
-            positionSizeUsd: quote.sizeUsd,
-            estimatedLossPct: quote.lossPct,
-            estimatedReceiveUsd: quote.outUsd,
-            method: quote.method,
-            observedAt: set.exitQuote.observedAt,
-          }
-        : null,
-    flags:
-      set.disagreements.length > 0
-        ? [{ code: 'DATA_DISAGREEMENT', severity: 'info', message: DISAGREEMENT }]
-        : [],
+    scores: { entry, safety, exitability },
+    exit,
+    flags,
     references: { gtScore: set.gtScore.value, gtScoreDetails: set.gtScoreDetails.value },
     freshness: {
       oldestInputAgeSeconds: ages.length > 0 ? Math.max(...ages) : null,

@@ -32,7 +32,7 @@ const failed = () => Promise.resolve({ ok: false, reason: 'timeout' });
 const providers = (pools: unknown[] = [pool]) =>
   ({
     solana: null,
-    jupiter: null,
+    exitQuotes: null,
     coinGecko: {
       tokenPools: () =>
         Promise.resolve({ ok: true, data: { data: pools }, observedAt: new Date() }),
@@ -70,7 +70,9 @@ describe('analyze-token', () => {
     if (result.outcome !== 'ok') throw new Error(result.outcome);
     expect(deps.persist).toHaveBeenCalledOnce();
     expect(result.analysis.market).toMatchObject({ priceUsd: '0.2', fdvUsd: null });
-    expect(result.analysis.exit).toBeNull();
+    // With no quote to be had, the sale is estimated from the pool and says so.
+    expect(result.analysis.exit).toMatchObject({ method: 'amm_estimate', positionSizeUsd: '500' });
+    expect(result.analysis.scores.exitability.method).toBe('amm_estimate');
     expect(result.analysis.missing).toContainEqual({
       key: 'holderCount',
       reason: 'Provider unavailable',

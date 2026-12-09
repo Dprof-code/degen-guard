@@ -1,6 +1,8 @@
 import { DexType, ExitMethod, FlagCode, Severity, TokenProgram } from '@degenguard/shared';
 import { z } from 'zod';
 
+import { scoreResultSchema } from './score.js';
+
 const sizeUsd = z
   .string()
   .regex(/^\d{1,7}(\.\d{1,2})?$/)
@@ -18,7 +20,24 @@ export const analyzeJobSchema = z.object({ mint: z.string(), positionSizeUsd: si
 const text = z.string().nullable();
 const number = z.number().nullable();
 
-/** TDD §6.5. Scores, thesis and summary join it with the scoring engine. */
+export const exitSchema = z.object({
+  positionSizeUsd: z.string(),
+  estimatedLossPct: number,
+  estimatedReceiveUsd: text,
+  maxSizeForLossPct3: text,
+  method: z.enum(ExitMethod),
+  observedAt: z.string(),
+  note: z.string().optional(),
+});
+
+/** GET /tokens/{mint}/exitability */
+export const exitabilityQuerySchema = z.object({ sizeUsd: sizeUsd.optional() });
+export const exitabilityResponseSchema = z.object({
+  exitability: scoreResultSchema,
+  exit: exitSchema.nullable(),
+});
+
+/** TDD §6.5. Thesis and summary join it with the scoring engine. */
 export const analysisResponseSchema = z.object({
   token: z.object({
     mint: z.string(),
@@ -43,15 +62,12 @@ export const analysisResponseSchema = z.object({
     fdvUsd: text,
     poolAgeHours: number,
   }),
-  exit: z
-    .object({
-      positionSizeUsd: z.string(),
-      estimatedLossPct: z.number(),
-      estimatedReceiveUsd: z.string(),
-      method: z.enum(ExitMethod),
-      observedAt: z.string(),
-    })
-    .nullable(),
+  scores: z.object({
+    entry: scoreResultSchema,
+    safety: scoreResultSchema,
+    exitability: scoreResultSchema,
+  }),
+  exit: exitSchema.nullable(),
   flags: z.array(
     z.object({ code: z.enum(FlagCode), severity: z.enum(Severity), message: z.string() }),
   ),

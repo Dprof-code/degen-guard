@@ -4,6 +4,8 @@ import {
   analysisPendingSchema,
   analysisResponseSchema,
   analyzeRequestSchema,
+  exitabilityQuerySchema,
+  exitabilityResponseSchema,
   type AnalysisOutcome,
 } from '@degenguard/validation';
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
@@ -81,10 +83,25 @@ export const tokenRoutes =
       return null;
     }
 
+    /** The cached result for this size, or the one the worker produces while we wait. */
+    async function analyze(mint: string, size: string | undefined) {
+      // One spelling per amount, so "500" and "500.00" share a result.
+      const positionSizeUsd = String(Number(size ?? DEFAULT_POSITION_SIZE_USD));
+      const key = analysisKeys.result(mint, positionSizeUsd);
+      const cached = await read(key);
+      if (cached) return cached;
+      await deps.markPending(analysisKeys.pending(mint));
+      await deps.enqueue({ mint, positionSizeUsd });
+      return waitFor(key);
+    }
+
+    // Both can start provider calls, so both count against the guest limit.
+    const rateLimit = { max: () => deps.guestLimit(), timeWindow: '10 minutes' };
+
     app.post(
       '/tokens/analyze',
       {
-        config: { rateLimit: { max: () => deps.guestLimit(), timeWindow: '10 minutes' } },
+        config: { rateLimit },
         schema: {
           body: analyzeRequestSchema,
           response: { 200: analysisResponseSchema, 202: analysisPendingSchema },
@@ -92,20 +109,34 @@ export const tokenRoutes =
       },
       async (request, reply) => {
         const mint = checkMint(request.body.mint.trim());
-        // One spelling per amount, so "500" and "500.00" share a result.
-        const positionSizeUsd = String(
-          Number(request.body.positionSizeUsd ?? DEFAULT_POSITION_SIZE_USD),
-        );
-        const key = analysisKeys.result(mint, positionSizeUsd);
-
-        let result = await read(key);
-        if (!result) {
-          await deps.markPending(analysisKeys.pending(mint));
-          await deps.enqueue({ mint, positionSizeUsd });
-          result = await waitFor(key);
-        }
+        const result = await analyze(mint, request.body.positionSizeUsd);
         if (!result) return reply.code(202).send(pending(mint));
         return analysisOf(result);
+      },
+    );
+
+    app.get(
+      '/tokens/:mint/exitability',
+      {
+        config: { rateLimit },
+        schema: {
+          params: z.object({ mint: z.string() }),
+          querystring: exitabilityQuerySchema,
+          response: { 200: exitabilityResponseSchema, 202: analysisPendingSchema },
+        },
+      },
+      async (request, reply) => {
+        const mint = checkMint(request.params.mint);
+        const { sizeUsd } = request.query;
+        const result = await analyze(mint, sizeUsd);
+        if (!result) {
+          const query = sizeUsd === undefined ? '' : `?sizeUsd=${sizeUsd}`;
+          return reply
+            .code(202)
+            .send({ status: 'PENDING', pollUrl: `/api/v1/tokens/${mint}/exitability${query}` });
+        }
+        const { scores, exit } = analysisOf(result);
+        return { exitability: scores.exitability, exit };
       },
     );
 

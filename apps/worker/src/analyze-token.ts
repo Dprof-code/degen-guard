@@ -63,7 +63,10 @@ async function run(
   if (collected.outcome !== 'ok') return collected;
 
   await deps.persist(collected.set, collected.sources);
-  return { outcome: 'ok', analysis: toAnalysisResponse(collected.set, collected.used) };
+  return {
+    outcome: 'ok',
+    analysis: toAnalysisResponse(collected.set, collected.used, positionSizeUsd),
+  };
 }
 
 export async function analyzeToken(deps: AnalyzeDeps, data: unknown): Promise<AnalysisOutcome> {

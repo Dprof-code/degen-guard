@@ -8,6 +8,20 @@ import type { TokenDeps } from './tokens.js';
 
 const MINT = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
 
+const score = (kind: 'entry' | 'safety' | 'exitability') => ({
+  kind,
+  value: 60,
+  status: 'OK' as const,
+  label: 'Caution',
+  confidence: { value: 0.9, label: 'high' as const },
+  coverage: 0.9,
+  factors: [],
+  overrides: [],
+  flags: [],
+  scoringVersion: '2026.12-v1',
+  asOf: '2026-12-09T00:00:00.000Z',
+});
+
 const analysis: AnalysisResponse = {
   token: { mint: MINT, symbol: 'S', name: 'S', decimals: 6, program: 'spl', isSimulated: false },
   primaryPool: { address: 'p', dex: 'orca', dexType: 'clmm', quote: 'SOL', createdAt: null },
@@ -19,6 +33,7 @@ const analysis: AnalysisResponse = {
     fdvUsd: null,
     poolAgeHours: null,
   },
+  scores: { entry: score('entry'), safety: score('safety'), exitability: score('exitability') },
   exit: null,
   flags: [],
   references: { gtScore: null, gtScoreDetails: null },
@@ -60,6 +75,38 @@ async function setup(outcome: AnalysisOutcome | null, overrides: Partial<TokenDe
   const read = (mint: string) => app.inject({ method: 'GET', url: `/api/v1/tokens/${mint}` });
   return { app, analyze, read, enqueue };
 }
+
+describe('GET /api/v1/tokens/:mint/exitability', () => {
+  const url = (query = '') => `/api/v1/tokens/${MINT}/exitability${query}`;
+
+  it('analyzes the asked size and returns the exit part', async () => {
+    const { app, enqueue } = await setup({ outcome: 'ok', analysis });
+
+    const response = await app.inject({ method: 'GET', url: url('?sizeUsd=2000') });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ exitability: score('exitability'), exit: null });
+    expect(enqueue.mock.calls).toEqual([[{ mint: MINT, positionSizeUsd: '2000' }]]);
+  });
+
+  it('answers PENDING with a link that keeps the size', async () => {
+    const { app } = await setup(null);
+
+    const response = await app.inject({ method: 'GET', url: url('?sizeUsd=2000') });
+
+    expect(response.statusCode).toBe(202);
+    expect(response.json()).toEqual({ status: 'PENDING', pollUrl: url('?sizeUsd=2000') });
+  });
+
+  it.each(['?sizeUsd=9', '?sizeUsd=1000001', '?sizeUsd=abc'])('rejects %s', async (query) => {
+    const { app, enqueue } = await setup({ outcome: 'ok', analysis });
+
+    const response = await app.inject({ method: 'GET', url: url(query) });
+
+    expect(response.statusCode).toBe(422);
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+});
 
 describe('POST /api/v1/tokens/analyze', () => {
   it('returns the analysis and serves it again without a new job', async () => {
