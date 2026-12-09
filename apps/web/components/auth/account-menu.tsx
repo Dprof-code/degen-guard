@@ -36,6 +36,9 @@ export function AccountMenu() {
   }
   return (
     <span className="flex items-center gap-4">
+      <Link href="/watchlist" className="text-accent underline">
+        Watchlist
+      </Link>
       <Link href="/settings" className="text-accent underline">
         Settings
       </Link>
