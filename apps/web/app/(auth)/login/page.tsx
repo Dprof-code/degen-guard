@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { SignInForm } from '@/components/auth/sign-in-form';
+import { SignInForm, TelegramSignIn } from '@/components/auth/sign-in-form';
 import { Brand } from '@/components/shell/brand';
 import { ConnectWalletPill } from '@/components/shell/connect-wallet-pill';
 import { ThemeToggle } from '@/components/shell/theme-toggle';
@@ -62,6 +62,7 @@ export default async function LoginPage({
             <span className="bg-line h-px flex-1" />
           </div>
           <ConnectWalletPill variant="form" />
+          <TelegramSignIn next={safeNextPath(Array.isArray(next) ? next[0] : next)} />
           <p className="text-muted mt-3 text-center text-sm">
             A wallet only signs a message. No transaction, no fees.
           </p>
