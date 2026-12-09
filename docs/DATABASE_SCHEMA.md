@@ -35,6 +35,15 @@ A value too large for its column (for example an absurd FDV) must be stored as `
 
 Deleting a token deletes its pools, snapshots, candles, quotes and scores (used to purge simulated data).
 
+### Accounts
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `users` | `display_name`, `role`, `created_at`, `last_seen_at` | No email is required. |
+| `auth_identities` | `user_id`, `provider`, `subject`, `verified_at`, `metadata` | Unique (`provider`, `subject`). Subject is an email, a wallet public key or a Telegram ID. |
+| `sessions` | `user_id`, `token_hash`, `expires_at`, `revoked_at`, `ip`, `user_agent` | Only a hash of the token is stored. |
+| `user_settings` | `user_id`, `default_exit_size_usd`, `telegram_min_severity`, `hide_critical_default`, `timezone` | One row per user, created with the user. |
+
 ### Scores
 
 | Table | Key columns | Notes |
@@ -52,7 +61,6 @@ Deleting a token deletes its pools, snapshots, candles, quotes and scores (used 
 | `system_settings` | `key`, `value_type`, `value`, `allowed_values`, `min_value`, `max_value`, `description`, `updated_by`, `updated_at` | `value_type` has a CHECK constraint. |
 | `audit_events` | `actor_user_id`, `action`, `target_type`, `target_id`, `payload_hash`, `payload_json`, `created_at` | Append-only: application code never updates or deletes. |
 
-`updated_by` and `actor_user_id` get their foreign keys to `users` in Task 3.1.
 
 ## 3. Enums
 
@@ -66,6 +74,9 @@ Values mirror `packages/shared`; a test fails if they differ.
 | `DexType` | `cpmm`, `clmm`, `dlmm`, `bonding_curve`, `unknown` |
 | `TokenProgram` | `spl`, `token2022` |
 | `ExitMethod` | `jupiter_quote`, `jupiter_quote_via_sol`, `amm_estimate`, `bonding_curve` |
+| `UserRole` | `user`, `admin` |
+| `IdentityProvider` | `email`, `wallet`, `telegram` |
+| `Severity` | `info`, `warning`, `high`, `critical` |
 | `ScoreKind` | `entry`, `safety`, `exitability` |
 | `ScoreStatus` | `OK`, `INSUFFICIENT_DATA` |
 | `ThesisState` | `ACTIVE`, `CONFIRMED`, `WEAKENING`, `INVALIDATED`, `EXPIRED`, `BLOCKED`, `NO_SETUP` |

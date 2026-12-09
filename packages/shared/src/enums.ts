@@ -71,6 +71,9 @@ export const CandidateState = [
 export type CandidateState = (typeof CandidateState)[number];
 
 // TDD §8
+export const UserRole = ['user', 'admin'] as const;
+export type UserRole = (typeof UserRole)[number];
+
 export const IdentityProvider = ['email', 'wallet', 'telegram'] as const;
 export type IdentityProvider = (typeof IdentityProvider)[number];
 

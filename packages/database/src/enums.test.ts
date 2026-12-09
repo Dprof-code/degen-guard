@@ -14,6 +14,9 @@ describe('Prisma enums', () => {
     'ScoreKind',
     'ScoreStatus',
     'ThesisState',
+    'UserRole',
+    'IdentityProvider',
+    'Severity',
   ] as const)('%s matches packages/shared', (name) => {
     expect(Object.values($Enums[name])).toEqual([...shared[name]]);
   });
