@@ -18,13 +18,13 @@ export function Term({ id, children }: { id: TermId; children?: ReactNode }) {
         <Popover.Content
           sideOffset={6}
           collisionPadding={12}
-          className="border-ink bg-surface z-20 max-w-72 rounded-lg border p-3 text-sm"
+          className="border-line-strong bg-raised z-50 max-w-72 rounded-lg border p-3 text-sm shadow-lg"
         >
           <p>{entry.meaning}</p>
           <Link href={`/glossary#${id}`} className="text-accent mt-2 inline-block underline">
             Open the glossary
           </Link>
-          <Popover.Arrow className="fill-ink" />
+          <Popover.Arrow className="fill-line-strong" />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

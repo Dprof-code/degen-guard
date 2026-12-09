@@ -24,7 +24,7 @@ export function SettingsView() {
   if (isPending || me === null) return <p className="text-muted mt-6">Loading your settings…</p>;
   if (isError) {
     return (
-      <p role="alert" className="text-critical mt-6 font-semibold">
+      <p role="alert" className="text-critical-fg mt-6 font-semibold">
         We could not load your settings. Refresh to try again.
       </p>
     );

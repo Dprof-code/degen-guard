@@ -80,7 +80,7 @@ function PositionHeader({ position }: { position: PositionDetail }) {
           </Button>
         )}
         {close.isError && (
-          <span role="alert" className="text-critical text-sm">
+          <span role="alert" className="text-critical-fg text-sm">
             {problemText(close.error)}
           </span>
         )}
@@ -175,12 +175,12 @@ function PnLCard({ position }: { position: PositionDetail }) {
         )}
       </form>
       {bad && (
-        <p role="alert" className="text-critical mt-1 text-sm">
+        <p role="alert" className="text-critical-fg mt-1 text-sm">
           Enter a price above zero.
         </p>
       )}
       {save.isError && (
-        <p role="alert" className="text-critical mt-1 text-sm">
+        <p role="alert" className="text-critical-fg mt-1 text-sm">
           {problemText(save.error)}
         </p>
       )}
@@ -275,12 +275,12 @@ function AlertShortcut({
         Add alert
       </Button>
       {bad && (
-        <span role="alert" className="text-critical w-full text-sm">
+        <span role="alert" className="text-critical-fg w-full text-sm">
           Enter a price above zero.
         </span>
       )}
       {make.isError && (
-        <span role="alert" className="text-critical w-full text-sm">
+        <span role="alert" className="text-critical-fg w-full text-sm">
           {problemText(make.error)}
         </span>
       )}

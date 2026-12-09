@@ -22,7 +22,7 @@ export function PnlText({ position }: { position: PositionView }) {
   if (position.pnl === null) return <span className="text-muted">Price not available yet</span>;
   const loss = position.pnl.pct < 0;
   return (
-    <span className={loss ? 'text-critical' : undefined}>
+    <span className={loss ? 'text-critical-fg' : undefined}>
       {formatUsd(position.pnl.usd)} ({formatPercent(position.pnl.pct)})
     </span>
   );
@@ -40,7 +40,7 @@ export function PositionsView() {
   if (positions.isPending) return <p className="text-muted mt-6">Loading your positions…</p>;
   if (positions.isError) {
     return (
-      <p role="alert" className="text-critical mt-6">
+      <p role="alert" className="text-critical-fg mt-6">
         We could not load your positions. Try again.
       </p>
     );

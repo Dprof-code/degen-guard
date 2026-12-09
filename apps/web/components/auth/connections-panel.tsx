@@ -65,7 +65,7 @@ export function ConnectionsPanel({ identities }: { identities: MeResponse['ident
         ))}
       </ul>
       {unlink.error && (
-        <p role="alert" className="text-critical font-semibold">
+        <p role="alert" className="text-critical-fg font-semibold">
           {unlink.error instanceof ApiError
             ? unlink.error.message
             : 'Could not remove it. Try again.'}

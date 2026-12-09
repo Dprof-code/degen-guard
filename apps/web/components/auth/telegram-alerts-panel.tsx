@@ -110,7 +110,7 @@ export function TelegramAlertsPanel({ telegram }: { telegram: MeResponse['telegr
       )}
 
       {failure && (
-        <p role="alert" className="text-critical font-semibold">
+        <p role="alert" className="text-critical-fg font-semibold">
           {notSetUp
             ? 'Telegram is not set up on this server yet.'
             : 'That did not work. Try again.'}

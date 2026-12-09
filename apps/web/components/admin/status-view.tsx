@@ -107,7 +107,7 @@ function DeadLetters() {
   if (letters.isPending) return <p className="text-muted">Loading failed jobs…</p>;
   if (letters.isError)
     return (
-      <p role="alert" className="text-critical">
+      <p role="alert" className="text-critical-fg">
         Could not load failed jobs.
       </p>
     );
@@ -157,7 +157,7 @@ export function StatusView() {
   if (status.isPending) return <p className="text-muted mt-6">Loading status…</p>;
   if (status.isError) {
     return (
-      <p role="alert" className="text-critical mt-6">
+      <p role="alert" className="text-critical-fg mt-6">
         Could not load the status. Try again shortly.
       </p>
     );

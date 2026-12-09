@@ -179,7 +179,7 @@ function WalletCard({
         </>
       )}
       {add.isError && (
-        <p role="alert" className="text-critical">
+        <p role="alert" className="text-critical-fg">
           Could not add them. Try again.
         </p>
       )}
@@ -202,7 +202,7 @@ export function WalletView() {
   }
   if (holdings.isError) {
     return (
-      <p role="alert" className="text-critical mt-6">
+      <p role="alert" className="text-critical-fg mt-6">
         We could not load your wallets. Try again shortly.
       </p>
     );

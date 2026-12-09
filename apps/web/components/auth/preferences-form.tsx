@@ -67,7 +67,7 @@ export function PreferencesForm({ settings }: { settings: Settings }) {
           className="mt-1 max-w-40"
         />
         {!sizeValid && (
-          <p className="text-critical text-sm font-semibold">Enter $10 to $1,000,000.</p>
+          <p className="text-critical-fg text-sm font-semibold">Enter $10 to $1,000,000.</p>
         )}
       </div>
       <div>
@@ -125,12 +125,12 @@ export function PreferencesForm({ settings }: { settings: Settings }) {
           Save
         </Button>
         {save.isSuccess && (
-          <span role="status" className="text-good font-semibold">
+          <span role="status" className="text-good-fg font-semibold">
             Saved
           </span>
         )}
         {save.error && (
-          <span role="alert" className="text-critical font-semibold">
+          <span role="alert" className="text-critical-fg font-semibold">
             {save.error instanceof ApiError ? save.error.message : 'Could not save. Try again.'}
           </span>
         )}

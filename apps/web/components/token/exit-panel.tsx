@@ -62,7 +62,7 @@ export function ExitSizePicker({ size, onChange }: PickerProps) {
         </form>
       </div>
       {invalid && (
-        <p role="alert" className="text-critical mt-1 text-sm font-semibold">
+        <p role="alert" className="text-critical-fg mt-1 text-sm font-semibold">
           Enter an amount between $10 and $1,000,000.
         </p>
       )}

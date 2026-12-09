@@ -1,22 +1,47 @@
 @import 'tailwindcss';
 
+/*
+ * Design tokens. Dark, layered surfaces; one violet accent for interaction;
+ * green / amber / red only ever mean a condition, and always come with a word or shape.
+ * Foreground ("-fg") variants are tuned for text on dark surfaces (WCAG AA).
+ */
 @theme {
-  --color-paper: #eef1f4;
-  --color-surface: #ffffff;
-  --color-ink: #14213d;
-  --color-muted: #4d5b76;
-  --color-line: #d5dbe5;
-  --color-accent: #2b4acb;
+  --color-paper: #080c14; /* page */
+  --color-surface: #0f1522; /* panels */
+  --color-raised: #161e30; /* inputs, hovered rows, popovers */
+  --color-ink: #e9eef8; /* primary text */
+  --color-muted: #9aa7c2; /* secondary text */
+  --color-line: #232d44; /* borders, empty meter segments */
+  --color-line-strong: #36435f;
 
-  /* Risk ramp: always paired with a word, never colour alone. */
-  --color-critical: #b3261e;
-  --color-high: #b4540f;
-  --color-caution: #8a6100;
-  --color-fair: #1d6f78;
-  --color-good: #1f7a4d;
+  --color-brand: #6a5af0; /* filled controls, white text on it */
+  --color-brand-strong: #5848dc;
+  --color-accent: #a89dff; /* links and accents on dark */
+
+  /* Fills (white text sits on these). */
+  --color-critical: #d23a43;
+  --color-high: #c2570f;
+  --color-caution: #a87a00;
+  --color-fair: #1e8f9c;
+  --color-good: #1f9d63;
+  /* Text on dark surfaces. */
+  --color-critical-fg: #ff8d86;
+  --color-high-fg: #ffa466;
+  --color-caution-fg: #f2c04a;
+  --color-fair-fg: #5fd0dc;
+  --color-good-fg: #5bd69b;
 
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --radius-panel: 0.75rem;
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.28);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -24,6 +49,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -34,16 +60,44 @@ h3 {
   text-wrap: balance;
 }
 
+/* Numbers and addresses line up in columns. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
 :focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: rgb(106 90 240 / 0.45);
 }
 
 /* The part of a scale a capped score cannot reach. */
 .hatched {
   background-image: repeating-linear-gradient(
     135deg,
-    rgb(20 33 61 / 0.55) 0 2px,
+    rgb(233 238 248 / 0.5) 0 2px,
     transparent 2px 6px
   );
+}
+
+/* A faint grid behind the landing hero: structure, not decoration of data. */
+.grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgb(154 167 194 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(154 167 194 / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

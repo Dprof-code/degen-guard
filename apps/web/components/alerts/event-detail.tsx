@@ -29,7 +29,7 @@ export function EventDetail({ id }: { id: string }) {
   if (event.isPending) return <p className="text-muted mt-6">Loading…</p>;
   if (event.isError) {
     return (
-      <p role="alert" className="text-critical mt-6 font-semibold">
+      <p role="alert" className="text-critical-fg mt-6 font-semibold">
         We could not find that alert.{' '}
         <Link href="/alerts" className="text-accent underline">
           Back to your alerts
@@ -141,7 +141,7 @@ export function EventDetail({ id }: { id: string }) {
         </Button>
       )}
       {ack.error && (
-        <p role="alert" className="text-critical font-semibold">
+        <p role="alert" className="text-critical-fg font-semibold">
           Could not update this alert. Try again.
         </p>
       )}

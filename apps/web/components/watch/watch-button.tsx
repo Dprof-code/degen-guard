@@ -73,7 +73,7 @@ export function WatchButton({ mint }: { mint: string }) {
         </p>
       )}
       {failed && (
-        <p role="alert" className="text-critical mt-2 font-semibold">
+        <p role="alert" className="text-critical-fg mt-2 font-semibold">
           {failed instanceof ApiError ? failed.message : 'Could not update your watchlist.'}
         </p>
       )}

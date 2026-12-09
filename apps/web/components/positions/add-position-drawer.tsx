@@ -81,7 +81,7 @@ export function AddPositionDrawer() {
                 aria-invalid={!!errors['mint']}
               />
               {errors['mint'] && (
-                <span role="alert" className="text-critical text-sm">
+                <span role="alert" className="text-critical-fg text-sm">
                   {errors['mint']}
                 </span>
               )}
@@ -97,7 +97,7 @@ export function AddPositionDrawer() {
                 aria-invalid={!!errors['quantity']}
               />
               {errors['quantity'] && (
-                <span role="alert" className="text-critical text-sm">
+                <span role="alert" className="text-critical-fg text-sm">
                   {errors['quantity']}
                 </span>
               )}
@@ -116,7 +116,7 @@ export function AddPositionDrawer() {
               />
               <span className="text-muted text-sm">Without it we cannot show profit or loss.</span>
               {errors['entry'] && (
-                <span role="alert" className="text-critical block text-sm">
+                <span role="alert" className="text-critical-fg block text-sm">
                   {errors['entry']}
                 </span>
               )}
@@ -132,7 +132,7 @@ export function AddPositionDrawer() {
               />
             </label>
             {problem && (
-              <p role="alert" className="text-critical text-sm">
+              <p role="alert" className="text-critical-fg text-sm">
                 {problem}
               </p>
             )}

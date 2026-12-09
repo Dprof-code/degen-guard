@@ -83,12 +83,12 @@ function SettingRow({ setting }: { setting: Setting }) {
           </Button>
         </div>
         {rejected && (
-          <p role="alert" className="text-critical text-sm font-semibold">
+          <p role="alert" className="text-critical-fg text-sm font-semibold">
             That value is not allowed. Use {rangeHint(setting)}.
           </p>
         )}
         {save.isError && !rejected && (
-          <p role="alert" className="text-critical text-sm font-semibold">
+          <p role="alert" className="text-critical-fg text-sm font-semibold">
             Could not save. Try again.
           </p>
         )}
@@ -107,7 +107,7 @@ export function SettingsView() {
   if (settings.isPending) return <p className="text-muted mt-6">Loading settings…</p>;
   if (settings.isError)
     return (
-      <p role="alert" className="text-critical mt-6">
+      <p role="alert" className="text-critical-fg mt-6">
         Could not load settings.
       </p>
     );

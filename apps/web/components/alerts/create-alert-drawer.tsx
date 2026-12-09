@@ -88,7 +88,7 @@ export function CreateAlertDrawer({ mint }: { mint: string }) {
           />
         )}
         {error && (
-          <p id={`${id}-error`} role="alert" className="text-critical text-sm font-semibold">
+          <p id={`${id}-error`} role="alert" className="text-critical-fg text-sm font-semibold">
             {error}
           </p>
         )}
@@ -159,7 +159,7 @@ export function CreateAlertDrawer({ mint }: { mint: string }) {
             )}
 
             {create.error && (
-              <p role="alert" className="text-critical font-semibold">
+              <p role="alert" className="text-critical-fg font-semibold">
                 {create.error instanceof ApiError
                   ? create.error.message
                   : 'Could not save the alert.'}

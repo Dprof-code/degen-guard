@@ -89,7 +89,7 @@ export function DefaultSizeStep({ current }: { current: string }) {
           className="mt-1 max-w-40"
         />
         {!ok && (
-          <p role="alert" className="text-critical text-sm font-semibold">
+          <p role="alert" className="text-critical-fg text-sm font-semibold">
             Enter $10 to $1,000,000.
           </p>
         )}
@@ -101,7 +101,7 @@ export function DefaultSizeStep({ current }: { current: string }) {
         <p role="status">Saved. We will use ${Number(size).toLocaleString('en-US')}.</p>
       )}
       {save.isError && (
-        <p role="alert" className="text-critical font-semibold">
+        <p role="alert" className="text-critical-fg font-semibold">
           {save.error instanceof ApiError ? save.error.message : 'Could not save. Try again.'}
         </p>
       )}

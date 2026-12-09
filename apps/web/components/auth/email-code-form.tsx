@@ -84,7 +84,7 @@ export function EmailCodeForm({ link = false, onDone }: Props) {
         </div>
       )}
       {problem && (
-        <p role="alert" className="text-critical font-semibold">
+        <p role="alert" className="text-critical-fg font-semibold">
           {problem}
         </p>
       )}
