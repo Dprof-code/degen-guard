@@ -281,6 +281,13 @@ Provider: **[PROVISIONAL]** Helius free tier (key server-side). Public mainnet R
 | D-70 | `WEAKENING` does not recover. Missing inputs neither confirm nor cancel; a missing Entry score keeps the low-Entry run as it is. The 5-min close is the last finished candle. |
 | D-71 | Only real setups are stored; `NO_SETUP` and a never-created `BLOCKED` are computed each time. `GET /tokens/{mint}/thesis` returns the thesis of the latest analysis. |
 
+### 5.18 Decided during Task 2.8 **[PROVISIONAL]**
+
+| ID | Decision |
+|---|---|
+| D-72 | The web app forwards `/api/*` to `API_ORIGIN` (default `http://127.0.0.1:4000`), a server-side, non-secret setting. `proxy.ts` sits at the app root, where Next.js 16 looks for it. |
+| D-73 | shadcn-style components are written by hand on Radix, only the ones used. Fonts are installed packages, so builds need no font service. Light theme only. |
+
 ---
 
 ## 6. Technical assumptions to verify on Day 1 (Claude Code checklist)
@@ -348,6 +355,7 @@ Consistency rule: names of scores, factors, risk flags, alert types, queues, sev
 |---|---|
 | 2026-12-08 | Initial audit. Added C-1…C-5, verified provider facts, A-1…A-16, D-1…D-15, O-1…O-3, re-dated plan. |
 | 2026-12-08 | Corrected §3.1, A-10 and §6 from the CoinGecko docs (pools/multi max 50, volume breakdown param, `label` field, candle and trade params, megafilter params). Not yet confirmed with a live key. |
+| 2026-12-09 | Task 2.8: added D-72 and D-73. |
 | 2026-12-09 | Task 2.7: added D-69 to D-71. |
 | 2026-12-09 | Task 2.6: added D-67 and D-68. |
 | 2026-12-09 | Task 2.5: added D-65 and D-66. |
