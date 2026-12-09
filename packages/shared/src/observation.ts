@@ -115,3 +115,6 @@ export type TokenObservationSet = {
   /** Authorities where the RPC and CoinGecko differ (DATA_DISAGREEMENT). */
   disagreements: ('mintAuthority' | 'freezeAuthority')[];
 };
+
+/** Jobs that start and stop a replay run, on the maintenance queue. */
+export const REPLAY_JOBS = { start: 'start-replay', stop: 'stop-replay' } as const;
