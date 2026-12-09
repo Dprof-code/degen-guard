@@ -245,7 +245,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 2.6 — [Testing] Golden fixtures
 
-- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1  |  **Status:** ☑ Done (9 Dec)
 - **Dependencies:** Task 2.5, Task 1.9
 
 **What to do:** Convert recordings into 6 golden fixtures (SCORING §10). Commit expected outputs. Add a `pnpm test:golden` diff report.
