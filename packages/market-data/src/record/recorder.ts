@@ -4,7 +4,13 @@ import { selectPrimaryPool, topPools, USDC_MINT } from '../observe/primary-pool.
 import { recordingTicks, type RecordTask } from './schedule.js';
 
 export type RecordedToken =
-  | { outcome: 'ok'; primaryPool: string; pools: string[] }
+  | {
+      outcome: 'ok';
+      primaryPool: string;
+      pools: string[];
+      /** Pool refreshes that never happened because the process fell behind. */
+      missedPolls: number;
+    }
   | { outcome: 'not_supported' | 'unavailable' };
 
 export type RecorderClock = {
@@ -76,19 +82,34 @@ export async function recordToken(
     },
   };
 
+  await coinGecko.pool(primaryPool);
+
   const startedAt = clock.now();
-  for (const tick of recordingTicks(minutes)) {
+  const ticks = recordingTicks(minutes);
+  const due = new Set<RecordTask>();
+  let missedPolls = 0;
+  for (const [index, tick] of ticks.entries()) {
     const wait = startedAt + tick.atS * 1000 - clock.now();
     if (wait > 0) await clock.sleep(wait);
 
+    for (const task of tick.tasks) due.add(task);
+    // Behind schedule (a slow provider, a sleeping computer): a missed reading cannot be
+    // taken later, so what is overdue runs once instead of all at the same moment.
+    const next = ticks[index + 1];
+    if (next && clock.now() >= startedAt + next.atS * 1000) {
+      missedPolls += 1;
+      continue;
+    }
+
     // Price and decimals first, so the quotes of this tick can use them.
-    const first = tick.tasks.filter((task) => task === 'pools' || task === 'security');
-    const rest = tick.tasks.filter((task) => task !== 'pools' && task !== 'security');
+    const tasks = [...due];
+    due.clear();
+    const first = tasks.filter((task) => task === 'pools' || task === 'security');
+    const rest = tasks.filter((task) => task !== 'pools' && task !== 'security');
     await Promise.all(first.map((task) => work[task]()));
     await Promise.all(rest.map((task) => work[task]()));
-    if (tick.atS === 0) await coinGecko.pool(primaryPool);
   }
 
   await Promise.all(quotes);
-  return { outcome: 'ok', primaryPool, pools };
+  return { outcome: 'ok', primaryPool, pools, missedPolls };
 }

@@ -66,7 +66,7 @@ describe('recordToken', () => {
 
     const result = await recordToken(providers, { mint: MINT, minutes: 30 }, clock);
 
-    expect(result).toEqual({ outcome: 'ok', primaryPool: POOL, pools: [POOL] });
+    expect(result).toEqual({ outcome: 'ok', primaryPool: POOL, pools: [POOL], missedPolls: 0 });
     expect(elapsed()).toBe(30 * 60 * 1000);
     expect(calls).toEqual({
       poolsMulti: 61,
@@ -81,6 +81,28 @@ describe('recordToken', () => {
     // Eight size buckets, seven times; $100 at $0.50 with 6 decimals.
     expect(sold).toHaveLength(56);
     expect(sold[0]).toBe(200_000_000n);
+  });
+
+  it('does not fire missed polls all at once after the computer sleeps', async () => {
+    const { providers, calls } = stubs(listed);
+    let time = 0;
+    let slept = false;
+    const clock: RecorderClock = {
+      now: () => time,
+      sleep: (ms) => {
+        // The first wait lasts ten minutes instead of 30 seconds.
+        time += slept ? ms : 10 * 60 * 1000;
+        slept = true;
+        return Promise.resolve();
+      },
+    };
+
+    const result = await recordToken(providers, { mint: MINT, minutes: 30 }, clock);
+
+    expect(result).toMatchObject({ missedPolls: 19 });
+    expect(calls.poolsMulti).toBe(61 - 19);
+    // The candles due at 5 and 10 minutes are asked for once, on waking.
+    expect(calls.candles).toBe(6);
   });
 
   it('records nothing more for a token without a usable pool', async () => {

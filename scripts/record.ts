@@ -91,7 +91,8 @@ async function record(mint: string) {
   const total = Object.values(summary.saved).reduce((sum, count) => sum + count, 0);
   console.log(
     `${mint}: ${result.outcome}, ${String(total)} responses ` +
-      `(${String(summary.non200)} not 200, ${String(summary.problems.length)} not saved)`,
+      `(${String(summary.non200)} not 200, ${String(summary.problems.length)} not saved, ` +
+      `${String(result.outcome === 'ok' ? result.missedPolls : 0)} polls missed)`,
   );
   return result.outcome === 'ok' && summary.problems.length === 0;
 }
