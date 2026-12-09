@@ -67,6 +67,21 @@ enum ExitMethod {
   @@map("exit_method")
 }
 
+enum ScoreKind {
+  entry
+  safety
+  exitability
+
+  @@map("score_kind")
+}
+
+enum ScoreStatus {
+  OK
+  INSUFFICIENT_DATA
+
+  @@map("score_status")
+}
+
 model Token {
   id          String        @id @default(uuid(7)) @db.Uuid
   mint        String        @unique
@@ -84,6 +99,7 @@ model Token {
   securitySnapshots TokenSecuritySnapshot[]
   holderSnapshots   HolderSnapshot[]
   exitQuotes        ExitQuote[]
+  scores            TokenScore[]
 
   @@map("tokens")
 }
@@ -230,6 +246,49 @@ model ExitQuote {
   @@index([tokenId, observedAt(sort: Desc)])
   @@index([observedAt], type: Brin)
   @@map("exit_quotes")
+}
+
+/// Never updated in place: each analysis adds rows (PRD §14).
+model TokenScore {
+  id               String      @id @default(uuid(7)) @db.Uuid
+  tokenId          String      @map("token_id") @db.Uuid
+  kind             ScoreKind
+  value            Int?
+  status           ScoreStatus
+  label            String
+  confidence       Decimal     @db.Decimal(5, 4)
+  coverage         Decimal     @db.Decimal(5, 4)
+  flags            String[]
+  overridesJson    Json        @map("overrides_json")
+  method           ExitMethod?
+  positionSizeUsd  Decimal?    @map("position_size_usd") @db.Decimal(20, 2)
+  scoringVersion   String      @map("scoring_version")
+  inputsHash       String      @map("inputs_hash")
+  snapshotRefsJson Json        @map("snapshot_refs_json")
+  asOf             DateTime    @map("as_of") @db.Timestamptz(3)
+  isSimulated      Boolean     @default(false) @map("is_simulated")
+
+  token      Token            @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  components ScoreComponent[]
+
+  @@index([tokenId, kind, asOf(sort: Desc)])
+  @@map("token_scores")
+}
+
+model ScoreComponent {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  tokenScoreId String   @map("token_score_id") @db.Uuid
+  factorCode   String   @map("factor_code")
+  weight       Decimal  @db.Decimal(6, 2)
+  value        Decimal? @db.Decimal(5, 2)
+  contribution Decimal? @db.Decimal(5, 2)
+  coverage     Decimal  @db.Decimal(5, 4)
+  inputsJson   Json     @map("inputs_json")
+
+  tokenScore TokenScore @relation(fields: [tokenScoreId], references: [id], onDelete: Cascade)
+
+  @@index([tokenScoreId])
+  @@map("score_components")
 }
 
 model ProviderError {

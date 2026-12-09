@@ -33,7 +33,14 @@ A value too large for its column (for example an absurd FDV) must be stored as `
 | `holder_snapshots` | `token_id`, `holders_json` (top ≤ 40), `holder_count_series_json` | |
 | `exit_quotes` | `token_id`, `size_usd`, `method`, `loss_pct`, `out_usd`, `raw_ref` | `loss_pct` null when no estimate exists. |
 
-Deleting a token deletes its pools, snapshots, candles and quotes (used to purge simulated data).
+Deleting a token deletes its pools, snapshots, candles, quotes and scores (used to purge simulated data).
+
+### Scores
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `token_scores` | `token_id`, `kind`, `value`, `status`, `confidence`, `coverage`, `label`, `flags`, `overrides_json`, `method`, `position_size_usd`, `scoring_version`, `inputs_hash`, `snapshot_refs_json`, `as_of` | One row per score per analysis; never updated. `method` and `position_size_usd` are set for Exitability. |
+| `score_components` | `token_score_id`, `factor_code`, `weight`, `value`, `contribution`, `coverage`, `inputs_json` | One row per factor. |
 
 ### System
 
@@ -58,6 +65,8 @@ Values mirror `packages/shared`; a test fails if they differ.
 | `DexType` | `cpmm`, `clmm`, `dlmm`, `bonding_curve`, `unknown` |
 | `TokenProgram` | `spl`, `token2022` |
 | `ExitMethod` | `jupiter_quote`, `jupiter_quote_via_sol`, `amm_estimate`, `bonding_curve` |
+| `ScoreKind` | `entry`, `safety`, `exitability` |
+| `ScoreStatus` | `OK`, `INSUFFICIENT_DATA` |
 
 ## 4. Indexes
 
@@ -65,6 +74,7 @@ Values mirror `packages/shared`; a test fails if they differ.
 |---|---|
 | Unique | `tokens.mint`, `pools.address` |
 | (`pool_id` or `token_id`, `observed_at DESC`) | all snapshot tables, `exit_quotes` |
+| (`token_id`, `kind`, `as_of DESC`) | `token_scores` |
 | BRIN on `observed_at` | all snapshot tables, `exit_quotes` |
 | Other | `pools.token_id`; `provider_errors(provider, occurred_at DESC)`; `audit_events(target_type, target_id)` and `(created_at DESC)` |
 
