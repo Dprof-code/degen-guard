@@ -1,0 +1,26 @@
+{
+  "name": "@degenguard/risk-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --config ../../vitest.config.js --root ."
+  },
+  "dependencies": {
+    "@degenguard/indicators": "workspace:*",
+    "@degenguard/scoring": "workspace:*",
+    "@degenguard/shared": "workspace:*",
+    "@degenguard/validation": "workspace:*"
+  }
+}

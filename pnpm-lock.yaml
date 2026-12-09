@@ -166,6 +166,21 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/risk-engine:
+    dependencies:
+      '@degenguard/indicators':
+        specifier: workspace:*
+        version: link:../indicators
+      '@degenguard/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      '@degenguard/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@degenguard/validation':
+        specifier: workspace:*
+        version: link:../validation
+
   packages/scoring:
     dependencies:
       '@degenguard/indicators':
