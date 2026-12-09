@@ -8,6 +8,7 @@
   ],
   "dependencies": {
     "@degenguard/database": "workspace:*",
+    "decimal.js": "^10.6.0",
     "@degenguard/market-data": "workspace:*",
     "@degenguard/risk-engine": "workspace:*",
     "@degenguard/shared": "workspace:*",
