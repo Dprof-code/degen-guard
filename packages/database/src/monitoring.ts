@@ -46,10 +46,14 @@ export type TierRow = {
  * no longer monitored are removed. `changedAt` moves only when the tier itself changes.
  */
 export async function writeTierAssignments(prisma: PrismaClient, rows: TierRow[], now: Date) {
+  // Replayed tokens are put in a tier by their run, not by watchers, so they are left alone.
   const existing = new Map(
-    (await prisma.tokenMonitoring.findMany({ select: { tokenId: true, tier: true } })).map(
-      (row) => [row.tokenId, row.tier],
-    ),
+    (
+      await prisma.tokenMonitoring.findMany({
+        where: { token: { isSimulated: false } },
+        select: { tokenId: true, tier: true },
+      })
+    ).map((row) => [row.tokenId, row.tier]),
   );
   const keep = new Set(rows.map((row) => row.tokenId));
   const gone = [...existing.keys()].filter((tokenId) => !keep.has(tokenId));
@@ -80,6 +84,36 @@ export async function writeTierAssignments(prisma: PrismaClient, rows: TierRow[]
 }
 
 /** The tokens currently in a tier. */
+/** A replay run watches its own token: a tier, until the run stops. */
+export async function setReplayTier(prisma: PrismaClient, mint: string, tier: number, now: Date) {
+  const token = await prisma.token.findUnique({
+    where: { mint },
+    select: { id: true, isSimulated: true },
+  });
+  // Only replayed tokens: a real token's tier comes from its watchers.
+  if (!token?.isSimulated) return false;
+  await prisma.tokenMonitoring.upsert({
+    where: { tokenId: token.id },
+    create: {
+      tokenId: token.id,
+      tier,
+      reasons: ['replay'],
+      capacityLimited: false,
+      assignedAt: now,
+      changedAt: now,
+    },
+    update: { tier, reasons: ['replay'], assignedAt: now, changedAt: now },
+  });
+  return true;
+}
+
+export async function clearReplayTier(prisma: PrismaClient, mint: string) {
+  const { count } = await prisma.tokenMonitoring.deleteMany({
+    where: { token: { mint, isSimulated: true } },
+  });
+  return count > 0;
+}
+
 export async function readTierTokens(prisma: PrismaClient, tier: number) {
   const rows = await prisma.tokenMonitoring.findMany({
     where: { tier },

@@ -7,7 +7,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createPrismaClient } from '../src/client.js';
 import type { PrismaClient } from '../src/generated/prisma/client.js';
-import { readTierTokens, readTokenWatchers, writeTierAssignments } from '../src/monitoring.js';
+import {
+  clearReplayTier,
+  readTierTokens,
+  readTokenWatchers,
+  setReplayTier,
+  writeTierAssignments,
+} from '../src/monitoring.js';
 
 const packageDir = fileURLToPath(new URL('..', import.meta.url));
 const rootEnv = fileURLToPath(new URL('../../../.env', import.meta.url));
@@ -135,5 +141,30 @@ describe('writeTierAssignments', () => {
     });
     expect((await readTierTokens(prisma, 2)).map((t) => t.mint)).toEqual(['mint-a']);
     expect(await readTierTokens(prisma, 1)).toEqual([]);
+  });
+});
+
+describe('replay tiers', () => {
+  it('puts a replayed token in a tier, which the tier assignment leaves alone', async () => {
+    expect(await setReplayTier(prisma, 'mint-sim', 1, T0)).toBe(true);
+    expect((await readTierTokens(prisma, 1)).map((t) => t.mint)).toEqual(['mint-sim']);
+
+    await writeTierAssignments(prisma, [], T0);
+    expect((await readTierTokens(prisma, 1)).map((t) => t.mint)).toEqual(['mint-sim']);
+  });
+
+  it('moves it between tiers and clears it when the run stops', async () => {
+    await setReplayTier(prisma, 'mint-sim', 2, T0);
+    expect(await readTierTokens(prisma, 1)).toEqual([]);
+    expect((await readTierTokens(prisma, 2)).map((t) => t.mint)).toEqual(['mint-sim']);
+    expect(await clearReplayTier(prisma, 'mint-sim')).toBe(true);
+    expect(await clearReplayTier(prisma, 'mint-sim')).toBe(false);
+    expect(await readTierTokens(prisma, 2)).toEqual([]);
+  });
+
+  it('refuses to tier a real token or one that does not exist', async () => {
+    expect(await setReplayTier(prisma, 'mint-a', 1, T0)).toBe(false);
+    expect(await setReplayTier(prisma, 'mint-nobody', 1, T0)).toBe(false);
+    expect(await clearReplayTier(prisma, 'mint-a')).toBe(false);
   });
 });
