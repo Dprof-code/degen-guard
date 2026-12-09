@@ -1,0 +1,70 @@
+# Checks that must be green before anything merges (CLAUDE.md §7).
+# Tests never call live providers: no provider keys are set here.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  TZ: UTC
+
+jobs:
+  checks:
+    name: typecheck, lint, unit and golden tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      # SCORING §10: recorded real data through the whole pipeline, offline.
+      - run: pnpm test:golden
+
+  database:
+    name: tests against real Postgres and Redis
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: degenguard
+          POSTGRES_PASSWORD: degenguard
+          POSTGRES_DB: degenguard
+        ports: ['5440:5432']
+        options: >-
+          --health-cmd "pg_isready -U degenguard -d degenguard"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6390:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://degenguard:degenguard@localhost:5440/degenguard
+      REDIS_URL: redis://localhost:6390
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:db
+      - run: pnpm test:redis
