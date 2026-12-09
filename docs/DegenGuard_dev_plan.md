@@ -462,7 +462,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 4.7 — [Backend+Frontend] Manual positions (FR-WATCH-04, 05)
 
-- **Priority:** P1  |  **Est. hours:** 1  |  **Status:** ☐ Not started
+- **Priority:** P1  |  **Est. hours:** 1  |  **Status:** ☑ Done
 - **Dependencies:** Task 3.6, Task 2.4
 
 **What to do:** Model positions. CRUD API; T1 tiering; `/positions` + `/positions/[id]` with value, PnL (only with entry price), exitability at position size, TARGET_HIT/STOP_HIT alert shortcuts.
