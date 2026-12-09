@@ -7,6 +7,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { SIM_PREFIX } from '@degenguard/shared';
+
 import type { Providers } from '../observe/collect.js';
 import type { RecordedResponse } from '../record/capture.js';
 import { openingTime, providersOver, readRecording, RECORDED_HOSTS } from '../record/replay.js';
@@ -14,7 +16,6 @@ import { createReplayClock, type ReplayClock } from './clock.js';
 import { isSimulation, type Scenario } from './scenario.js';
 import { transformResponse } from './transform.js';
 
-export const SIM_PREFIX = 'SIM-';
 export const simMint = (mint: string) => `${SIM_PREFIX}${mint}`;
 
 export type ReplayRun = {

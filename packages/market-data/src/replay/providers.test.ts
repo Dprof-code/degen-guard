@@ -63,6 +63,12 @@ describe('replay providers', () => {
     );
   });
 
+  it('marks what it analyzes as simulated, even a plain recording', async () => {
+    const result = await setup().collect();
+    if (result.outcome !== 'ok') throw new Error('expected ok');
+    expect(result.set.isSimulated).toBe(true);
+  });
+
   it('does not know the real mint or any other token', async () => {
     const { collect } = setup();
     expect((await collect(MINT)).outcome).toBe('not_supported');
