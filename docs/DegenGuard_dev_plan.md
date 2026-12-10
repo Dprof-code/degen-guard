@@ -580,7 +580,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 6.3 — [DevOps] Production deploy (VPS + Vercel + webhook)
 
-- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ◐ Drafted and tested locally (2026-12-10). Not deployed: needs the owner's VPS, Cloudflare, GitHub, Vercel and key setup. Runbook: `docs/DEPLOYMENT.md`; decision D-233.
 - **Dependencies:** Task 6.1
 
 **What to do:** GitHub Actions: build/push images to GHCR, SSH deploy, `prisma migrate deploy`. VPS `.env` (live mode), Caddy TLS on API hostname. Vercel project with rewrite + env. `pnpm telegram:set-webhook`; BotFather `/setdomain` for Login Widget. Nightly `pg_dump` cron. Smoke test production. Check `/api/docs` disabled in production and no secrets in web bundle.
