@@ -20,9 +20,24 @@ const STATE_COPY: Record<string, string> = {
     'Off. Telegram says the bot was blocked or the chat deleted. Open the bot and send /start to turn it back on.',
 };
 
+type TelegramLink = { deepLink: string; expiresAt: string };
+
+/**
+ * Keeps the link on screen and also opens it. If the browser blocks the new tab, the visible
+ * "Open Telegram" link still works.
+ */
+export function showAndOpenLink(
+  link: TelegramLink,
+  show: (link: TelegramLink) => void,
+  open: (url: string, target: string, features: string) => unknown,
+): void {
+  show(link);
+  open(link.deepLink, '_blank', 'noopener,noreferrer');
+}
+
 export function TelegramAlertsPanel({ telegram }: { telegram: MeResponse['telegram'] }) {
   const queryClient = useQueryClient();
-  const [link, setLink] = useState<{ deepLink: string; expiresAt: string } | null>(null);
+  const [link, setLink] = useState<TelegramLink | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ME_KEY });
 
   // While a link is open, ask the account every few seconds whether the bot has used it.
@@ -35,7 +50,11 @@ export function TelegramAlertsPanel({ telegram }: { telegram: MeResponse['telegr
 
   const start = useMutation({
     mutationFn: startTelegramLink,
-    onSuccess: setLink,
+    onSuccess: (created) => {
+      showAndOpenLink(created, setLink, (url, target, features) =>
+        window.open(url, target, features),
+      );
+    },
   });
   const disconnect = useMutation({
     mutationFn: disconnectTelegram,
