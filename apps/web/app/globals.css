@@ -6,13 +6,13 @@
  * Foreground ("-fg") variants are tuned for text on dark surfaces (WCAG AA).
  */
 @theme {
-  --color-paper: #080c14; /* page */
-  --color-surface: #0f1522; /* panels */
-  --color-raised: #161e30; /* inputs, hovered rows, popovers */
-  --color-ink: #e9eef8; /* primary text */
-  --color-muted: #9aa7c2; /* secondary text */
-  --color-line: #232d44; /* borders, empty meter segments */
-  --color-line-strong: #36435f;
+  --color-paper: #141416; /* page */
+  --color-surface: #1b1b1e; /* panels */
+  --color-raised: #242428; /* inputs, hovered rows, popovers */
+  --color-ink: #ececee; /* primary text */
+  --color-muted: #a3a3ad; /* secondary text */
+  --color-line: #2b2b30; /* borders, empty meter segments */
+  --color-line-strong: #41414a;
 
   --color-brand: #6a5af0; /* filled controls, white text on it */
   --color-brand-strong: #5848dc;
@@ -48,13 +48,13 @@ html {
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --color-paper: #f3f5fa;
+  --color-paper: #f4f4f1;
   --color-surface: #ffffff;
-  --color-raised: #eceff7;
-  --color-ink: #0e1628;
-  --color-muted: #4a5875;
-  --color-line: #d8deeb;
-  --color-line-strong: #b4bed4;
+  --color-raised: #ebebe7;
+  --color-ink: #131316;
+  --color-muted: #55555e;
+  --color-line: #dcdcd6;
+  --color-line-strong: #bcbcb4;
 
   --color-brand: #5848dc;
   --color-brand-strong: #4a3bc4;
@@ -274,6 +274,110 @@ h3 {
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-item {
+    animation: none;
+  }
+}
+
+/* ---- Landing: ruled frame, dot field, cell glow, marquee ---------------------------- */
+
+/* The page column: visible rails on both sides, like a printed grid. */
+.frame {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  border-inline: 1px solid var(--color-line);
+}
+
+.rule-b {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Headlines: tight, medium weight, two tones. The second line steps back. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+.display .soft {
+  color: var(--color-muted);
+}
+
+/* Dots that light up around the pointer. --mx and --my are set from script. */
+.dot-field {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-ink) 22%, transparent) 1px,
+    transparent 1.4px
+  );
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(
+    380px circle at var(--mx, 62%) var(--my, 28%),
+    #000,
+    transparent 72%
+  );
+  mask-image: radial-gradient(380px circle at var(--mx, 62%) var(--my, 28%), #000, transparent 72%);
+}
+.dot-field-base {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-ink) 9%, transparent) 1px,
+    transparent 1.4px
+  );
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent);
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+
+/* A soft glow under the pointer inside a cell. */
+.cell {
+  position: relative;
+  isolation: isolate;
+}
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--color-brand) 16%, transparent),
+    transparent 70%
+  );
+}
+@media (hover: hover) {
+  .cell:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Mini interfaces that fade out at the bottom edge of their cell. */
+.fade-bottom {
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
+/* A strip that drifts sideways forever; two copies make the loop seamless. */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
     animation: none;
   }
 }

@@ -21,6 +21,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: me, isPending } = useMe();
   const signedIn = me != null && pathname !== '/login';
   const admin = me?.user.role === 'admin';
+  // The landing page draws its own frame edge to edge.
+  const landing = !signedIn && pathname === '/';
   const first = me?.identities[0];
   const name =
     me?.user.displayName ??
@@ -39,7 +41,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           className={
             signedIn
               ? 'mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:pb-10'
-              : 'mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-10 sm:px-6'
+              : landing
+                ? 'w-full flex-1'
+                : 'mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-10 sm:px-6'
           }
         >
           {children}
