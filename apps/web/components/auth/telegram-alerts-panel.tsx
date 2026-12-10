@@ -80,7 +80,7 @@ export function TelegramAlertsPanel({ telegram }: { telegram: MeResponse['telegr
       </div>
 
       {telegram.linked ? (
-        <div className="border-line bg-surface space-y-3 rounded-xl border p-4">
+        <div className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 space-y-3 p-4">
           <p>
             <span className="font-semibold">
               Connected{telegram.username ? ` as @${telegram.username}` : ''}.
@@ -98,7 +98,7 @@ export function TelegramAlertsPanel({ telegram }: { telegram: MeResponse['telegr
           </Button>
         </div>
       ) : (
-        <div className="border-line bg-surface space-y-3 rounded-xl border p-4">
+        <div className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 space-y-3 p-4">
           {link ? (
             <>
               <p>

@@ -125,7 +125,10 @@ function EventsList() {
       )}
       <ul className="space-y-3">
         {rows.map((event) => (
-          <li key={event.id} className="border-line bg-surface rounded-lg border p-4">
+          <li
+            key={event.id}
+            className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 p-4"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <SeverityBadge severity={event.severity} />
               <span className="text-muted text-sm">{EVENT_STATE_WORDS[event.state]}</span>
@@ -198,7 +201,10 @@ function DefinitionsList() {
       )}
       <ul className="space-y-3">
         {alerts.data.map((alert) => (
-          <li key={alert.id} className="border-line bg-surface rounded-lg border p-4">
+          <li
+            key={alert.id}
+            className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 p-4"
+          >
             <p className="font-semibold">
               <Link href={`/t/${alert.mint}`} className="text-accent underline">
                 {alert.symbol ? `$${alert.symbol}` : shortAddress(alert.mint)}

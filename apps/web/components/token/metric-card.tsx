@@ -15,7 +15,7 @@ export function MetricCard({
   tone?: 'good' | 'bad';
 }) {
   return (
-    <div className="border-line bg-surface rounded-lg border px-3 py-2.5">
+    <div className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 px-3 py-2.5">
       <dt className="text-muted text-xs">{label}</dt>
       <dd
         className={cn(
