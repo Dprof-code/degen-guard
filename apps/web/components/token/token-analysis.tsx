@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { InsightCard } from '@/components/ai/insight-card';
 import { CreateAlertDrawer } from '@/components/alerts/create-alert-drawer';
+import { DataCredit } from '@/components/data-credit';
 import { ScoreCard } from '@/components/score-card';
 import { SimulationBanner } from '@/components/simulation-banner';
 import { Icon } from '@/components/ui/icon';
@@ -125,12 +126,13 @@ export function TokenAnalysis({ mint }: { mint: string }) {
   return (
     <div className="space-y-5">
       {data.isSimulated && (
-        <div className="-mx-4 sm:-mx-6">
+        <div className="-mx-[var(--page-px)]">
           <SimulationBanner />
         </div>
       )}
       <TokenHeader analysis={data} />
       <MarketStrip analysis={data} />
+      <DataCredit />
       <CriticalBanner flags={data.flags} />
 
       <div className="grid gap-4 lg:grid-cols-3">
