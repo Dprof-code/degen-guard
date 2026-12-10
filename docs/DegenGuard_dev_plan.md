@@ -558,7 +558,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 6.1 — [Testing] Acceptance test sweep
 
-- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 2.5  |  **Status:** ◐ Done locally (2026-12-10): every §17 test is mapped in `docs/ACCEPTANCE_MATRIX.md`, scenario tests added, and the Playwright smoke passes against the local replay stack. The CI workflow is written but has not run on GitHub yet. The smoke covers sign in, a simulated drain alert and its event page; it does not analyze a guest mint (replay has no pool without a run) or press Watch
 - **Dependencies:** R5
 
 **What to do:** Implement/finish MONITORING §17 tests 1–10 and SCORING §10 unit/golden tests in CI. Playwright smoke: guest analyze → sign in (email) → watch → replay alert → event page. Fix failures.
