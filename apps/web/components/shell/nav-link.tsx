@@ -10,11 +10,14 @@ export function SideLink({
   active,
   unread = 0,
   onNavigate,
+  large = false,
 }: {
   item: NavItem;
   active: boolean;
   unread?: number;
   onNavigate?: () => void;
+  /** Bigger rows for the full-screen menu. */
+  large?: boolean;
 }) {
   return (
     <Link
@@ -22,14 +25,20 @@ export function SideLink({
       aria-current={active ? 'page' : undefined}
       onClick={onNavigate}
       className={cn(
-        'relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[0.95rem] font-medium transition-colors',
+        'relative flex items-center rounded-lg font-medium transition-colors',
+        large
+          ? 'font-display min-h-14 gap-4 px-4 text-2xl font-bold'
+          : 'min-h-10 gap-3 px-3 text-[0.95rem]',
         active ? 'bg-raised text-ink' : 'text-muted hover:bg-raised/60 hover:text-ink',
       )}
     >
       {active && (
         <span aria-hidden className="bg-accent absolute inset-y-2 left-0 w-0.5 rounded-full" />
       )}
-      <Icon name={item.icon} className={active ? 'text-accent' : undefined} />
+      <Icon
+        name={item.icon}
+        className={cn(large && 'text-2xl', active ? 'text-accent' : undefined)}
+      />
       <span className="flex-1">{item.label}</span>
       {item.unread === true && unread > 0 && <UnreadCount count={unread} />}
     </Link>

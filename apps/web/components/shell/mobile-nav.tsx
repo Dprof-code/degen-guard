@@ -3,21 +3,21 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
-import { useState } from 'react';
 
 import { useNotifications } from '@/components/alerts/notification-bell';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { BOTTOM_NAV, isActive } from '@/lib/nav';
-import { Brand } from './brand';
+import { FullScreenMenu, useMenuState } from './full-screen-menu';
+import { MenuIcon } from './menu-icon';
 import { UnreadCount } from './nav-link';
 import { NavGroups } from './sidebar';
 
-/** Phones: five reachable destinations at the thumb, everything else in a drawer. */
+/** Phones: five reachable destinations at the thumb, everything else in a full-screen menu. */
 export function MobileNav({ admin }: { admin: boolean }) {
   const pathname = usePathname();
   const unread = useNotifications().data?.unread ?? 0;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useMenuState();
 
   const tab =
     'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium';
@@ -52,37 +52,20 @@ export function MobileNav({ admin }: { admin: boolean }) {
           );
         })}
         <Dialog.Trigger className={cn(tab, 'text-muted')}>
-          <Icon name="menu" className="text-xl" />
+          <MenuIcon open={open} />
           More
         </Dialog.Trigger>
       </nav>
 
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          className="border-line bg-surface fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r p-4 shadow-2xl"
-        >
-          <div className="flex items-center justify-between pb-4">
-            <Brand />
-            <Dialog.Close
-              className="text-muted hover:bg-raised grid size-10 place-items-center rounded-lg"
-              aria-label="Close menu"
-            >
-              <Icon name="close" />
-            </Dialog.Close>
-          </div>
-          <Dialog.Title className="sr-only">Menu</Dialog.Title>
-          <div className="flex-1 overflow-y-auto">
-            <NavGroups
-              admin={admin}
-              onNavigate={() => {
-                setOpen(false);
-              }}
-            />
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
+      <FullScreenMenu open={open}>
+        <NavGroups
+          admin={admin}
+          large
+          onNavigate={() => {
+            setOpen(false);
+          }}
+        />
+      </FullScreenMenu>
     </Dialog.Root>
   );
 }

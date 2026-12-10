@@ -8,14 +8,12 @@ import { DropdownMenu } from 'radix-ui';
 import { ME_KEY } from '@/components/auth/use-me';
 import { Icon } from '@/components/ui/icon';
 import { signOut } from '@/lib/auth-api';
-import { useTheme } from './theme-toggle';
 
 const ITEM =
   'flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-3 text-sm outline-none data-[highlighted]:bg-brand/25';
 
 /** Account name and the actions that belong to the person, not to a page. */
 export function UserMenu({ name }: { name: string }) {
-  const [theme, toggleTheme] = useTheme();
   const router = useRouter();
   const queryClient = useQueryClient();
   const out = useMutation({
@@ -56,10 +54,6 @@ export function UserMenu({ name }: { name: string }) {
             <Link href="/wallet" className={ITEM}>
               <Icon name="wallet" /> Wallet
             </Link>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item onSelect={toggleTheme} className={ITEM + ' sm:hidden'}>
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />{' '}
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="bg-line my-1 h-px" />
           <DropdownMenu.Item
