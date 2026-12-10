@@ -97,11 +97,11 @@ export function NavGroups({
 
 export function Sidebar({ admin }: { admin: boolean }) {
   return (
-    <aside className="border-line bg-surface sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r lg:flex">
-      <div className="px-5 py-4">
+    <aside className="border-line bg-paper sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r lg:flex">
+      <div className="border-line flex h-14 items-center border-b px-5">
         <Brand />
       </div>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4">
+      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
         <NavGroups admin={admin} />
       </nav>
       <p className="border-line text-muted border-t px-5 py-3 text-xs">

@@ -15,7 +15,7 @@ import { UserMenu } from './user-menu';
 export function TopBar({ name }: { name: string }) {
   const unread = useNotifications().data?.unread ?? 0;
   return (
-    <header className="border-line bg-paper/90 sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-4 backdrop-blur sm:px-6">
+    <header className="border-line bg-paper/80 sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-4 backdrop-blur-xl sm:px-6">
       <div className="lg:hidden">
         <Brand compact />
       </div>
