@@ -1,17 +1,23 @@
 import type { FeedRow } from '@degenguard/validation';
 import Link from 'next/link';
 
+import { ScoreMeter } from '@/components/score-meter';
 import { TokenAvatar } from '@/components/token/token-avatar';
 import { formatUsd, shortAddress } from '@/lib/format';
+import type { ScoreKind } from '@/lib/score-explainer';
 
 const show = (value: number | null) => (value === null ? '—' : String(value));
 
 function Mini({
   name,
+  kind,
+  index,
   value,
   label,
 }: {
   name: string;
+  kind: ScoreKind;
+  index: number;
   value: number | null;
   label: string | null;
 }) {
@@ -22,7 +28,10 @@ function Mini({
         {show(value)}
         {value === null && <span className="sr-only"> no data</span>}
       </dd>
-      <dd className="text-muted hidden truncate text-xs lg:block">
+      <dd className="mt-1">
+        <ScoreMeter kind={kind} value={value} index={index} />
+      </dd>
+      <dd className="text-muted mt-1 hidden truncate text-xs lg:block">
         {value === null ? 'No data' : label}
       </dd>
     </div>
@@ -54,9 +63,27 @@ export function TokenRow({ row }: { row: FeedRow }) {
           </div>
         </div>
         <dl className="grid grid-cols-3 gap-3">
-          <Mini name="Entry" value={row.scores.entry} label={row.labels.entry} />
-          <Mini name="Safety" value={row.scores.safety} label={row.labels.safety} />
-          <Mini name="Exitability" value={row.scores.exitability} label={row.labels.exitability} />
+          <Mini
+            name="Entry"
+            kind="entry"
+            index={0}
+            value={row.scores.entry}
+            label={row.labels.entry}
+          />
+          <Mini
+            name="Safety"
+            kind="safety"
+            index={1}
+            value={row.scores.safety}
+            label={row.labels.safety}
+          />
+          <Mini
+            name="Exitability"
+            kind="exitability"
+            index={2}
+            value={row.scores.exitability}
+            label={row.labels.exitability}
+          />
         </dl>
         <div className="text-muted hidden text-right text-xs sm:block">
           <p>Liquidity</p>

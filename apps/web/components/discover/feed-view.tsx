@@ -2,11 +2,13 @@
 
 import { FeedSort, FeedTab } from '@degenguard/validation';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { DEFAULT_CONTROLS, getFeedPage, type DiscoveryControls } from '@/lib/discovery-api';
 import { ERROR_COPY } from '@/lib/errors';
 import { FeedRowItem } from './feed-row';
@@ -79,13 +81,21 @@ export function FeedView({ kind }: { kind: 'feed' | 'screener' }) {
             onClick={() => {
               set('tab', tab);
             }}
-            className={
+            className={cn(
+              'border-line relative min-h-11 rounded-lg border px-3 font-semibold transition-colors',
               controls.tab === tab
-                ? 'border-brand bg-brand min-h-11 rounded-lg border px-3 font-semibold text-white'
-                : 'border-line bg-surface min-h-11 rounded-lg border px-3 font-semibold'
-            }
+                ? 'border-brand text-white'
+                : 'bg-surface hover:border-line-strong',
+            )}
           >
-            {TAB_COPY[tab].name}
+            {controls.tab === tab && (
+              <motion.span
+                layoutId="feed-tab"
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                className="bg-brand absolute inset-0 rounded-[0.45rem]"
+              />
+            )}
+            <span className="relative"> {TAB_COPY[tab].name}</span>
           </button>
         ))}
       </div>
