@@ -152,3 +152,24 @@ describe('authorities', () => {
     expect(set.mintAuthority).toMatchObject({ source: 'coingecko', note: 'Not verified onchain' });
   });
 });
+
+describe('token picture', () => {
+  const withImage = (value: unknown) => {
+    const info = recorded('token_info_blue-chip', cgTokenInfoResponse, (body) => {
+      attributes(body)['image_url'] = value;
+    });
+    return build({ info: at(info) }).token.imageUrl;
+  };
+
+  it('keeps a plain https address', () => {
+    expect(withImage('https://coin-images.coingecko.com/coins/images/1/small/x.png')).toBe(
+      'https://coin-images.coingecko.com/coins/images/1/small/x.png',
+    );
+  });
+
+  it('has no picture when the address is unsafe, a placeholder or absent', () => {
+    expect(withImage('http://example.com/x.png')).toBeNull();
+    expect(withImage('removed')).toBeNull();
+    expect(withImage(null)).toBeNull();
+  });
+});

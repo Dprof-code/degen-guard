@@ -1,5 +1,6 @@
 import {
   isSimulatedMint,
+  safeImageUrl,
   type Observed,
   type TokenObservationSet,
   type Trade,
@@ -198,6 +199,7 @@ export function buildObservationSet(
       symbol: token?.symbol ?? info?.symbol ?? null,
       name: token?.name ?? info?.name ?? null,
       decimals: rpc?.decimals ?? token?.decimals ?? info?.decimals ?? null,
+      imageUrl: safeImageUrl(info?.image_url),
       program: rpc?.program ?? null,
     },
     primaryPool: {

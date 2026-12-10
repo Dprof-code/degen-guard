@@ -41,7 +41,7 @@ export function observations(changes: Partial<TokenObservationSet> = {}): TokenO
     mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
     asOf: AS_OF,
     isSimulated: false,
-    token: { symbol: 'TKN', name: 'Token', decimals: 6, program: 'spl' },
+    token: { symbol: 'TKN', name: 'Token', decimals: 6, program: 'spl', imageUrl: null },
     primaryPool: {
       address: 'C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg',
       dexId: 'orca',
