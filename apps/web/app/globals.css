@@ -148,3 +148,132 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Menu icon: uneven bars that fold into a cross. The outer bars slide to the middle and then
+ * turn (opening); they turn back and then slide apart (closing). The delay that applies is the
+ * one on the state being moved into.
+ */
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.menu-bar {
+  position: absolute;
+  left: 3px;
+  width: 18px;
+  height: 2px;
+  transition: transform 240ms var(--ease-out) 90ms;
+}
+.menu-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 260ms var(--ease-out),
+    width 260ms var(--ease-out),
+    opacity 140ms linear;
+}
+.menu-bar-1 {
+  top: 6px;
+}
+.menu-bar-1 i {
+  width: 18px;
+}
+.menu-bar-2 {
+  top: 11px;
+}
+.menu-bar-2 i {
+  width: 11px;
+}
+.menu-bar-3 {
+  top: 16px;
+}
+.menu-bar-3 i {
+  width: 14px;
+}
+.menu-icon[data-open='true'] .menu-bar {
+  transition-delay: 0ms;
+}
+.menu-icon[data-open='true'] .menu-bar i {
+  transition-delay: 90ms;
+}
+.menu-icon[data-open='true'] .menu-bar-1 {
+  transform: translateY(5px);
+}
+.menu-icon[data-open='true'] .menu-bar-1 i {
+  width: 18px;
+  transform: rotate(45deg);
+}
+.menu-icon[data-open='true'] .menu-bar-3 {
+  transform: translateY(-5px);
+}
+.menu-icon[data-open='true'] .menu-bar-3 i {
+  width: 18px;
+  transform: rotate(-45deg);
+}
+.menu-icon[data-open='true'] .menu-bar-2 i {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+/*
+ * Full-screen menu: reveals outward from the menu button's corner and closes back into it.
+ * Radix keeps the sheet mounted until the closing animation ends. Links follow one after another
+ * on the way in only (--i is set per link).
+ */
+.menu-sheet {
+  --menu-origin: calc(100% - 2.25rem) 1.75rem;
+}
+@media (min-width: 640px) {
+  .menu-sheet {
+    --menu-origin: calc(100% - 2.75rem) 1.75rem;
+  }
+}
+.menu-sheet[data-state='open'] {
+  animation: menu-reveal 440ms var(--ease-out) both;
+}
+.menu-sheet[data-state='closed'] {
+  animation: menu-hide 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.menu-item {
+  animation: menu-item-in 380ms var(--ease-out) both;
+  animation-delay: calc(150ms + var(--i, 0) * 45ms);
+}
+.menu-sheet[data-state='closed'] .menu-item {
+  animation: none;
+}
+@keyframes menu-reveal {
+  from {
+    clip-path: circle(0 at var(--menu-origin));
+  }
+  to {
+    clip-path: circle(150vmax at var(--menu-origin));
+  }
+}
+@keyframes menu-hide {
+  from {
+    clip-path: circle(150vmax at var(--menu-origin));
+  }
+  to {
+    clip-path: circle(0 at var(--menu-origin));
+  }
+}
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-item {
+    animation: none;
+  }
+}
