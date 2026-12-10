@@ -10,6 +10,7 @@ import { createPrismaClient } from '../src/client.js';
 import type { PrismaClient } from '../src/generated/prisma/client.js';
 import {
   createReplayRunRow,
+  failInterruptedReplays,
   listReplayRuns,
   markReplayFailed,
   markReplayRunning,
@@ -75,6 +76,20 @@ describe('replay runs', () => {
     expect(await markReplayStopped(prisma, run.id, T0)).toBe(true);
     expect(await markReplayStopped(prisma, run.id, T0)).toBe(false);
     expect(await readActiveReplayRun(prisma)).toBeNull();
+  });
+
+  it('closes runs a restarted worker lost, and leaves finished ones alone', async () => {
+    const running = await start();
+    await markReplayRunning(prisma, running.id, { mint: 'm', simMint: SIM, simulated: true });
+    const starting = await prisma.replayRun.findUniqueOrThrow({ where: { id: running.id } });
+    expect(starting.status).toBe('RUNNING');
+
+    expect(await failInterruptedReplays(prisma, T0)).toBe(1);
+    const closed = await prisma.replayRun.findUniqueOrThrow({ where: { id: running.id } });
+    expect(closed.status).toBe('FAILED');
+    expect(closed.error).toContain('worker restarted');
+    expect(await readActiveReplayRun(prisma)).toBeNull();
+    expect(await failInterruptedReplays(prisma, T0)).toBe(0);
   });
 
   it('records why a run failed, in a short message', async () => {
