@@ -208,8 +208,44 @@ webhook secret or `setWebhook` call is needed. Make sure no webhook is set on th
 | No secrets in web | `curl -s https://<vercel-domain>/ | grep -c -i "sk-\|api_key\|token"` plus a look at the built JS | No provider key present |
 | Neighbours | `docker ps` and the other products' health pages | Unchanged |
 
-## 8. Not verified by this draft
+## 8. What has been checked in production (2026-12-10)
 
-Image builds in GitHub Actions, the SSH deploy, GHCR login, Nginx and certificate issue, the
-backup cron, Resend delivery, a real Telegram message, and the Vercel build have not been run.
-The compose file was checked with `docker compose config` and the images with a local build only.
+Checked: the GitHub Actions image build and SSH deploy, the GHCR pull, the Cloudflare and Nginx
+route, health through Vercel, `/api/docs` hidden, a guest analysis on live data, no secrets in the
+web bundle, email sign-in, the Telegram link, and a manual backup.
+
+Not yet checked: a `[SIMULATION]` alert delivered in production (needs section 9), the nightly
+cron firing on its own, and the other products' health after a long run.
+
+## 9. Showing a simulation alert in production (D-234)
+
+A live worker cannot play a replay, and the API refuses to start one in live mode. To show a
+labelled `[SIMULATION]` alert on the real site, switch the whole stack to replay for a short
+while, then switch back. While in replay mode:
+
+- Live tokens are **not refreshed**. Scores and prices on the site go stale until you switch back.
+- Nothing calls CoinGecko, Jupiter or the RPC. Telegram and email still work for real.
+- Simulated rows are labelled and never appear in the live feeds.
+
+Switch to replay:
+
+```bash
+cd /home/deploy/degenguard
+cp .env .env.live.bak                 # keep the live settings
+sed -i 's/^DATA_MODE=.*/DATA_MODE=replay/' .env
+docker compose --project-name degenguard-prod --env-file .env \
+  -f infrastructure/docker/compose.yml up -d --force-recreate api worker
+```
+
+Run `liquidity-drain-demo` from Admin → Replay with a token on your watchlist, check the app and
+Telegram, then stop the run and switch back:
+
+```bash
+cd /home/deploy/degenguard
+sed -i 's/^DATA_MODE=.*/DATA_MODE=live/' .env
+docker compose --project-name degenguard-prod --env-file .env \
+  -f infrastructure/docker/compose.yml up -d --force-recreate api worker
+grep '^DATA_MODE=' .env               # must print DATA_MODE=live
+```
+
+Delete `.env.live.bak` afterwards: it holds the same secrets as `.env`.
