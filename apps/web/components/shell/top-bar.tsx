@@ -38,7 +38,7 @@ export function TopBar({ name }: { name: string }) {
           </span>
         )}
       </Link>
-      <ThemeToggle className="hidden sm:grid" />
+      <ThemeToggle />
       <ConnectWalletPill />
       <UserMenu name={name} />
     </header>
