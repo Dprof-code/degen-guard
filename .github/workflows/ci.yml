@@ -30,6 +30,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
+        env:
+          # Type-aware ESLint over the whole monorepo needs more than Node's default heap here.
+          NODE_OPTIONS: --max-old-space-size=4096
       - run: pnpm test
       # SCORING §10: recorded real data through the whole pipeline, offline.
       - run: pnpm test:golden
@@ -107,9 +110,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # The seed, API, worker and web all import the other packages' built output.
+      - run: pnpm turbo run build
       - run: pnpm db:migrate
       - run: pnpm db:seed
-      - run: pnpm --filter @degenguard/web build
       - name: start the stack
         run: |
           mkdir -p .logs
@@ -125,7 +129,7 @@ jobs:
       - run: pnpm test:e2e
       - name: stack logs
         if: failure()
-        run: tail -n 80 .logs/*.log
+        run: tail -n 80 .logs/*.log || echo "no stack logs, the stack never started"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
