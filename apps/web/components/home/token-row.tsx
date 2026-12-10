@@ -38,7 +38,7 @@ export function TokenRow({ row }: { row: FeedRow }) {
         href={`/t/${row.mint}`}
         className="hover:bg-raised/60 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors sm:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto]"
       >
-        <TokenAvatar mint={row.mint} symbol={row.symbol} />
+        <TokenAvatar mint={row.mint} symbol={row.symbol} imageUrl={row.imageUrl} />
         <div className="min-w-0">
           <p className="truncate font-semibold">
             {row.symbol ? `$${row.symbol}` : shortAddress(row.mint)}

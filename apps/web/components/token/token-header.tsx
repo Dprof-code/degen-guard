@@ -18,7 +18,12 @@ export function TokenHeader({ analysis }: { analysis: AnalysisResponse }) {
 
   return (
     <div className="flex items-start gap-4">
-      <TokenAvatar mint={token.mint} symbol={token.symbol} className="size-14 text-lg" />
+      <TokenAvatar
+        mint={token.mint}
+        symbol={token.symbol}
+        imageUrl={token.imageUrl}
+        className="size-14 text-lg"
+      />
       <div className="min-w-0">
         {/* Names come from whoever created the token, so they can be anything. */}
         <h1 className="font-display text-2xl font-bold break-words sm:text-3xl">

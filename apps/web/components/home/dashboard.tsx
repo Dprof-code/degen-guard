@@ -92,7 +92,12 @@ function WatchlistSummary() {
           {tokens.slice(0, SHOWN).map((token) => (
             <li key={token.mint}>
               <Link href={`/t/${token.mint}`} className="flex items-center gap-3">
-                <TokenAvatar mint={token.mint} symbol={token.symbol} className="size-8 text-xs" />
+                <TokenAvatar
+                  mint={token.mint}
+                  symbol={token.symbol}
+                  imageUrl={token.imageUrl}
+                  className="size-8 text-xs"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{nameOf(token)}</span>
                   <ScorePair entry={token.scores.entry} safety={token.scores.safety} />
@@ -134,6 +139,7 @@ function PositionsSummary() {
                 <TokenAvatar
                   mint={position.mint}
                   symbol={position.symbol}
+                  imageUrl={position.imageUrl}
                   className="size-8 text-xs"
                 />
                 <span className="min-w-0 flex-1">
