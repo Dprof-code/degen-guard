@@ -3,20 +3,19 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Dialog } from 'radix-ui';
-import { useState } from 'react';
 
-import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 import { PUBLIC_NAV } from '@/lib/nav';
 import { Brand } from './brand';
-import { ThemeToggle, useTheme } from './theme-toggle';
 import { ConnectWalletPill } from './connect-wallet-pill';
+import { FullScreenMenu, menuItemStyle, useMenuState } from './full-screen-menu';
+import { MenuIcon } from './menu-icon';
+import { ThemeToggle } from './theme-toggle';
 
 /** Guest header: simple links, one quiet sign-in, one clear call to action. */
 export function PublicHeader({ showActions }: { showActions: boolean }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [theme, toggleTheme] = useTheme();
+  const [open, setOpen] = useMenuState();
   const next = `/login?next=${encodeURIComponent(pathname)}`;
 
   return (
@@ -42,75 +41,52 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle className="hidden sm:grid" />
+          <ThemeToggle />
           {showActions && <ConnectWalletPill />}
           {showActions && pathname !== '/login' && (
-            <>
-              <Link
-                href={next}
-                className="bg-brand hover:bg-brand-strong hidden rounded-lg sm:inline-block px-4 py-2 text-sm font-semibold text-white transition-colors"
-              >
-                Get started
-              </Link>
-            </>
+            <Link
+              href={next}
+              className="bg-brand hover:bg-brand-strong hidden rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors sm:inline-block"
+            >
+              Get started
+            </Link>
           )}
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger
               aria-label="Open menu"
-              className="text-muted hover:bg-raised grid size-10 place-items-center rounded-lg md:hidden"
+              className="text-muted hover:bg-raised hover:text-ink grid size-10 place-items-center rounded-lg transition-colors md:hidden"
             >
-              <Icon name="menu" className="text-xl" />
+              <MenuIcon open={open} />
             </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
-              <Dialog.Content
-                aria-describedby={undefined}
-                className="border-line bg-surface fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col border-l p-4 shadow-2xl"
-              >
-                <div className="flex items-center justify-between pb-4">
-                  <Dialog.Title className="font-display text-lg font-bold">Menu</Dialog.Title>
-                  <Dialog.Close
-                    className="text-muted hover:bg-raised grid size-10 place-items-center rounded-lg"
-                    aria-label="Close menu"
+            <FullScreenMenu open={open}>
+              <nav aria-label="Menu" className="flex flex-col">
+                {PUBLIC_NAV.map((item, index) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    style={menuItemStyle(index)}
+                    onClick={() => {
+                      setOpen(false);
+                    }}
+                    className="menu-item border-line font-display hover:text-accent flex min-h-16 items-center border-b text-3xl font-bold tracking-tight transition-colors"
                   >
-                    <Icon name="close" />
-                  </Dialog.Close>
-                </div>
-                <nav aria-label="Menu" className="flex flex-col gap-1">
-                  {PUBLIC_NAV.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => {
-                        setOpen(false);
-                      }}
-                      className="hover:bg-raised flex min-h-11 items-center rounded-lg px-3 font-medium"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    className="hover:bg-raised flex min-h-11 items-center gap-2 rounded-lg px-3 text-left font-medium"
+                    {item.label}
+                  </Link>
+                ))}
+                {showActions && (
+                  <Link
+                    href={next}
+                    style={menuItemStyle(PUBLIC_NAV.length)}
+                    onClick={() => {
+                      setOpen(false);
+                    }}
+                    className="menu-item bg-brand hover:bg-brand-strong mt-8 flex min-h-12 items-center justify-center rounded-lg px-3 text-lg font-semibold text-white transition-colors sm:hidden"
                   >
-                    <Icon name={theme === 'dark' ? 'sun' : 'moon'} />{' '}
-                    {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                  </button>
-                  {showActions && (
-                    <Link
-                      href={next}
-                      onClick={() => {
-                        setOpen(false);
-                      }}
-                      className="bg-brand mt-2 flex min-h-11 items-center justify-center rounded-lg px-3 font-semibold text-white sm:hidden"
-                    >
-                      Get started
-                    </Link>
-                  )}
-                </nav>
-              </Dialog.Content>
-            </Dialog.Portal>
+                    Get started
+                  </Link>
+                )}
+              </nav>
+            </FullScreenMenu>
           </Dialog.Root>
         </div>
       </div>
