@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { TelegramAlertsPanel } from './telegram-alerts-panel';
+import { showAndOpenLink, TelegramAlertsPanel } from './telegram-alerts-panel';
 
 const render = (telegram: Parameters<typeof TelegramAlertsPanel>[0]['telegram']) =>
   renderToStaticMarkup(
@@ -34,5 +34,21 @@ describe('TelegramAlertsPanel', () => {
     expect(render({ linked: false, status: null, username: null })).toContain(
       'never trades or asks for keys',
     );
+  });
+
+  it('opens the Telegram link as soon as it is created and still shows it', () => {
+    const shown: unknown[] = [];
+    const opened: string[][] = [];
+    const link = {
+      deepLink: 'https://t.me/example_bot?start=abc',
+      expiresAt: '2026-12-10T10:00:00Z',
+    };
+    showAndOpenLink(
+      link,
+      (l) => shown.push(l),
+      (...args) => opened.push(args),
+    );
+    expect(shown).toEqual([link]);
+    expect(opened).toEqual([[link.deepLink, '_blank', 'noopener,noreferrer']]);
   });
 });
