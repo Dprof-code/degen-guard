@@ -22,7 +22,8 @@
     "test:db": "pnpm exec turbo run build --filter=@degenguard/market-data... && pnpm --filter @degenguard/database test:db && pnpm --filter @degenguard/market-data test:db",
     "verify:providers": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts verify:providers",
     "record": "turbo run build --filter=@degenguard/scripts... && pnpm --filter @degenguard/scripts run record",
-    "budget": "pnpm --filter @degenguard/scripts run budget"
+    "budget": "pnpm --filter @degenguard/scripts run budget",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
