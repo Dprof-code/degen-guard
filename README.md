@@ -94,7 +94,7 @@ CoinGecko call budget implied by the current monitoring settings.
 Production is deployed on a VPS (API, worker, Postgres, Redis) with the web app on Vercel. The
 runbook is [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## CoinGecko endpoints used, and why
+## How the CoinGecko API is used
 
 All on the onchain (GeckoTerminal) API under `/onchain/networks/solana`, called through our own
 typed client with a rate limiter and a daily **credit governor** (budget 15,000 calls a day).
@@ -110,9 +110,11 @@ typed client with a rate limiter and a daily **credit governor** (budget 15,000 
 | `/onchain/pools/megafilter`       | Discovery screener: filtered candidate pools                       |
 | `new_pools`, `trending_pools`     | Discovery feed                                                     |
 
+Market data is powered by the CoinGecko API and on-chain data is provided by GeckoTerminal. Both are credited in the footer of every page and beside the figures on each token page, following the CoinGecko attribution guide.
+
 Tests never hit live APIs. Provider clients are tested against recorded, sanitized fixtures.
 
-## Solana integration
+## How Solana is used
 
 - **Solana RPC:** `getAccountInfo` on the mint (mint authority, freeze authority, Token-2022
   extensions such as transfer fee and permanent delegate); `getTokenAccountsByOwner` for the
