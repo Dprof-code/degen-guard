@@ -25,15 +25,21 @@ export function SideLink({
       aria-current={active ? 'page' : undefined}
       onClick={onNavigate}
       className={cn(
-        'relative flex items-center rounded-lg font-medium transition-colors',
+        'relative flex items-center rounded-lg font-medium transition-[color,background-color,transform] duration-200',
         large
           ? 'font-display min-h-14 gap-4 px-4 text-2xl font-bold'
           : 'min-h-10 gap-3 px-3 text-[0.95rem]',
-        active ? 'bg-raised text-ink' : 'text-muted hover:bg-raised/60 hover:text-ink',
+        active
+          ? 'bg-raised text-ink'
+          : 'text-muted hover:bg-raised/60 hover:text-ink hover:translate-x-0.5',
       )}
     >
       {active && (
-        <span aria-hidden className="bg-accent absolute inset-y-2 left-0 w-0.5 rounded-full" />
+        <span
+          aria-hidden
+          className="bg-accent rise absolute inset-y-2 left-0 w-0.5 rounded-full"
+          style={{ animationDuration: '300ms' }}
+        />
       )}
       <Icon
         name={item.icon}

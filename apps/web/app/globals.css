@@ -86,7 +86,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  line-height: 1.15;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -378,6 +379,72 @@ h3 {
 
 @media (prefers-reduced-motion: reduce) {
   .marquee {
+    animation: none;
+  }
+}
+
+/* ---- App pages: shared frame, entrance and press feedback -------------------------------- */
+
+/* Side padding of a page, also used to run a rule edge to edge inside the frame. */
+.page-x {
+  --page-px: 1.25rem;
+  padding-inline: var(--page-px);
+}
+@media (min-width: 640px) {
+  .page-x {
+    --page-px: 2.25rem;
+  }
+}
+
+/* Things settle into place when they first appear. --i staggers a group. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+.rise {
+  animation: rise 650ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Buttons and links that act like buttons answer the press. */
+.press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms,
+    border-color 160ms,
+    box-shadow 160ms;
+}
+@media (hover: hover) {
+  .press:hover {
+    transform: translateY(-1px);
+  }
+}
+.press:active {
+  transform: translateY(0) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* A meter bar that fills from the left when it first appears. */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.grow {
+  transform-origin: left;
+  animation: grow 900ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .grow {
     animation: none;
   }
 }

@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 
 import { GLOSSARY } from '@/lib/glossary';
+import { PageHeader } from '@/components/ui/panel';
 
 export const metadata: Metadata = { title: 'Glossary' };
 
 export default function GlossaryPage() {
   return (
     <>
-      <h1 className="mt-6 text-4xl font-bold">Glossary</h1>
+      <PageHeader title="Glossary" />
       <dl className="mt-6 space-y-6">
         {Object.entries(GLOSSARY).map(([id, { term, meaning }]) => (
           <div key={id} id={id} className="scroll-mt-4">

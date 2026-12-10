@@ -71,7 +71,7 @@ test.describe('replay-mode smoke', () => {
 
     // A guest sees the landing page and gets a plain message for a bad address.
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Understand the risk');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Know the risk');
     await page.getByPlaceholder('Paste a Solana token address').fill('not an address');
     await page.getByRole('button', { name: 'Check token' }).click();
     await expect(page.getByText('That is not a Solana token address')).toBeVisible();

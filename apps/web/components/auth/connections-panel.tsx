@@ -41,7 +41,7 @@ export function ConnectionsPanel({ identities }: { identities: MeResponse['ident
         </h2>
         <p className="text-muted">Any of these opens the same account.</p>
       </div>
-      <ul className="divide-line border-line bg-surface divide-y rounded-xl border">
+      <ul className="divide-line cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 divide-y">
         {identities.map((identity) => (
           <li key={identity.id} className="flex items-center justify-between gap-3 p-3">
             <span>
@@ -86,7 +86,7 @@ export function ConnectionsPanel({ identities }: { identities: MeResponse['ident
         ))}
       </div>
       {adding && (
-        <div className="border-line bg-surface rounded-xl border p-4">
+        <div className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 p-4">
           {adding === 'email' && (
             <EmailCodeForm
               link

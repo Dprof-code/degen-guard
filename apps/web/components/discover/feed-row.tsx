@@ -3,25 +3,34 @@ import Link from 'next/link';
 
 import { AsOf } from '@/components/as-of';
 import { SeverityBadge } from '@/components/severity-badge';
+import { ScoreMeter } from '@/components/score-meter';
 import { formatAge, formatPercent, formatUsd, shortAddress } from '@/lib/format';
+import type { ScoreKind } from '@/lib/score-explainer';
 
 const show = (value: number | null) => (value === null ? '—' : String(value));
 
 function ScoreChip({
   name,
+  kind,
+  index,
   value,
   label,
 }: {
   name: string;
+  kind: ScoreKind;
+  index: number;
   value: number | null;
   label: string | null;
 }) {
   return (
-    <div>
+    <div className="min-w-32">
       <dt className="text-muted text-sm">{name}</dt>
       <dd className="font-semibold">
         <span className="tabular-nums">{show(value)}</span>
         {label && value !== null && <span className="text-muted ml-1 font-normal">{label}</span>}
+      </dd>
+      <dd className="mt-1">
+        <ScoreMeter kind={kind} value={value} index={index} />
       </dd>
     </div>
   );
@@ -31,7 +40,7 @@ function ScoreChip({
 export function FeedRowItem({ row }: { row: FeedRow }) {
   const name = row.symbol ? `$${row.symbol}` : shortAddress(row.mint);
   return (
-    <li className="border-line bg-surface rounded-lg border p-4">
+    <li className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border p-4 transition-colors duration-300">
       {row.critical && (
         <div
           role="note"
@@ -59,10 +68,24 @@ export function FeedRowItem({ row }: { row: FeedRow }) {
       </div>
 
       <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
-        <ScoreChip name="Entry" value={row.scores.entry} label={row.labels.entry} />
-        <ScoreChip name="Safety" value={row.scores.safety} label={row.labels.safety} />
+        <ScoreChip
+          name="Entry"
+          kind="entry"
+          index={0}
+          value={row.scores.entry}
+          label={row.labels.entry}
+        />
+        <ScoreChip
+          name="Safety"
+          kind="safety"
+          index={1}
+          value={row.scores.safety}
+          label={row.labels.safety}
+        />
         <ScoreChip
           name="Exitability"
+          kind="exitability"
+          index={2}
           value={row.scores.exitability}
           label={row.labels.exitability}
         />

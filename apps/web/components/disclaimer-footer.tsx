@@ -14,8 +14,8 @@ export function DisclaimerFooter({ signedIn = false }: { signedIn?: boolean }) {
     <footer
       className={
         signedIn
-          ? 'border-line text-muted mx-auto w-full max-w-6xl border-t px-4 py-6 pb-24 text-sm sm:px-6 lg:pb-6'
-          : 'border-line text-muted mx-auto w-full max-w-6xl border-t px-4 py-8 text-sm sm:px-6'
+          ? 'frame page-x border-line text-muted w-full border-t py-6 pb-24 text-sm lg:pb-6'
+          : 'frame page-x border-line text-muted w-full border-t py-8 text-sm'
       }
     >
       <p>Scores describe current data. They are not predictions or financial advice.</p>

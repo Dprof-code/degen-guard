@@ -22,7 +22,7 @@ const POSITIONS_KEY = ['positions'] as const;
 
 export function NoKeysNotice() {
   return (
-    <p className="border-line bg-surface max-w-prose rounded-xl border p-4">
+    <p className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 max-w-prose p-4">
       DegenGuard never asks for your seed phrase or a transaction. It only reads what a wallet
       holds, and only for wallets you proved are yours by signing a message. It cannot move
       anything.

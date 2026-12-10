@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { useMe } from '@/components/auth/use-me';
 import { DisclaimerFooter } from '@/components/disclaimer-footer';
+import { PointerGlow } from '@/components/pointer-glow';
 import { shortAddress } from '@/lib/format';
 import { MobileNav } from './mobile-nav';
 import { PublicHeader } from './public-header';
@@ -34,16 +35,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:flex">
+      <PointerGlow />
       {signedIn && <Sidebar admin={admin} />}
       <div className="flex min-w-0 flex-1 flex-col">
         {signedIn ? <TopBar name={name} /> : <PublicHeader showActions={!isPending} />}
         <main
           className={
-            signedIn
-              ? 'mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:pb-10'
-              : landing
-                ? 'w-full flex-1'
-                : 'mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-10 sm:px-6'
+            landing
+              ? 'w-full flex-1'
+              : signedIn
+                ? 'frame page-x w-full flex-1 pt-6 pb-28 lg:pb-14'
+                : 'frame page-x w-full flex-1 pt-6 pb-14'
           }
         >
           {children}

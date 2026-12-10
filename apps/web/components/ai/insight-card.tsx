@@ -94,7 +94,7 @@ export function InsightCard({
   return (
     <section
       aria-labelledby={`insight-${subject}`}
-      className="border-line bg-surface rounded-(--radius-panel) border p-4"
+      className="cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 p-4"
     >
       <h3 id={`insight-${subject}`} className="font-display text-xl font-bold">
         {heading}

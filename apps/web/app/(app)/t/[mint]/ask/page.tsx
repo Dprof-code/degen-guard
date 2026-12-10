@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 
 import { AskBox } from '@/components/ai/ask-box';
 import { ERROR_COPY } from '@/lib/errors';
+import { PageHeader } from '@/components/ui/panel';
 
 export const metadata: Metadata = { title: 'Ask about this token' };
 
@@ -12,13 +13,19 @@ export default async function AskPage({ params }: { params: Promise<{ mint: stri
     return <p className="mt-8 text-lg font-semibold">{ERROR_COPY.ERR_INVALID_MINT}</p>;
   }
   return (
-    <div className="max-w-2xl">
-      <h1 className="font-display text-3xl font-bold">Ask about this token</h1>
-      <p className="text-muted mt-1">
-        Answers come only from the data DegenGuard holds for this token. It will not say whether to
-        buy or sell.
-      </p>
-      <AskBox mint={mint} />
-    </div>
+    <>
+      <PageHeader
+        title="Ask about this token"
+        description={
+          <>
+            Answers come only from the data DegenGuard holds for this token. It will not say whether
+            to buy or sell.
+          </>
+        }
+      />
+      <div className="max-w-2xl">
+        <AskBox mint={mint} />
+      </div>
+    </>
   );
 }

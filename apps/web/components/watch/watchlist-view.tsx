@@ -7,6 +7,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { AsOf } from '@/components/as-of';
 import { SimulationBanner } from '@/components/simulation-banner';
 import { Button } from '@/components/ui/button';
+import { ScoreMeter } from '@/components/score-meter';
 import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
 import {
@@ -158,18 +159,21 @@ function TokenRow({ listId, token }: { listId: string; token: Watchlist['tokens'
           Remove
         </Button>
       </div>
-      <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
-        <div>
+      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+        <div className="min-w-24">
           <dt className="text-muted text-sm">Entry</dt>
           <dd className="font-semibold tabular-nums">{show(entry)}</dd>
+          <ScoreMeter kind="entry" value={entry} index={0} className="mt-1" />
         </div>
-        <div>
+        <div className="min-w-24">
           <dt className="text-muted text-sm">Safety</dt>
           <dd className="font-semibold tabular-nums">{show(safety)}</dd>
+          <ScoreMeter kind="safety" value={safety} index={1} className="mt-1" />
         </div>
-        <div>
+        <div className="min-w-24">
           <dt className="text-muted text-sm">Exitability</dt>
           <dd className="font-semibold tabular-nums">{show(exitability)}</dd>
+          <ScoreMeter kind="exitability" value={exitability} index={2} className="mt-1" />
         </div>
       </dl>
       <div className="mt-1">
@@ -226,7 +230,7 @@ export function WatchlistView() {
               Nothing here yet. Check a token and choose “Watch this token”.
             </p>
           ) : (
-            <ul className="divide-line border-line bg-surface divide-y rounded-xl border px-4">
+            <ul className="divide-line cell border-line bg-surface/70 hover:border-line-strong rounded-xl border transition-colors duration-300 divide-y px-4">
               {list.tokens.map((token) => (
                 <TokenRow key={token.mint} listId={list.id} token={token} />
               ))}
