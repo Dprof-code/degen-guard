@@ -59,7 +59,7 @@ Stop and re-plan if any of these is true:
 | `ANTHROPIC_API_KEY` | VPS `.env` (optional) | AI explanations. Without it the app shows the structured evidence only |
 | `SESSION_SECRET`, `POSTGRES_PASSWORD` | VPS `.env` | Generate: `openssl rand -hex 32` |
 | `ADMIN_EMAILS` | VPS `.env` | Who can start a production replay for the demo |
-| API hostname `api.degenguard.prodevxsolutions.com` | DNS A record to the VPS | HTTPS for the Vercel rewrite |
+| API hostname `degenguard-api.prodevxsolutions.com` | DNS A record to the VPS | HTTPS for the Vercel rewrite |
 | SSH access for `deploy` | GitHub secrets | CI deploys |
 
 Never paste these into chat or commit them. They go in the VPS `.env` (mode 600) and GitHub or
@@ -122,8 +122,10 @@ Put the private half in the GitHub secret `VPS_SSH_KEY`, then delete the local c
 The hostname is proxied by Cloudflare. The VPS firewall already allows 80/443 from Cloudflare's
 ranges (seen in `ufw status`), so no firewall change is needed.
 
-1. Cloudflare DNS: an `A` record `api.degenguard` pointing to the VPS IP, proxy on (orange cloud).
-2. Cloudflare SSL/TLS: create an Origin Certificate for `api.degenguard.prodevxsolutions.com`.
+A single-level name is deliberate: Cloudflare's free edge certificate covers `*.prodevxsolutions.com` but not a two-level name such as `api.degenguard.…`, which fails the TLS handshake.
+
+1. Cloudflare DNS: an `A` record `degenguard-api` pointing to the VPS IP, proxy on (orange cloud).
+2. Cloudflare SSL/TLS: create an Origin Certificate for `degenguard-api.prodevxsolutions.com`.
    Save it on the VPS as `/etc/ssl/degenguard/origin.pem` and `origin.key` (key mode 600, owned
    by root). Set SSL mode to Full (strict) for this host. Do not use Flexible.
 3. Install the one new Nginx site and reload (never restart):
@@ -169,7 +171,7 @@ not reversed by a rollback, so keep them backward compatible.
 ## 5. Vercel _(owner)_
 
 - Import the repo; root directory `apps/web`; framework Next.js.
-- Environment variables: `API_ORIGIN=https://api.degenguard.prodevxsolutions.com`,
+- Environment variables: `API_ORIGIN=https://degenguard-api.prodevxsolutions.com`,
   `NEXT_PUBLIC_APP_URL=https://<vercel-domain>`,
   `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=<bot username>`. No secret goes here.
 - BotFather: `/setdomain` for the bot with the Vercel domain (Login Widget).
@@ -184,8 +186,8 @@ webhook secret or `setWebhook` call is needed. Make sure no webhook is set on th
 
 | Check | How | Expected |
 | --- | --- | --- |
-| Health | `curl -s https://api.degenguard.prodevxsolutions.com/api/v1/health` | `ok:true`, `db:true`, `redis:true`, `workerHeartbeatAgeS` under 60 |
-| Docs off | `curl -s -o /dev/null -w '%{http_code}' https://api.degenguard.prodevxsolutions.com/api/docs` | 404 |
+| Health | `curl -s https://degenguard-api.prodevxsolutions.com/api/v1/health` | `ok:true`, `db:true`, `redis:true`, `workerHeartbeatAgeS` under 60 |
+| Docs off | `curl -s -o /dev/null -w '%{http_code}' https://degenguard-api.prodevxsolutions.com/api/docs` | 404 |
 | Guest analyze | Paste a real mint on the Vercel site | Scores with a source and an "as of" time |
 | Sign in | Email code arrives through Resend | Overview loads |
 | Telegram link | Settings → Connect Telegram | Linked status, confirmation message in Telegram |
