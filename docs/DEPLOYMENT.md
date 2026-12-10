@@ -168,6 +168,18 @@ settings seed (the one-shot `migrate` service), starts api and worker, waits for
 checks, and returns to the previous SHA if they do not turn healthy. Database migrations are
 not reversed by a rollback, so keep them backward compatible.
 
+### Changing `.env` later
+
+Containers read `.env` only when they are created. After editing it, recreate **both** api and
+worker (the worker uses `APP_URL` for the links in its Telegram replies, the API for its Origin
+check), and leave the other products alone:
+
+```bash
+cd /home/deploy/degenguard
+docker compose --project-name degenguard-prod --env-file .env \
+  -f infrastructure/docker/compose.yml up -d --force-recreate api worker
+```
+
 ## 5. Vercel _(owner)_
 
 - Import the repo; root directory `apps/web`; framework Next.js.
