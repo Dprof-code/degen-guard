@@ -75,6 +75,8 @@ export type TokenObservationSet = {
     name: string | null;
     decimals: number | null;
     program: TokenProgram | null;
+    /** Picture address from CoinGecko token info; null when there is none we trust. */
+    imageUrl: string | null;
   };
   primaryPool: {
     address: string;

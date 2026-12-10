@@ -78,6 +78,7 @@ export function persistObservations(
       name: set.token.name ?? undefined,
       decimals: set.token.decimals ?? undefined,
       program: set.token.program ?? undefined,
+      imageUrl: set.token.imageUrl ?? undefined,
     };
     const token = await tx.token.upsert({
       where: { mint },

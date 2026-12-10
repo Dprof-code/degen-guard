@@ -87,6 +87,7 @@ export const cgTokenInfoResponse = z.object({
       name: text,
       symbol: text,
       decimals: count,
+      image_url: z.string().nullish(),
       mint_authority: text,
       freeze_authority: text,
       is_honeypot: z.union([z.boolean(), z.string()]).nullable(),

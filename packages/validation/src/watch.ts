@@ -6,6 +6,7 @@ export const watchedTokenSchema = z.object({
   mint: z.string(),
   symbol: z.string().nullable(),
   name: z.string().nullable(),
+  imageUrl: z.string().nullable().optional(),
   scores: z.object({
     entry: z.number().nullable(),
     safety: z.number().nullable(),

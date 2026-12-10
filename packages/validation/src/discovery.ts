@@ -41,6 +41,7 @@ export const feedRowSchema = z.object({
   mint: z.string(),
   symbol: z.string().nullable(),
   name: z.string().nullable(),
+  imageUrl: z.string().nullable().optional(),
   scores: z.object({ entry: scoreValue, safety: scoreValue, exitability: scoreValue }),
   labels: z.object({
     entry: z.string().nullable(),

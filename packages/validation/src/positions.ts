@@ -35,6 +35,7 @@ export const positionSchema = z.object({
   mint: z.string(),
   symbol: z.string().nullable(),
   name: z.string().nullable(),
+  imageUrl: z.string().nullable().optional(),
   source: z.enum(['manual', 'wallet']),
   quantity: z.string(),
   entryPriceUsd: z.string().nullable(),

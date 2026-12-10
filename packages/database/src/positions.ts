@@ -10,7 +10,9 @@ export type PositionInput = {
   note: string | null;
 };
 
-const include = { token: { select: { mint: true, symbol: true, name: true } } } as const;
+const include = {
+  token: { select: { mint: true, symbol: true, name: true, imageUrl: true } },
+} as const;
 
 export type PositionRow = Awaited<ReturnType<typeof readPosition>> & object;
 
