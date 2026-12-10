@@ -23,6 +23,7 @@ describe('alertText', () => {
         '',
         'What you can do: Review your position. DegenGuard never trades for you.',
         'Data: observed 14:17 UTC · detected 14:17:41 UTC',
+        'Data powered by <a href="https://www.coingecko.com/en/api?utm_source=degenguard&amp;utm_medium=referral">CoinGecko API</a> · <a href="https://www.geckoterminal.com?utm_source=degenguard&amp;utm_medium=referral">GeckoTerminal</a>',
         `<a href="${APP}/t/${event.mint}">Open analysis</a>`,
       ].join('\n'),
     );
@@ -54,7 +55,7 @@ describe('alertText', () => {
     );
     expect(text).toContain('&lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;');
     expect(text).toContain('&lt;a href=&quot;evil&quot;&gt;z&lt;/a&gt;');
-    expect(text.match(/<a /g)).toHaveLength(1);
+    expect(text.match(/>Open analysis<\/a>/g)).toHaveLength(1);
   });
 
   it('never uses words the product avoids', () => {
@@ -110,7 +111,7 @@ describe('simulated text and local links', () => {
 
   it('prints a local address as text, since Telegram does not link it', () => {
     const text = alertText(event, 'http://localhost:3000');
-    expect(text).not.toContain('<a ');
+    expect(text).not.toContain('>Open analysis</a>');
     expect(text).toContain(`Open analysis: http://localhost:3000/t/${event.mint}`);
   });
 

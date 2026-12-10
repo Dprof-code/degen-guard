@@ -53,6 +53,12 @@ const analysisLink = (appUrl: string, mint: string) => {
     : `Open analysis: ${escapeHtml(url)}`;
 };
 
+// The credit CoinGecko's attribution guide asks for wherever its data is shown.
+const REFERRAL = '?utm_source=degenguard&utm_medium=referral';
+const creditLink = (url: string, name: string) =>
+  `<a href="${escapeHtml(`${url}${REFERRAL}`)}">${name}</a>`;
+const CREDIT = `Data powered by ${creditLink('https://www.coingecko.com/en/api', 'CoinGecko API')} · ${creditLink('https://www.geckoterminal.com', 'GeckoTerminal')}`;
+
 /** A new alert event. */
 export function alertText(event: MessageEvent, appUrl: string): string {
   const observed = event.sourceObservedAt ? `observed ${clock(event.sourceObservedAt)} UTC · ` : '';
@@ -62,6 +68,7 @@ export function alertText(event: MessageEvent, appUrl: string): string {
     '',
     `What you can do: ${escapeHtml(event.suggestedAction)} DegenGuard never trades for you.`,
     `Data: ${observed}detected ${clockSeconds(event.detectedAt)} UTC`,
+    CREDIT,
     analysisLink(appUrl, event.mint),
   ].join('\n');
 }
