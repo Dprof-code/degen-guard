@@ -19,10 +19,12 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
   const next = `/login?next=${encodeURIComponent(pathname)}`;
 
   return (
-    <header className="border-line bg-paper/90 sticky top-0 z-30 border-b backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Brand />
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+    <header className="border-line bg-paper/80 sticky top-0 z-30 border-b backdrop-blur-xl">
+      <div className="border-line mx-auto flex h-14 max-w-[1180px] items-stretch border-x">
+        <div className="flex items-center px-4 sm:px-6">
+          <Brand />
+        </div>
+        <nav aria-label="Main" className="ml-auto hidden items-stretch md:flex">
           {PUBLIC_NAV.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -31,8 +33,11 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                  active ? 'bg-raised text-ink' : 'text-muted hover:text-ink',
+                  'relative flex items-center px-4 text-sm font-medium transition-colors',
+                  'after:bg-accent after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:origin-left after:transition-transform after:duration-300',
+                  active
+                    ? 'text-ink after:scale-x-100'
+                    : 'text-muted hover:text-ink after:scale-x-0 hover:after:scale-x-100',
                 )}
               >
                 {item.label}
@@ -40,7 +45,7 @@ export function PublicHeader({ showActions }: { showActions: boolean }) {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="border-line flex items-center gap-2 px-3 md:ml-0 md:border-l max-md:ml-auto sm:px-4">
           <ThemeToggle />
           {showActions && <ConnectWalletPill />}
           {showActions && pathname !== '/login' && (
