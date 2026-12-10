@@ -45,6 +45,23 @@ export async function markReplayFailed(prisma: PrismaClient, id: string, error: 
   });
 }
 
+/**
+ * A run lives in the worker's memory, so a restarted worker has lost it. Marks any run still
+ * shown as starting or running as failed, with a plain reason, so the console is honest and a
+ * new run can start. Returns how many it closed.
+ */
+export async function failInterruptedReplays(prisma: PrismaClient, now: Date) {
+  const { count } = await prisma.replayRun.updateMany({
+    where: { status: { in: ['STARTING', 'RUNNING'] } },
+    data: {
+      status: 'FAILED',
+      error: 'The worker restarted, so this replay stopped. Start it again.',
+      stoppedAt: now,
+    },
+  });
+  return count;
+}
+
 /** True when the run was running and is now stopped. */
 export async function markReplayStopped(prisma: PrismaClient, id: string, now: Date) {
   const { count } = await prisma.replayRun.updateMany({
