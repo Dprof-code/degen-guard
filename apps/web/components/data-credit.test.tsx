@@ -7,10 +7,10 @@ describe('DataCredit', () => {
   const html = renderToStaticMarkup(<DataCredit />);
 
   it('credits both sources with links, using the attribution guide wording', () => {
-    expect(html).toContain('Powered by');
-    expect(html).toContain('CoinGecko API');
-    expect(html).toContain('On-chain data provided by');
-    expect(html).toContain('GeckoTerminal');
+    expect(html).toContain('Data powered by');
+    expect(html).toContain('alt="CoinGecko API"');
+    expect(html).toContain('On-chain data powered by');
+    expect(html).toContain('alt="GeckoTerminal"');
     expect(html).toContain(
       'href="https://www.coingecko.com/en/api?utm_source=degenguard&amp;utm_medium=referral"',
     );

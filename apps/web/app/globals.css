@@ -448,3 +448,14 @@ h3 {
     animation: none;
   }
 }
+
+/* Partner logos come in a dark-text and a white-text file; show the one that suits the theme. */
+.on-light {
+  display: none;
+}
+:root[data-theme='light'] .on-light {
+  display: inline-block;
+}
+:root[data-theme='light'] .on-dark {
+  display: none;
+}
