@@ -1,7 +1,15 @@
 # Production (VPS). Run from the repo root so the root .env supplies the variables:
 #   docker compose --env-file .env -f infrastructure/docker/compose.yml up -d
-# Only Caddy publishes ports; Postgres and Redis sit on a network with no outside access.
-name: degenguard
+#
+# This VPS also runs other products, so this stack is built not to touch them:
+#   - Its own project name, network and volumes (all prefixed degenguard-prod).
+#   - Postgres and Redis publish no ports and sit on an internal network.
+#   - The API is published on 127.0.0.1 only. Docker's published ports skip ufw, so
+#     binding to loopback is what keeps it off the internet. A reverse proxy that is
+#     already on the host (see nginx-degenguard-api.conf) forwards to it.
+#   - Every container has a memory cap, so a runaway process stops here, not next door.
+#   - Caddy is optional: `--profile standalone` adds it for a host with free ports 80 and 443.
+name: degenguard-prod
 
 x-app: &app
   restart: unless-stopped
@@ -13,20 +21,46 @@ x-app: &app
     REDIS_URL: redis://redis:6379
     TZ: UTC
   depends_on:
-    postgres:
-      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
     redis:
       condition: service_healthy
   networks:
     - edge
     - backend
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
 
 services:
+  migrate:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+      target: migrate
+    image: ghcr.io/${GHCR_OWNER:-local}/degenguard-migrate:${IMAGE_TAG:-latest}
+    restart: 'no'
+    environment:
+      DATABASE_URL: postgresql://degenguard:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/degenguard
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
+    mem_limit: 768m
+
   api:
     <<: *app
     build:
       context: ../..
       dockerfile: infrastructure/docker/api.Dockerfile
+    image: ghcr.io/${GHCR_OWNER:-local}/degenguard-api:${IMAGE_TAG:-latest}
+    ports:
+      # Host side is 4010 so it cannot clash with another app's 4000. Loopback only.
+      - '127.0.0.1:${API_PORT:-4010}:4000'
+    mem_limit: 384m
     healthcheck:
       test:
         - CMD
@@ -43,6 +77,8 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/docker/worker.Dockerfile
+    image: ghcr.io/${GHCR_OWNER:-local}/degenguard-worker:${IMAGE_TAG:-latest}
+    mem_limit: 512m
     healthcheck:
       # Fails when the Redis heartbeat is older than 60 s (TDD §3.4).
       test: ['CMD', 'node', 'dist/healthcheck.js']
@@ -61,6 +97,7 @@ services:
       TZ: UTC
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    mem_limit: 512m
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U degenguard -d degenguard']
       interval: 10s
@@ -68,13 +105,26 @@ services:
       retries: 10
     networks:
       - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
 
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    command:
+      - redis-server
+      - --appendonly
+      - 'yes'
+      - --maxmemory
+      - 96mb
+      - --maxmemory-policy
+      - noeviction
     volumes:
       - redis-data:/data
+    mem_limit: 160m
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 10s
@@ -82,12 +132,19 @@ services:
       retries: 10
     networks:
       - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
 
+  # Only for a host with ports 80 and 443 free. Not started by default.
   caddy:
+    profiles: [standalone]
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      API_HOST: ${API_HOST:?set API_HOST}
+      API_HOST: ${API_HOST:-} # required for the standalone profile
     ports:
       - '80:80'
       - '443:443'
@@ -97,6 +154,7 @@ services:
       - caddy-config:/config
     depends_on:
       - api
+    mem_limit: 96m
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:2019/config/']
       interval: 30s
