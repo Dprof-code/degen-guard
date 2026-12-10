@@ -569,7 +569,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 6.2 — [Testing] Failure drills
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ◐ Done (2026-12-10): all ten §16 rows are in `docs/FAILURE_DRILLS.md`. Redis, Postgres, worker and AI were drilled live, the provider outages offline, and 429, credits and Telegram through existing tests. One gap found and fixed (D-232). The governor was not driven live and nothing ran against real providers
 - **Dependencies:** Task 6.1
 
 **What to do:** Run scenarios `stale-provider` and `telegram-outage`; kill worker mid-job; disable Jupiter (fallback); disable RPC; set credit budget low to force governor modes; disable AI. Verify behaviour against MONITORING §16.
