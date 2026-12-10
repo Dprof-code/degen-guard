@@ -40,6 +40,10 @@ checked against that evidence before a user sees them.
 
 ![A token check: three scores, confidence, and when the data was read](docs/images/token-analysis.png)
 
+![The watchlist, showing a labelled simulation: scores with band-coloured meters and the CoinGecko and GeckoTerminal credit](docs/images/watchlist-simulation.png)
+
+_The watchlist screenshot is a labelled simulation (recorded data with scripted changes), not a live result._
+
 _The screenshots above are from the live site, taken on 10 December 2026. The "Partial data"
 badge is part of the design: when something is missing it says so instead of showing zero._
 
