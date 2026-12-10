@@ -30,6 +30,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
+        env:
+          # Type-aware ESLint over the whole monorepo needs more than Node's default heap here.
+          NODE_OPTIONS: --max-old-space-size=4096
       - run: pnpm test
       # SCORING §10: recorded real data through the whole pipeline, offline.
       - run: pnpm test:golden
