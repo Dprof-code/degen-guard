@@ -19,6 +19,7 @@ import {
   linkTelegram,
   readDeliveryContext,
   clearReplayTier,
+  failInterruptedReplays,
   markReplayFailed,
   markReplayRunning,
   markReplayStopped,
@@ -906,6 +907,10 @@ const stopScheduleWatch = setInterval(() => {
     if (changed) log.info('schedules updated from settings');
   });
 }, 30_000);
+
+// Replay runs live in this process: after a restart any still marked running are gone.
+const interrupted = await failInterruptedReplays(prisma, new Date());
+if (interrupted > 0) log.warn({ interrupted }, 'replay runs closed after a worker restart');
 
 log.info({ schedulers: scheduled.length }, 'schedules registered');
 log.info({ queues: queues.map((queue) => queue.name), dataMode: env.DATA_MODE }, 'worker started');
