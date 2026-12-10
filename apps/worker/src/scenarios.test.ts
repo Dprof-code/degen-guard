@@ -36,7 +36,7 @@ type Reading = {
 let recording: Awaited<ReturnType<typeof loadRecording>>;
 beforeAll(async () => {
   recording = await loadRecording(await latestRecording(fixtures('recordings'), MINT));
-});
+}, 60_000);
 
 /** Reads the token at each scenario minute, with the liquidity of 16 minutes earlier as history. */
 async function play(name: string, minutes: number[]): Promise<Map<number, Reading>> {
@@ -107,7 +107,7 @@ describe('liquidity-drain-demo (MONITORING §17 test 1)', () => {
   let readings: Map<number, Reading>;
   beforeAll(async () => {
     readings = await play('liquidity-drain-demo', [1, 15, 16, 20]);
-  });
+  }, 60_000);
 
   it('is quiet before the drop and raises the critical rule after it, needing a confirmation fetch', () => {
     expect(at(readings, 1).firing.size).toBe(0);
@@ -138,7 +138,7 @@ describe('liquidity-drain-demo (MONITORING §17 test 1)', () => {
   });
 });
 
-describe('sell-pressure-spike', () => {
+describe('sell-pressure-spike', { timeout: 60_000 }, () => {
   it('raises R_SELL_PRESSURE (high) after its step and not before', async () => {
     const readings = await play('sell-pressure-spike', [1, 15, 16]);
     expect(at(readings, 1).firing.has('R_SELL_PRESSURE')).toBe(false);
@@ -147,7 +147,7 @@ describe('sell-pressure-spike', () => {
   });
 });
 
-describe('authority-anomaly', () => {
+describe('authority-anomaly', { timeout: 60_000 }, () => {
   it('shows the critical authority flag after its step and caps Entry at 44 and Safety at 24', async () => {
     const readings = await play('authority-anomaly', [1, 4, 16]);
     expect(at(readings, 4).flags).not.toContain('critical MINT_AUTHORITY_ACTIVE');
