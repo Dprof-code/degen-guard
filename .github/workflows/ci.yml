@@ -117,6 +117,8 @@ jobs:
       - name: start the stack
         run: |
           mkdir -p .logs
+          # Node watch mode (used by the dev scripts) fails if the optional .env file is absent.
+          touch .env
           (cd apps/api && nohup pnpm dev > ../../.logs/api.log 2>&1 &)
           (cd apps/worker && nohup pnpm dev > ../../.logs/worker.log 2>&1 &)
           (cd apps/web && nohup pnpm start > ../../.logs/web.log 2>&1 &)
