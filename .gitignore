@@ -28,3 +28,8 @@ apps/web/AGENTS.md
 test-results/
 playwright-report/
 .logs/
+
+# VPS-only files (deploy script and nightly backup)
+.deployed-tag
+backups/
+backup.log
