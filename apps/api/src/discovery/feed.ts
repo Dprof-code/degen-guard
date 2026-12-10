@@ -64,6 +64,7 @@ function toRow(source: FeedSource, now: Date): Ranked {
     mint: source.mint,
     symbol: source.symbol,
     name: source.name,
+    imageUrl: source.imageUrl,
     scores: { entry, safety, exitability: value(source.scores.exitability) },
     labels: {
       entry: source.scores.entry?.label ?? null,

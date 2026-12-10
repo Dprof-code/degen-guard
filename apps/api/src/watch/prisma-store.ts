@@ -41,6 +41,7 @@ export function prismaWatchStore(prisma: PrismaClient): WatchStore {
             mint: token.mint,
             symbol: token.symbol,
             name: token.name,
+            imageUrl: token.imageUrl,
             scores: {
               entry: value('entry'),
               safety: value('safety'),

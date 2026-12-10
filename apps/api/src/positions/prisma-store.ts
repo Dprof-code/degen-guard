@@ -24,6 +24,7 @@ export const presentPosition = (row: PositionRow, priceUsd: string | null): Posi
     mint: row.token.mint,
     symbol: row.token.symbol,
     name: row.token.name,
+    imageUrl: row.token.imageUrl,
     source: row.source,
     quantity,
     entryPriceUsd: entry,

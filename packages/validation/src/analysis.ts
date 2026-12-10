@@ -46,6 +46,7 @@ export const analysisResponseSchema = z.object({
     name: text,
     decimals: number,
     program: z.enum(TokenProgram).nullable(),
+    imageUrl: z.string().nullable().optional(),
     isSimulated: z.boolean(),
   }),
   primaryPool: z.object({
