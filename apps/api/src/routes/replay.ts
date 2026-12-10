@@ -6,13 +6,14 @@ import { requireAdmin } from '../auth/session.js';
 import { AppError } from '../errors.js';
 import type { ReplayStore } from '../replay/store.js';
 
-export type ReplayDeps = { store: ReplayStore };
+/** `dataMode` is the mode the whole stack runs in; a live worker cannot play a replay (D-234). */
+export type ReplayDeps = { store: ReplayStore; dataMode?: 'live' | 'replay' };
 
 const notFound = () => new AppError('ERR_NOT_FOUND', 'Resource not found.');
 
 /** Replay console routes (TDD §6, FR-ADMIN-03, FR-ADMIN-06). Admins only. */
 export const replayRoutes =
-  ({ store }: ReplayDeps): FastifyPluginCallbackZod =>
+  ({ store, dataMode }: ReplayDeps): FastifyPluginCallbackZod =>
   (app, _options, done) => {
     app.get(
       '/admin/replay/scenarios',
@@ -43,6 +44,12 @@ export const replayRoutes =
       },
       async (request, reply) => {
         const { user } = requireAdmin(request);
+        if (dataMode === 'live') {
+          throw new AppError(
+            'ERR_CONFLICT',
+            'Replay is off while the server shows live data. Set DATA_MODE=replay, restart, and try again.',
+          );
+        }
         const scenario = (await store.scenarios()).find((s) => s.name === request.params.scenario);
         if (!scenario) throw notFound();
 

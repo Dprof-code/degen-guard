@@ -103,6 +103,7 @@ const app = await buildApp({
       scenariosDir: fileURLToPath(new URL('../../../fixtures/scenarios/', import.meta.url)),
       queue: new Queue('maintenance', { connection: redis }),
     }),
+    dataMode: env.DATA_MODE,
   },
   watch: {
     store: prismaWatchStore(prisma),

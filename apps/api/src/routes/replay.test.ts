@@ -9,7 +9,7 @@ const ORIGIN = 'http://localhost:3000';
 const NOW = new Date('2026-12-09T12:00:00Z');
 const ADMIN_EMAIL = 'admin@example.com';
 
-async function setup() {
+async function setup(dataMode?: 'live' | 'replay') {
   const replay = memoryReplayStore();
   const sent: { text: string }[] = [];
   const app = await buildApp({
@@ -28,7 +28,7 @@ async function setup() {
       adminEmails: [ADMIN_EMAIL],
       appUrl: ORIGIN,
     },
-    replay: { store: replay.store },
+    replay: { store: replay.store, ...(dataMode ? { dataMode } : {}) },
   });
   const request = (
     method: 'GET' | 'POST' | 'DELETE',
@@ -106,6 +106,21 @@ describe('replay admin routes', () => {
     });
     expect(replay.queued).toEqual([{ job: 'start', runId }]);
     expect(replay.audited).toEqual([{ actorId: admin.userId, action: 'replay.start', runId }]);
+  });
+
+  it('refuses to start a replay while the server runs in live mode, and queues nothing', async () => {
+    const { request, signIn, replay, code } = await setup('live');
+    const admin = await signIn(ADMIN_EMAIL);
+    const response = await request(
+      'POST',
+      '/admin/replay/liquidity-drain-demo/start',
+      admin.cookie,
+      {},
+    );
+    expect(response.statusCode).toBe(409);
+    expect(code(response)).toBe('ERR_CONFLICT');
+    expect(replay.runs).toEqual([]);
+    expect(replay.queued).toEqual([]);
   });
 
   it('takes a speed and a target user', async () => {

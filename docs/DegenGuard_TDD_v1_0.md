@@ -182,7 +182,7 @@ Packages are created only when they contain code (handoff §7.4). `quotes` and `
 | **Environment** | **Web** | **API** | **Data** |
 | --- | --- | --- | --- |
 | Local | http://localhost:3000 | http://localhost:4000 | `compose.local.yml` (postgres, redis); `DATA_MODE=replay` default; Telegram long-polling |
-| Production (demo) | https://{app}.vercel.app (or owner domain) | https://{API_HOST} | VPS; `DATA_MODE=live`; replay available via admin for labelled simulations |
+| Production (demo) | https://{app}.vercel.app (or owner domain) | https://{API_HOST} | VPS; `DATA_MODE=live`; a labelled simulation needs `DATA_MODE=replay` for the stack, switched temporarily (D-234) |
 
 ## 3.7 Judge-runnable setup (README requirements)
 
