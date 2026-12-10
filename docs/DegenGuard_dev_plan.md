@@ -591,7 +591,7 @@ pnpm telegram:set-webhook   # uses API_HOST, TELEGRAM_WEBHOOK_PATH_SECRET, TELEG
 
 ### Task 6.4 — [Docs] README for judges
 
-- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ☐ Not started
+- **Priority:** P0  |  **Est. hours:** 1.5  |  **Status:** ✔ Done (2026-12-10). README, two live screenshots and the replay quick start are in. Not yet proven: a fresh clone on another machine following only the README (a local attempt was stopped for low memory); `pnpm test:e2e` covers the same sign-in and replay steps.
 - **Dependencies:** Task 6.3
 
 **What to do:** README per TDD §3.7: what it does (3 scores, monitoring, alerts), live demo link, quick start (replay mode, no keys), live mode, CoinGecko endpoints used and why, Solana integration list, architecture diagram, hackathon build dates and eligibility statement (O-1), simulation disclosure, limitations and honest freshness, screenshots.
