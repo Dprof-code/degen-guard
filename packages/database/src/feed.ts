@@ -9,6 +9,7 @@ export type FeedSource = {
   mint: string;
   symbol: string | null;
   name: string | null;
+  imageUrl?: string | null;
   /** When the candidate was published. */
   publishedAt: Date;
   scores: { entry: FeedScore | null; safety: FeedScore | null; exitability: FeedScore | null };
@@ -55,7 +56,7 @@ export async function readFeedSources(prisma: PrismaClient, now: Date): Promise<
       volume24hUsd: true,
       poolCreatedAt: true,
       stateChangedAt: true,
-      token: { select: { mint: true, symbol: true, name: true } },
+      token: { select: { mint: true, symbol: true, name: true, imageUrl: true } },
     },
   });
   if (candidates.length === 0) return [];
@@ -115,6 +116,7 @@ export async function readFeedSources(prisma: PrismaClient, now: Date): Promise<
       mint: candidate.token.mint,
       symbol: candidate.token.symbol,
       name: candidate.token.name,
+      imageUrl: candidate.token.imageUrl,
       publishedAt: candidate.stateChangedAt,
       scores: { entry: score('entry'), safety: score('safety'), exitability: score('exitability') },
       liquidityUsd:

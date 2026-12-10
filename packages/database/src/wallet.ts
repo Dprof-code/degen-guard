@@ -64,7 +64,9 @@ export async function upsertWalletPosition(
     exitSizeUsd: string | null;
   },
 ) {
-  const include = { token: { select: { mint: true, symbol: true, name: true } } } as const;
+  const include = {
+    token: { select: { mint: true, symbol: true, name: true, imageUrl: true } },
+  } as const;
   const existing = await prisma.position.findFirst({
     where: {
       userId: input.userId,
