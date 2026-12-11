@@ -36,3 +36,16 @@ export function encodeBase58(bytes: Uint8Array): string {
   while (bytes[zeros] === 0) zeros += 1;
   return `${'1'.repeat(zeros)}${text}`;
 }
+
+const SIMULATED_PREFIX = 'SIM-';
+
+/**
+ * A token a page or the token routes can be opened for: a Solana address, or a replayed token,
+ * which is a real recorded address with `SIM-` in front (MONITORING §14).
+ */
+export function isTokenId(value: string): boolean {
+  if (isSolanaAddress(value)) return true;
+  return (
+    value.startsWith(SIMULATED_PREFIX) && isSolanaAddress(value.slice(SIMULATED_PREFIX.length))
+  );
+}
