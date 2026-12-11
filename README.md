@@ -40,11 +40,13 @@ checked against that evidence before a user sees them.
 
 ![A token check: three scores, confidence, and when the data was read](docs/images/token-analysis.png)
 
+![A simulated token (labelled): three scores, confidence and the CoinGecko and GeckoTerminal credit](docs/images/token-simulation.png)
+
 ![The watchlist, showing a labelled simulation: scores with band-coloured meters and the CoinGecko and GeckoTerminal credit](docs/images/watchlist-simulation.png)
 
-_The watchlist screenshot is a labelled simulation (recorded data with scripted changes), not a live result._
+_The token and watchlist screenshots above are labelled simulations (recorded data with scripted changes), not live results._
 
-_The screenshots above are from the live site, taken on 10 December 2026. The "Partial data"
+_The landing page and first token check are from the live site (10 December 2026); the two simulations were taken locally in replay mode. The "Partial data"
 badge is part of the design: when something is missing it says so instead of showing zero._
 
 ## Try it without any keys (replay mode)
@@ -64,14 +66,20 @@ pnpm dev
 
 Then open <http://localhost:3000>.
 
-1. **Check a recorded token.** Paste `6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx` into the box on
-   the landing page. Seven more recordings are listed in `fixtures/recordings/README.md`.
-2. **Sign in.** Choose _Get started_ and enter the same email as `ADMIN_EMAILS`. Without a
+1. **Sign in.** Choose _Get started_ and enter the same email as `ADMIN_EMAILS`. Without a
    Resend key the sign-in code is written to `apps/api/.local-outbox/last-email.txt` instead of
    being emailed.
-3. **Watch a token** from its page.
-4. **Run a simulation.** Open _Admin → Replay_ (`/admin/replay`), start `liquidity-drain-demo`
-   (speed 10 to 20 is comfortable), and watch a critical alert appear under _Alerts_.
+2. **Run a simulation.** Open _Admin → Replay_ (`/admin/replay`) and start `liquidity-drain-demo`
+   (set the speed to 20). It replays a recorded token, adds you as its watcher, and scripts a
+   liquidity drain.
+3. **Open the token.** Go to _Watchlist_ and choose `DRAIN-SIM` to see its three scores, risk
+   flags and the evidence, under a yellow "Simulation" banner. The token page only works while its
+   replay is running.
+4. **Watch the alerts.** About a minute later, _Alerts_ shows the `[SIMULATION]` liquidity
+   alerts, a high-risk one first and then a critical one.
+
+In replay mode a token address you paste into the landing page is not analysed, because replay
+makes no outbound provider calls. To check any real Solana token, use live mode below.
 
 Every simulated row carries a flag. The UI shows a "Simulation" banner, Telegram messages start
 with `[SIMULATION]`, and simulated tokens use a `SIM-` identifier and never appear in Discover, the
