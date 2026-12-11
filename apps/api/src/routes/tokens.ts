@@ -1,4 +1,4 @@
-import { analysisKeys, DEFAULT_POSITION_SIZE_USD, isSolanaAddress } from '@degenguard/shared';
+import { analysisKeys, DEFAULT_POSITION_SIZE_USD, isTokenId } from '@degenguard/shared';
 import {
   analysisOutcomeSchema,
   analysisPendingSchema,
@@ -26,7 +26,7 @@ export type TokenDeps = {
 };
 
 const checkMint = (mint: string) => {
-  if (isSolanaAddress(mint)) return mint;
+  if (isTokenId(mint)) return mint;
   throw new AppError('ERR_INVALID_MINT', 'That is not a valid Solana token address.', {
     field: 'mint',
   });

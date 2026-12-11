@@ -1,4 +1,4 @@
-import { isSolanaAddress } from '@degenguard/shared';
+import { isTokenId } from '@degenguard/shared';
 import type { Metadata } from 'next';
 
 import { PasteAddressBox } from '@/components/paste-address-box';
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Token check' };
 
 export default async function TokenPage({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
-  if (!isSolanaAddress(mint)) {
+  if (!isTokenId(mint)) {
     return (
       <>
         <p className="mt-8 text-lg font-semibold">{ERROR_COPY.ERR_INVALID_MINT}</p>
