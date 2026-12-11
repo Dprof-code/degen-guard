@@ -16,7 +16,7 @@
     "lint": "eslint . && prettier --check .",
     "postinstall": "pnpm --filter @degenguard/database generate",
     "db:migrate": "pnpm --filter @degenguard/database db:migrate",
-    "db:seed": "pnpm --filter @degenguard/database db:seed",
+    "db:seed": "turbo run build --filter=@degenguard/database^... && pnpm --filter @degenguard/database db:seed",
     "test:redis": "pnpm --filter @degenguard/shared build && pnpm --filter @degenguard/market-data test:redis",
     "test:golden": "pnpm exec turbo run build --filter=@degenguard/worker... && pnpm --filter @degenguard/worker exec vitest run golden --config ../../vitest.config.js --root .",
     "test:db": "pnpm exec turbo run build --filter=@degenguard/market-data... && pnpm --filter @degenguard/database test:db && pnpm --filter @degenguard/market-data test:db",
