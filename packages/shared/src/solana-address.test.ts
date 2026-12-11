@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeBase58, encodeBase58, isSolanaAddress } from './solana-address.js';
+import { decodeBase58, encodeBase58, isSolanaAddress, isTokenId } from './solana-address.js';
 
 describe('isSolanaAddress', () => {
   it.each([
@@ -51,5 +51,21 @@ describe('encodeBase58', () => {
     expect(encodeBase58(decodeBase58(address) ?? new Uint8Array())).toBe(address);
     const bytes = Uint8Array.from({ length: 64 }, (_, i) => (i * 37 + 11) % 256);
     expect([...(decodeBase58(encodeBase58(bytes)) ?? [])]).toEqual([...bytes]);
+  });
+});
+
+describe('isTokenId', () => {
+  const mint = '6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx';
+
+  it('accepts a Solana address and a replayed one', () => {
+    expect(isTokenId(mint)).toBe(true);
+    expect(isTokenId(`SIM-${mint}`)).toBe(true);
+  });
+
+  it('rejects anything else', () => {
+    expect(isTokenId('SIM-')).toBe(false);
+    expect(isTokenId('SIM-nonsense')).toBe(false);
+    expect(isTokenId(`SIMULATED-${mint}`)).toBe(false);
+    expect(isTokenId('')).toBe(false);
   });
 });
